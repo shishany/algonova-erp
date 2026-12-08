@@ -38,7 +38,7 @@ This is where everything we collected becomes **our** design. Each module and ea
 
 | Specification | Phase | Status |
 | --- | --- | --- |
-| `core/workflow-engine.md` | 03 | Draft for review (pilot) |
+| `core/workflow-engine.md` | 03 | Reviewed; owner decisions taken (pilot) |
 | Metadata engine, data model conventions, numbering, audit, document flow | 02–03 | To write |
 | Parties, products, organisation (master data) | 04 | To write |
 | CRM, agreements and renewals, jobs, commissions, Conformity Advisory | 04 | To write |

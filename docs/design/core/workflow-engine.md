@@ -4,7 +4,7 @@
 | --- | --- |
 | **Layer** | Core service (`core/workflow`) |
 | **Phase** | 03 (Engine) |
-| **Status** | Draft for owner review (pilot specification of the design book) |
+| **Status** | Reviewed by the owner; decisions in §11 taken (pilot specification of the design book) |
 | **Replaces in architecture** | §6 "The workflow engine" becomes a summary pointing here |
 
 ## 1. Purpose and scope
@@ -266,11 +266,8 @@ Amounts are strings (exact decimals). Each condition names its own currency. If 
 7. The RLS test passes: company B cannot see company A's definitions, instances or tasks.
 8. The Triosuite parity report runs. Target: 100% expressible, with a list of the workflows that need manual mapping.
 
-## 11. Open questions for the owner
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **One-tap approval by email or WhatsApp.**
-   → Recommended: allow it up to a company-set amount; above that, open the app.
-2. **Who gives a workflow change its approval by default.**
-   → Recommended: the company administrator, plus the process owner for their own scenarios.
-3. **Upgrading running instances when a workflow changes.**
-   → Recommended: off by default. Allow it per change, only for instances at a compatible step.
+1. **One-tap approval by email or WhatsApp:** allowed up to an amount each company sets; above it, the approver opens the app.
+2. **Who approves a workflow change:** by default the company administrator, plus the process owner for their own scenarios.
+3. **Upgrading running instances when a workflow changes:** off by default. It can be allowed per change, and only for instances at a compatible step.
