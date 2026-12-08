@@ -21,6 +21,8 @@ The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv
 
 ## Log
 
+- **2026-12-08** — Documentation session D2: the owner accepted every recommendation in the D1 specifications (ADR-0005; the six specifications now read "Decisions taken"). Four more core specifications drafted for owner review in `docs/design/core/`: collaboration (comments, mentions, attachments), notifications, reporting and KPIs, integration and data exchange. Each has its provenance note and harvest-matrix rows in `algonova-erp-research`, and lists three owner decisions with recommendations already written in. The core design is now complete; next is master data (phase 04).
+
 - **2026-12-08** — Documentation session D1: six core specifications drafted for owner review in `docs/design/core/` (screen engine, data model conventions, security and roles, numbering, audit and change history, document flow), each with its provenance note and harvest-matrix rows in `algonova-erp-research`. Each lists the owner decisions needed, with recommendations already written in.
 
 - **2026-12-08** — Two layers (ADR-0004): research material moved to the private repository `algonova-erp-research`. This repository holds Algonova ERP only; the clean documentation will be English and Arabic.
