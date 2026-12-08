@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "types": ["node"],
+    "incremental": true
+  },
+  "include": ["next-env.d.ts", "src", ".next/types/**/*.ts", "tailwind.config.ts"],
+  "exclude": ["node_modules"]
+}

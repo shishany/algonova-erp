@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+  - core/*
+  - modules/*
+  - localization/*
+  - solutions/*

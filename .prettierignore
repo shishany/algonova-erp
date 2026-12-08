@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+docs
+prompts
+reference
+CLAUDE.md
+README.md
+.next
+node_modules
+.turbo
+*.sql
