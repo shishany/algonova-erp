@@ -17,12 +17,14 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 | 08 | Service and insight | Projects, helpdesk, field service, contact centre, dashboards | Managed-IT tickets and the owner's weekly review run on the platform | — |
 | 09 | Growth | Subscriptions and POS, marketing, website, the gym solution, Studio for clients, AI assistant | Per solution | — |
 
-The full list of 161 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them.
+The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them.
 
 ## Log
 
 - **2026-12-08** — Phase 01 built (PR open, waiting for CI and review): pnpm + Turborepo workspace with CI, `@algonova/ui` (tokens, IBM Plex fonts, logo, 25 components, app shell, WCAG AA contrast test), `@algonova/i18n` (en/ar catalogues with parity test, SAR/JOD/OMR exact-decimal money, Gregorian and Hijri dates), and `/styleguide` in `apps/web`. Report: `docs/progress/phase-01.md`.
 - **2026-12-08** — Phase 00 done. The repository holds the architecture, the business process document, the Triosuite reference map, the module catalogue, and the Triosuite reference: 33 module data models, procedure source and 202 workflows, with personal emails redacted.
+- **2026-12-08** — SAP S/4HANA Fiori review (read-only, structure only): `docs/sap-fiori-findings.md` and `docs/sap-comparison.csv`. Six modules added to the catalogue; workflow engine additions listed for phase 03.
+- **2026-12-08** — Full SAP pass: all 3,352 assigned app entries (1,040 Fiori apps with 838 readable service definitions, 1,406 GUI transactions). `docs/sap-full-review.md`, `docs/sap-process-models.md`, `reference/sap/` (28 area files).
 
 ## Not yet in the repository
 
