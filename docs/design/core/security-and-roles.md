@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/identity`) |
 | **Phase** | 02 (Kernel, identity and shell); field rights and segregation-of-duties checks complete in 03 |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | The identity row of §4 and principle 6 point here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -224,7 +224,7 @@ Notify subscribes to these to tell company administrators.
 9. An API key works only within its permissions, scope, IP list and expiry, and every call is logged.
 10. Five failed sign-ins lock the account, and the lock is logged.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Two-factor authentication:** required for staff and administrators from phase 02, optional for portal users unless a company requires it (recommended).
 2. **Support access:** no standing Algonova access to client data; time-limited grants approved by the client (recommended). This matters as soon as a client other than Algonova runs on the shared environment.

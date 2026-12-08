@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/metadata`) |
 | **Phase** | 03 (Engine); the definition types and the renderer for the shell start in 02 |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | §5 "The metadata engine" becomes a summary pointing here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -279,7 +279,7 @@ The import service and the API documentation listen to these so that templates a
 7. Every screen of the sample is checked in Arabic (right to left) and English (left to right).
 8. RLS: company B cannot see company A's change sets, custom fields, values or saved views.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Custom field storage:** one `custom jsonb` column per extendable table (recommended: no run-time schema change, RLS untouched), rather than real columns added by a migration job.
 2. **Who approves a screen change:** the company administrator, or the process owner for their own entities, like workflow changes (recommended, for consistency).

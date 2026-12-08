@@ -8,7 +8,7 @@ This is where everything we collected becomes **our** design. Each module and ea
 | --- | --- |
 | `README.md` | This guide and the status of every specification |
 | `_template-module.md` | The template every specification follows |
-| `core/<service>.md` | Core services: workflow engine, screen engine, data model conventions, security and roles, numbering, audit and change history, document flow |
+| `core/<service>.md` | Core services: workflow engine, screen engine, data model conventions, security and roles, numbering, audit and change history, document flow, collaboration, notifications, reporting and KPIs, integration and data exchange |
 | `modules/<module>.md` | Business modules, named as in `docs/module-catalogue.csv` |
 | `../decisions/` | Decision records (ADRs) that cut across modules |
 | `glossary.csv` (planned) | Bilingual terms, reviewed and in Algonova's own wording |
@@ -30,13 +30,16 @@ The material studied and the record of where each capability came from are kept 
 | Specification | Phase | Status |
 | --- | --- | --- |
 | `core/workflow-engine.md` | 03 | Reviewed; owner decisions taken (pilot) |
-| `core/screen-engine.md` | 03 | Draft, for owner review (D1) |
-| `core/data-model-conventions.md` | 02 | Draft, for owner review (D1) |
-| `core/security-and-roles.md` | 02–03 | Draft, for owner review (D1) |
-| `core/numbering.md` | 03 | Draft, for owner review (D1) |
-| `core/audit-and-history.md` | 02–03 | Draft, for owner review (D1) |
-| `core/document-flow.md` | 03 | Draft, for owner review (D1) |
-| Collaboration, notify, reporting, integration (core) | 03 | To write |
+| `core/screen-engine.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/data-model-conventions.md` | 02 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/security-and-roles.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/numbering.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/audit-and-history.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/document-flow.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/collaboration.md` | 03 (email in: 08) | Draft, for owner review (D2) |
+| `core/notifications.md` | 03 | Draft, for owner review (D2) |
+| `core/reporting-and-kpis.md` | 03; KPIs 08 | Draft, for owner review (D2) |
+| `core/integration-and-data-exchange.md` | 02–03; connectors per module | Draft, for owner review (D2) |
 | Parties, products, organisation (master data) | 04 | To write |
 | CRM, agreements and renewals, jobs, commissions, Conformity Advisory | 04 | To write |
 | Ledger and posting, invoicing, VAT, cash and banks, budgets, fixed assets | 05 | To write |

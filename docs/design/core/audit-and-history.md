@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/kernel` writes, `audit` schema stores) |
 | **Phase** | 02 (command log, change history, access log); 03 (history timeline, change requests, seal) |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | The kernel row of §4 and principle 4 ("every change is audited field by field") point here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -177,7 +177,7 @@ flowchart LR
 7. A reader without the right to a sensitive field sees "a restricted field changed" and no values.
 8. Altering one audit row directly in the database makes the seal verification report a mismatch for that day.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Retention defaults:** 10 years for financial and tax records, 5 for other business records, 2 for access logs (recommended; confirm with the legal adviser).
 2. **Sensitive views:** log the view of every field classified *sensitive*, not of every record (recommended; it keeps the log useful and small).
