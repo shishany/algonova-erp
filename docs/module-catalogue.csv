@@ -160,3 +160,9 @@
 159,Industry solutions,Automotive workshops,Partial,On demand,Triosuite service,"Job cards, parts, vehicles, service history",ورش السيارات
 160,Industry solutions,Agriculture,New,On demand,New,"Farms, crops, seasons, yields",الزراعة
 161,Industry solutions,Legal practice,New,On demand,New,"Cases, hearings, time billing",مكاتب المحاماة
+162,Finance,Credit management,New,4 Finance,SAP credit management pattern; new,"Credit limits per customer, scoring, credit limit requests through the workflow engine, blocks on overdue",إدارة الائتمان
+163,Finance,Collections and disputes,New,4 Finance,SAP collections pattern; AR dunning,"Collections worklist, promises to pay, dispute cases linked to invoices, strategies by segment",التحصيل والنزاعات
+164,Purchasing,Rebates and condition contracts,New,9 Advanced,SAP condition contracts pattern; new,Supplier and customer rebate agreements with periodic settlement,الخصومات والحوافز
+165,Master data,Master data governance,New,3 Algonova operations,SAP MDG pattern; Exec Intelligence import,"Change requests for party and product records, duplicate check, data quality score, mass change with monitor",حوكمة البيانات الرئيسية
+166,Governance and compliance,Trade compliance and customs,New,On demand,SAP GTS pattern; Tracker HS codes,"Licences, restricted countries, HS codes, customs documents; links to Conformity Advisory",الامتثال التجاري والجمارك
+167,Governance and compliance,Data retention and destruction,Partial,9 Advanced,NextComply retention; SAP ILM pattern,"Retention and destruction rules per record type, destruction certificate (PDPL)",الاحتفاظ بالبيانات وإتلافها

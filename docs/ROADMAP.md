@@ -17,11 +17,12 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 | 08 | Service and insight | Projects, helpdesk, field service, contact centre, dashboards | Managed-IT tickets and the owner's weekly review run on the platform | — |
 | 09 | Growth | Subscriptions and POS, marketing, website, the gym solution, Studio for clients, AI assistant | Per solution | — |
 
-The full list of 161 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them.
+The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them.
 
 ## Log
 
 - **2026-12-08** — Phase 00 done. The repository holds the architecture, the business process document, the Triosuite reference map, the module catalogue, and the Triosuite reference: 33 module data models, procedure source and 202 workflows, with personal emails redacted.
+- **2026-12-08** — SAP S/4HANA Fiori review (read-only, structure only): `docs/sap-fiori-findings.md` and `docs/sap-comparison.csv`. Six modules added to the catalogue; workflow engine additions listed for phase 03.
 
 ## Not yet in the repository
 
