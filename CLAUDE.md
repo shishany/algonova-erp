@@ -11,15 +11,14 @@ Read this file fully at the start of every session. Then read `docs/ROADMAP.md` 
 | Platform structure, core services, workflow engine, conventions, harvest map | `docs/architecture.md` |
 | Business processes per module and how modules relate | `docs/business-process.md` |
 | Every module an ERP can have, with source, starting point and phase | `docs/module-catalogue.csv` |
-| Triosuite (the old ERP) summary: engine, master data, posting | `docs/triosuite-reference-map.md` |
-| Triosuite tables per module, its procedures, and its 202 workflows | `reference/triosuite/` (read-only) |
-| SAP apps and data models per area | `reference/sap/` (read-only) |
-| Lessons from SAP S/4HANA (workflow additions, screen patterns, gaps) | `docs/sap-full-review.md` (start here), `docs/sap-fiori-findings.md`, `docs/sap-process-models.md` (objects, fields, lifecycles, actions per process), `docs/sap-comparison.csv` |
+| Research: reference material, comparisons, harvest matrix, provenance notes | the private repository `shishany/algonova-erp-research` (ADR-0004); ask the owner to attach it when a task needs it |
 | Design book: specifications per module and core service, harvest matrix, template | `docs/design/` (start at `docs/design/README.md`) |
 | Decisions (ADRs) | `docs/decisions/` |
 | What is done and what is next | `docs/ROADMAP.md` |
 
-`reference/` is read-only material (Triosuite and SAP). Never import, run or ship anything from it. Use it as the requirement list and the data-model starting point. Grep it instead of reading whole files: `code/*.sql` files reach 6 MB each.
+The research repository is read-only material. Never import, run or ship anything from it, and never copy names, texts or code of studied systems into this repository. Use it as the requirement list and the data-model starting point. Grep it instead of reading whole files: `reference/triosuite/code/*.sql` files reach 6 MB each.
+
+**Two layers (ADR-0004).** Specifications in `docs/design/` use Algonova's own terms only. Their source comparison goes into a provenance note in the research repository. The clean Algonova ERP documentation (English and Arabic) is produced from approved specifications when the structure is final.
 
 Other Algonova repositories to harvest from (see the harvest map in `docs/architecture.md` §9):
 - `shishany/AlgonovaTracker`: production rules, CRM, agreements, jobs, row-level security patterns.
@@ -34,6 +33,7 @@ Copy proven code and adapt it to this structure. Do not reinvent what already ex
 - **Stack:** TypeScript monorepo with pnpm and Turborepo; Next.js for `web` and `portal`; Fastify for `api`; Expo for `mobile`; PostgreSQL through Supabase.
 - **Hosting (ADR-0001):** local-first. Everything runs on the owner's laptop through the Supabase CLI on Docker (Postgres, auth, Studio). Nothing is deployed to any cloud. The final host will be Algonova's own (self-hosted Supabase or plain Postgres), decided later, so keep the code portable. No paid service without the owner's approval.
 - **ZATCA Phase 2 (ADR-0002):** deferred. Build VAT and invoices so it can be added later, but no phase depends on it.
+- **Two layers (ADR-0004):** research lives in `algonova-erp-research`; this repository holds only Algonova ERP. The clean documentation is in English and Arabic.
 - **Source of truth (ADR-0003):** this repository. The design book (`docs/design/`) holds one specification per module and per core service; the Claude docs are frozen drafts.
 - **Deployment:** one shared multi-company environment, separated by `company_id` with row-level security.
 - **Order:** the Design System comes first, then the core, then back office (finance → supply chain → HR → service).

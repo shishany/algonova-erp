@@ -11,10 +11,8 @@ The shared core platform for every Algonova solution: one core, one data model a
 | [Architecture](docs/architecture.md) | The platform's layers, folders, core services, metadata and workflow engines, data model, module map, harvest map, conventions and build sequence |
 | [Business process](docs/business-process.md) | Every business process per module and how the modules connect |
 | [Module catalogue](docs/module-catalogue.csv) | 167 modules in 18 groups, each with its best existing source, its starting point and its phase |
-| [Triosuite reference map](docs/triosuite-reference-map.md) | What the old Triosuite ERP gives us: its engine, master data and posting design |
-| [SAP Fiori findings](docs/sap-fiori-findings.md) | What SAP S/4HANA's apps, roles and flexible workflow teach us, and the gaps added to the catalogue |
-| [SAP full review](docs/sap-full-review.md) | Every assigned SAP app reviewed: coverage, new process areas, workflow engine model, custom developments, plan changes |
-| [SAP process models](docs/sap-process-models.md) | Per process: objects, key fields, lifecycle, actions and approvals, with what Algonova takes |
+| [Design book](docs/design/README.md) | One specification per core service and module |
+| [Decisions](docs/decisions/) | Decision records |
 | [Roadmap](docs/ROADMAP.md) | Phases, gates and progress |
 | [CLAUDE.md](CLAUDE.md) | Rules for every build session |
 
@@ -30,7 +28,6 @@ packages/      ui (Algonova design system), sdk, testing
 db/            migration runner
 docs/          architecture, specs, decisions, progress reports
 prompts/       one build prompt per phase
-reference/     read-only sources (Triosuite, SAP) — never shipped
 ```
 
 Proprietary — © Algonova Technologies. All rights reserved.

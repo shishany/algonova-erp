@@ -10,14 +10,8 @@
 ## 1. Purpose and scope
 What the module does in two or three sentences. **In scope** and **out of scope** lists. Which modules it depends on and which depend on it.
 
-## 2. Where each part came from
-The added value is recorded here. Each row is one capability.
-
-| Capability | Triosuite | SAP S/4HANA | ERP4 | Algonova repos | **Our decision** | **Why, and what we improved** |
-| --- | --- | --- | --- | --- | --- | --- |
-| | what it has (table or procedure) | what it has (app or object) | pattern | Tracker / EI / … | Adopt · Adapt · Improve · New · Leave | |
-
-Summary line: *N capabilities: x adopted, y adapted, z improved, w new, v left out.*
+## 2. Provenance
+Points to `algonova-erp-research/provenance/<this spec>.md`, which records where each capability came from and what was improved. This specification itself uses only Algonova's own terms.
 
 ## 3. Business processes
 For each process: trigger, steps, who does each step, statuses, and the outcome. Add a flow diagram (Mermaid) for the main process. Note Saudi specifics.
@@ -41,7 +35,7 @@ Validations, defaults, computations, posting rules (accounts come from posting p
 The roles that use the module and what each may see and do. Note any field-level restrictions.
 
 ## 9. Data migration and import
-Upload templates for each master object. The mapping from Triosuite, the Tracker and Zoho where relevant.
+Upload templates for each master object. The mapping from earlier systems (recorded in the provenance note).
 
 ## 10. Acceptance checks
 The concrete checks a build session must pass, including the RLS cross-company test and the tests of the main process.

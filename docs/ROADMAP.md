@@ -21,13 +21,9 @@ The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv
 
 ## Log
 
+- **2026-12-08** — Two layers (ADR-0004): research material moved to the private repository `algonova-erp-research`. This repository holds Algonova ERP only; the clean documentation will be English and Arabic.
+
 - **2026-12-08** — Decisions: local-first build on the owner's laptop (ADR-0001), ZATCA Phase 2 deferred (ADR-0002), repository is the source of truth (ADR-0003). Design book started: template, harvest matrix and the pilot workflow-engine specification (`docs/design/`). Next before building: specifications for phases 02–04.
 
 - **2026-12-08** — Phase 01 done (PR #1 merged, CI green): pnpm + Turborepo workspace with CI, `@algonova/ui` (tokens, IBM Plex fonts, logo, 25 components, app shell, WCAG AA contrast test), `@algonova/i18n` (en/ar catalogues with parity test, SAR/JOD/OMR exact-decimal money, Gregorian and Hijri dates), and `/styleguide` in `apps/web`. Report: `docs/progress/phase-01.md`.
 - **2026-12-08** — Phase 00 done. The repository holds the architecture, the business process document, the Triosuite reference map, the module catalogue, and the Triosuite reference: 33 module data models, procedure source and 202 workflows, with personal emails redacted.
-- **2026-12-08** — SAP S/4HANA Fiori review (read-only, structure only): `docs/sap-fiori-findings.md` and `docs/sap-comparison.csv`. Six modules added to the catalogue; workflow engine additions listed for phase 03.
-- **2026-12-08** — Full SAP pass: all 3,352 assigned app entries (1,040 Fiori apps with 838 readable service definitions, 1,406 GUI transactions). `docs/sap-full-review.md`, `docs/sap-process-models.md`, `reference/sap/` (28 area files).
-
-## Not yet in the repository
-
-- The raw Triosuite configuration export (`trio_config.txt`, 43 MB): labels in 11 languages and the 417 numbering series. It stays on the owner's computer until phase 03, where only the labels and numbering series are extracted and loaded.

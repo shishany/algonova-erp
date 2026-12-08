@@ -1,6 +1,6 @@
 # Algonova ERP — Design Book
 
-This is where everything we collected becomes **our** design. Each module and each core service gets one specification. The specification combines what Triosuite, SAP S/4HANA, ERP4 and Algonova's own systems do, says what we chose, and records **what we improved on all of them**. Build sessions build from these specifications only.
+This is where everything we collected becomes **our** design. Each module and each core service gets one specification. Specifications are written in Algonova's own terms; the research behind each one is kept separately (see Research below). Build sessions build from these specifications only.
 
 ## Layout
 
@@ -8,30 +8,21 @@ This is where everything we collected becomes **our** design. Each module and ea
 | --- | --- |
 | `README.md` | This guide and the status of every specification |
 | `_template-module.md` | The template every specification follows |
-| `harvest-matrix.csv` | One row per capability: what each source has, our decision, and the link to the specification |
 | `core/<service>.md` | Core services: workflow engine, metadata engine, data model conventions, numbering, audit, document flow, ledger and posting |
 | `modules/<module>.md` | Business modules, named as in `docs/module-catalogue.csv` |
 | `../decisions/` | Decision records (ADRs) that cut across modules |
-| `glossary.csv` (planned) | Bilingual terms, seeded from Triosuite's 19,977 labels after review |
+| `glossary.csv` (planned) | Bilingual terms, reviewed and in Algonova's own wording |
 
-## Sources and where to look
+## Research
 
-| Source | What it gives | Where |
-| --- | --- | --- |
-| **Triosuite** | Engine design (screens, fields, rules and workflows as data), 33 modules' data models, posting procedures, 202 real workflows, Arabic and English labels | `docs/triosuite-reference-map.md`, `reference/triosuite/` |
-| **SAP S/4HANA** | Process breadth and depth: 2,960 apps and the data models of 1,040 of them, flexible workflow, screen patterns | `docs/sap-full-review.md`, `docs/sap-process-models.md`, `reference/sap/` |
-| **ERP4** | Modern engineering: command bus, immutable ledger, metadata changesets with dry run and approval, agent safety, segregation of duties | `ext/ERP4` (clone; patterns only) |
-| **AlgonovaTracker** | Production-proven rules: never delete, fill-once fields, change requests, RLS, CRM, agreements, renewals, jobs, commissions | `shishany/AlgonovaTracker` |
-| **Executive Intelligence** | Monorepo, module registry, KPI engine, dashboards, field service, contact centre | `shishany/executive-intelligence` |
-| **NextComply, gym-platform, AN.RSM** | Compliance (evidence chain, consent, PDPL), memberships and devices, regulated-asset tracking | their repositories |
+The material studied and the record of where each capability came from are kept in the private repository `algonova-erp-research` (ADR-0004): reference files, comparisons, the harvest matrix, and one provenance note per specification. Specifications here use Algonova's own terms only.
 
 ## How a specification is written
 
 1. Copy `_template-module.md`.
-2. Fill in **"Where each part came from"** first. Grep each source for the module and list what it has, including gaps.
-3. Decide each line: **Adopt** (as is), **Adapt** (fit to our structure), **Improve** (ours is better than every source, and say how), **New** (no source has it), or **Leave** (out of scope, and why).
-4. Write the process, data model, rules, approvals and screens from those decisions, in our own names and in both languages. Never copy SAP names or texts.
-5. Add or update the module's rows in `harvest-matrix.csv`.
+2. In the research repository, write the provenance note first. For each capability, record what each studied source has and the decision: **Adopt**, **Adapt**, **Improve** (say how), **New** or **Leave** (say why). Add the rows to its `harvest-matrix.csv`.
+3. Write the specification here from those decisions: process, data model, rules, approvals and screens, in Algonova's own terms and in both languages. Never name or copy a studied system.
+4. Section 2 of the specification only points to its provenance note.
 6. The owner reviews the specification before any phase builds it.
 
 ## Status
