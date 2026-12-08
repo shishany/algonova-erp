@@ -5,8 +5,8 @@
 | **Group** | Sales (`docs/module-catalogue.csv` #54 subscriptions and renewals, with the service-agreement part of #53) |
 | **Schema** | `agreements` |
 | **Phase** | 04 (agreements, terms, client prices, renewals, reminders, expected income); scheduled invoices 05; memberships and B2C subscriptions 09 |
-| **Status** | Draft, for owner review (D4) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0008) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0008) |
 
 ## 1. Purpose and scope
 
@@ -242,7 +242,7 @@ All tables are company data with the standard columns. Extendable tables (agreem
 | Portal user | Their own agreements in force: lines, prices, term dates (never internal notes or the standard price) |
 | Auditor | Read everything including history |
 
-**Row scope:** business lines (CRM decision 1) and *Party* for portal users.
+**Row scope:** business lines (`security-and-roles.md` §3.2, ADR-0008) and *Party* for portal users.
 
 ## 9. Data migration and import
 
@@ -270,8 +270,8 @@ All tables are company data with the standard columns. Extendable tables (agreem
 10. A portal user sees their agreements' lines and prices and nothing of another client.
 11. RLS: company B cannot read company A's agreements, terms, lines, renewal actions or settings.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
-1. **One agreement model for every business line:** annual rate agreements, subscriptions and one-time fees are one agreement with typed lines (recommended), replacing the two separate models in use today; the alternative keeps a separate model for conformity advisory.
-2. **Renewal adds a term:** renewing creates the next term with its own lines and prices, under the same agreement number (recommended), instead of moving the end date of the approved record. History stays complete and approved records are never edited (CLAUDE.md rule 3).
-3. **No automatic renewal:** every renewal is recorded by a person after the reminder (45 days, to the business line's sales mailbox and the owner), even when the contract text renews automatically (recommended). Automatic renewal would create terms nobody checked; the reminder and the overdue list make sure nothing is missed.
+1. **One agreement model for every business line:** annual rate agreements, subscriptions and one-time fees are one agreement with typed lines (decided, ADR-0008), replacing the two separate models in use today; the alternative keeps a separate model for conformity advisory.
+2. **Renewal adds a term:** renewing creates the next term with its own lines and prices, under the same agreement number (decided, ADR-0008), instead of moving the end date of the approved record. History stays complete and approved records are never edited (CLAUDE.md rule 3).
+3. **No automatic renewal:** every renewal is recorded by a person after the reminder (45 days, to the business line's sales mailbox and the owner), even when the contract text renews automatically (decided, ADR-0008). Automatic renewal would create terms nobody checked; the reminder and the overdue list make sure nothing is missed.

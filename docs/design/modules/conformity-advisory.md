@@ -5,8 +5,8 @@
 | **Group** | Industry solutions (`docs/module-catalogue.csv` #145) |
 | **Schema** | `conformity` |
 | **Phase** | 04 (the whole edition: it moves across with Algonova's operations) |
-| **Status** | Draft, for owner review (D4) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0008) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0008) |
 
 ## 1. Purpose and scope
 
@@ -257,7 +257,7 @@ Tariff versions, tariff lines, code knowledge, foreign code mappings, regulation
 | Portal user | Their own (and their end clients') products, certificates, questions and pre-check results |
 | Auditor | Read everything |
 
-**Row scope:** business lines (CRM decision 1) for company data; reference data is readable by conformity staff of every company with the edition.
+**Row scope:** business lines (`security-and-roles.md` §3.2, ADR-0008) for company data; reference data is readable by conformity staff of every company with the edition.
 
 ## 9. Data migration and import
 
@@ -289,8 +289,8 @@ Tariff versions, tariff lines, code knowledge, foreign code mappings, regulation
 11. A portal user sees their products, certificates and pre-check summaries, never case notes, evidence records or another client's data; an end client's certificates show to its logistics company.
 12. RLS: company B cannot read company A's profiles, library, assessments, certificates, notices or evidence; both read the reference data.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
-1. **An edition on the core:** Conformity Advisory keeps only its own records (tariff knowledge, library, certificates, notices, evidence) and uses the core parties, agreements, requests, jobs and prices (recommended). Today this area keeps its own clients, requests and jobs; the alternative moves them as they are and leaves the platform with two models of the same work.
-2. **Published conformity data as a local reference copy:** refreshed by a job in the local worker in Saudi Arabia, switched per source, with the previous copy removed as public reference data (recommended). Live calls fail from servers abroad, and a paid hosting region in Saudi Arabia is not approved.
-3. **Assessments by pasted structured answers until the AI assistant:** the platform builds the prompt and checks the pasted answer, as today; a direct call to an AI service comes with the AI assistant in phase 09, when its provider is approved (recommended). No paid service is added in phase 04.
+1. **An edition on the core:** Conformity Advisory keeps only its own records (tariff knowledge, library, certificates, notices, evidence) and uses the core parties, agreements, requests, jobs and prices (decided, ADR-0008). Today this area keeps its own clients, requests and jobs; the alternative moves them as they are and leaves the platform with two models of the same work.
+2. **Published conformity data as a local reference copy:** refreshed by a job in the local worker in Saudi Arabia, switched per source, with the previous copy removed as public reference data (decided, ADR-0008). Live calls fail from servers abroad, and a paid hosting region in Saudi Arabia is not approved.
+3. **Assessments by pasted structured answers until the AI assistant:** the platform builds the prompt and checks the pasted answer, as today; a direct call to an AI service comes with the AI assistant in phase 09, when its provider is approved (decided, ADR-0008). No paid service is added in phase 04.
