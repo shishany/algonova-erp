@@ -145,6 +145,8 @@ defineScreen({
 
 ## 6. The workflow engine
 
+> **The full specification is now `docs/design/core/workflow-engine.md`**: it merges Triosuite, SAP S/4HANA and ERP4. Where the two differ, that specification wins.
+
 The workflow engine is the core's most important service and is rebuilt to full parity with Triosuite's, then extended. Triosuite ran 202 approval workflows with 519 steps on one engine: 322 of those steps branch on a condition, 234 find their approver from the record itself, and 107 open specific fields for editing at that step. Every module and solution uses this one engine; none builds its own approvals.
 
 **Parity guarantee:** all 202 Triosuite workflows are imported as a test set. The engine is not finished until every one of them can be expressed and runs the same way.
@@ -372,7 +374,7 @@ One stack and one set of rules for every module, so any agent or developer can w
 | Area                 | Convention                                                                                                                                                                                                                         |
 |----------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Language and build   | TypeScript everywhere, strict mode; pnpm workspaces and Turborepo                                                                                                                                                                  |
-| Database             | PostgreSQL 16 or later; one schema per module; forward-only migrations; row-level security on `company_id` always on; managed hosting (Supabase) to start, kept portable to self-hosted or Saudi cloud                             |
+| Database             | PostgreSQL 16 or later; one schema per module; forward-only migrations; row-level security on `company_id` always on; local Supabase (CLI on Docker) while building, kept portable to Algonova's own host (ADR-0001)                             |
 | API                  | `apps/api` (Fastify) is the only place writes happen: commands in, events out; REST with an OpenAPI description; the typed SDK is generated from it                                                                                |
 | Web                  | Next.js for `web` and `portal`; screens rendered from metadata; custom React only where a screen needs it                                                                                                                          |
 | Mobile               | Expo (React Native), sharing the SDK and design tokens                                                                                                                                                                             |
@@ -419,9 +421,9 @@ The platform is built core first, then Algonova's own operations, then the large
 
     - Gate: the Tracker is retired with all data moved.
 
-4.  **Finance:** ledger and posting, invoicing with ZATCA Phase 2, VAT, cash and banks, budgets, fixed assets.
+4.  **Finance:** ledger and posting, invoicing (ZATCA Phase 2 deferred, ADR-0002), VAT, cash and banks, budgets, fixed assets.
 
-    - Gate: one month of invoices issued from the platform; Zoho Books retired.
+    - Gate: Algonova's books for one month run on the platform in parallel with Zoho Books.
 
 5.  **Supply chain:** purchasing, inventory and warehouses.
 
@@ -439,7 +441,8 @@ The platform is built core first, then Algonova's own operations, then the large
 
 **Open decisions**
 
-- **Hosting (decided 8 Dec 2026):** Supabase free plan while building; move to a paid plan or a Saudi cloud before real client data or production use.
+- **Hosting (revised 8 Dec 2026, ADR-0001):** local-first on the owner's laptop (Supabase CLI on Docker); the final host is Algonova's own, decided later.
+- **ZATCA Phase 2 (8 Dec 2026, ADR-0002):** deferred; no phase depends on it.
 
 - **Client deployment model (decided):** one shared multi-company environment, separated by company with row-level security.
 
