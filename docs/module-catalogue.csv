@@ -1,0 +1,162 @@
+#,Group,Module,Starting point,Phase,Best existing source,What it covers,Arabic name
+1,Platform core,"Users, roles and permissions",Strong,1 Foundation,Triosuite; Exec Intelligence; Tracker,"Users, groups, rights per screen, row and field, sign-in, MFA, single sign-on",المستخدمون والصلاحيات
+2,Platform core,Companies and branches,Strong,1 Foundation,Triosuite; Tracker,"Legal entities, virtual and parent companies, branches, fiscal calendars, currencies",الشركات والفروع
+3,Platform core,Audit trail,Strong,1 Foundation,Tracker; Triosuite; ERP4,"Field-level change history, never-delete, sign-in and export logs",سجل التدقيق
+4,Platform core,Design system and themes,Strong,1 Foundation,Exec Intelligence; NextComply; Tracker,"Algonova brand, components, screen patterns, light and dark, Arabic and English",نظام التصميم
+5,Platform core,Languages and calendars,Strong,1 Foundation,Triosuite labels; Exec Intelligence,"Arabic/English labels, right-to-left, Hijri and Gregorian dates, number formats",اللغات والتقويم
+6,Platform core,Studio (screens as data),Strong,2 Engine,Triosuite engine; ERP4 metadata,"Add fields, screens, views, rules and buttons without code, per company",الاستوديو
+7,Platform core,Workflow engine,Strong,2 Engine,Triosuite workflows,"Dynamic approvals: steps, conditions, return, pass, recall, swap, delegate, revoke, reverse, SLA",محرك سير العمل
+8,Platform core,Numbering series,Strong,2 Engine,Triosuite; ERP4,"Document numbers by company, year and month; gapless series",تسلسل الأرقام
+9,Platform core,Notifications and alerts,Strong,2 Engine,Triosuite; Tracker,"In-app, email, SMS, WhatsApp and push, on events or schedules",الإشعارات
+10,Platform core,"Attachments, notes and comments",Strong,2 Engine,Triosuite; Exec Intelligence,"Files, notes with reminders and threaded comments on any record",المرفقات والملاحظات
+11,Platform core,Scheduler and batch jobs,Strong,2 Engine,Triosuite batches; Tracker cron,"Recurring jobs, reminders, period-end runs",المهام المجدولة
+12,Platform core,Data import and migration,Strong,2 Engine,Exec Intelligence; Triosuite,"Templates, mapping, dry run, error report, opening balances",استيراد البيانات
+13,Platform core,Report and print designer,Partial,2 Engine,Triosuite (601 reports),"Invoice, payslip and letter templates; report definitions; exports",مصمم التقارير
+14,Platform core,"API, webhooks and SDK",Partial,2 Engine,Triosuite APIs; ERP4,"REST API, events, webhooks, API keys, typed SDK",واجهات البرمجة
+15,Platform core,Integration hub,Partial,2 Engine,Exec Intelligence,"Connectors and mappings to outside systems (Odoo, Zoho, banks, government)",مركز التكامل
+16,Platform core,Global search and saved views,Strong,2 Engine,Triosuite; Tracker; Exec Intelligence,"Search across modules, personal and shared filters and layouts",البحث العام
+17,Platform core,Portal framework,Strong,3 Algonova operations,Tracker portals; Triosuite,"Secure external access for clients, vendors, employees, members",إطار البوابات
+18,Platform core,Mobile app framework,Partial,7 Service and insight,gym-platform; Exec Intelligence,"One Expo app with role-based screens, offline forms, push",تطبيق الجوال
+19,Platform core,AI assistant and agents,New,8 Growth,ERP4 pattern; NextComply,"Ask in Arabic or English, draft documents, agents acting through permissions (MCP)",المساعد الذكي
+20,Platform core,Multi-tenant SaaS administration,New,9 Advanced,New,"Client onboarding, plans, module licensing, usage, billing of tenants",إدارة المنصة
+21,Master data,"Parties (customers, vendors, partners)",Strong,3 Algonova operations,Triosuite; Tracker,"One record per organisation or person, roles, contacts, national address, credit",الأطراف
+22,Master data,Products and services catalogue,Strong,3 Algonova operations,Triosuite; Tracker,"Variants, units, serial and batch control, services, price lists",المنتجات والخدمات
+23,Master data,Geography and lookups,Strong,3 Algonova operations,Triosuite,"Countries, cities, districts, units, reasons, lists of values",البيانات المرجعية
+24,Master data,Organisation structure,Strong,3 Algonova operations,Triosuite; Exec Intelligence,"Departments, positions, reporting lines, cost centres",الهيكل التنظيمي
+25,Finance,General ledger,Strong,4 Finance,Triosuite; ERP4,"Chart of accounts, journals, posting profiles, periods, reversals, year-end close",الأستاذ العام
+26,Finance,Dimensions and cost centres,Strong,4 Finance,Triosuite,"Analysis by department, project, branch, employee, asset; allocations",الأبعاد ومراكز التكلفة
+27,Finance,Accounts receivable,Strong,4 Finance,Triosuite; Exec Intelligence,"Customer invoices, receipts, allocation, aging, statements, dunning",الذمم المدينة
+28,Finance,Accounts payable,Strong,4 Finance,Triosuite,"Vendor bills, payments, aging, payment runs",الذمم الدائنة
+29,Finance,Invoicing and ZATCA e-invoicing,Partial,4 Finance,Triosuite invoices; new ZATCA,"Phase 2 clearance and reporting, QR, XML, credit and debit notes",الفوترة الإلكترونية
+30,Finance,"Tax management (VAT, withholding)",Partial,4 Finance,Triosuite tax transactions,"Tax codes, tax register, VAT return, withholding tax",الضرائب
+31,Finance,Cash and banks,Strong,4 Finance,Triosuite,"Bank accounts, transfers, reconciliation, statement import, cash forecast",النقد والبنوك
+32,Finance,Cheques and guarantees,Strong,4 Finance,Triosuite,"Cheque books, post-dated cheques, letters of guarantee",الشيكات والضمانات
+33,Finance,Custody and petty cash,Strong,4 Finance,Triosuite,"Employee custody, petty cash, settlement",العهد والنثرية
+34,Finance,Expenses and claims,Partial,4 Finance,Tracker; Triosuite,"Expense claims, recharges to clients (+10%), corporate cards",المصروفات
+35,Finance,Budgets and budget control,Strong,4 Finance,Triosuite; Exec Intelligence,"Budgets by account and dimension, control on commitments, revisions",الموازنات
+36,Finance,Fixed assets,Strong,4 Finance,Triosuite,"Register, depreciation, revaluation, transfer, disposal, custody",الأصول الثابتة
+37,Finance,Multi-currency and revaluation,Strong,4 Finance,Triosuite; ERP4,"Rates, gains and losses, revaluation",العملات المتعددة
+38,Finance,Intercompany and consolidation,Partial,4 Finance,Triosuite,"Intercompany entries, eliminations, group statements",التوحيد بين الشركات
+39,Finance,Financial statements,Partial,4 Finance,Triosuite; Exec Intelligence,"Trial balance, P&L, balance sheet, cash flow, notes",القوائم المالية
+40,Finance,Revenue recognition and deferrals,Partial,4 Finance,Exec Intelligence; gym-platform,Deferred revenue and prepaid expenses spread over periods,الاعتراف بالإيراد
+41,Finance,Leases (IFRS 16),New,9 Advanced,New,"Right-of-use assets, lease liabilities, schedules",عقود الإيجار
+42,Finance,Treasury and loans,Partial,9 Advanced,Triosuite cash; investment,"Bank facilities, loans, investments, interest schedules",الخزينة والقروض
+43,Finance,Payment gateway and collections,Partial,8 Growth,gym-platform,"mada, cards, Apple Pay, payment links on invoices",بوابات الدفع
+44,Finance,Documents management,Partial,8 Growth,Triosuite; Tracker,"Central document store, folders, versions, expiry dates",إدارة الوثائق
+45,Finance,E-signature,New,8 Growth,New,Sign contracts and approvals electronically,التوقيع الإلكتروني
+46,Finance,Spreadsheets,New,9 Advanced,New,Spreadsheet views over live ERP data,الجداول
+47,Finance,ESG and sustainability,New,9 Advanced,New,"Emissions, social and governance indicators and reporting",الاستدامة
+48,Sales,CRM (leads and pipeline),Strong,3 Algonova operations,Tracker; Triosuite; Exec Intelligence,"Leads, opportunities, activities, pipeline, forecasts",إدارة علاقات العملاء
+49,Sales,Quotations,Strong,3 Algonova operations,Triosuite; Exec Intelligence,"Quotes with versions, discounts and approval, bilingual PDF",عروض الأسعار
+50,Sales,Sales orders and deliveries,Strong,3 Algonova operations,Triosuite,"Orders, reservations, deliveries, returns, back orders",أوامر البيع والتسليم
+51,Sales,Price lists and promotions,Strong,3 Algonova operations,Triosuite; Tracker,"Client prices, promotions, discounts, loyalty",قوائم الأسعار والعروض
+52,Sales,Commissions and sales targets,Strong,3 Algonova operations,Tracker; Triosuite,"Referral commission rules, targets by person and team",العمولات والأهداف
+53,Sales,Sales contracts and consignment,Strong,3 Algonova operations,Triosuite,"Framework contracts, consignment stock",العقود والأمانات
+54,Sales,Subscriptions and renewals,Strong,3 Algonova operations,Tracker; Triosuite; gym-platform,"Recurring billing, 45-day renewals, upgrades, churn",الاشتراكات والتجديد
+55,Sales,Point of sale,Partial,8 Growth,Triosuite retail,"Touch POS, offline mode, cash sessions, receipts, cash van",نقاط البيع
+56,Sales,Rental,Partial,8 Growth,Triosuite property and leasing,"Rental of equipment or units, schedules, returns, deposits",التأجير
+57,Sales,Loyalty and gift cards,New,9 Advanced,New,"Points, gift cards, vouchers",الولاء وبطاقات الهدايا
+58,Purchasing,Purchase requests,Strong,5 Supply chain,Triosuite,Requests from staff and projects with approval by amount,طلبات الشراء
+59,Purchasing,RFQs and tenders,Strong,5 Supply chain,Triosuite,"Requests for quotation, comparison, tender committees",طلبات العروض والمناقصات
+60,Purchasing,Purchase orders,Strong,5 Supply chain,Triosuite,"Orders, back-to-back purchasing for resale",أوامر الشراء
+61,Purchasing,Receipts and vendor bills,Strong,5 Supply chain,Triosuite,"Goods and service receipts, three-way match",الاستلام والفواتير
+62,Purchasing,Landed costs,Strong,5 Supply chain,Triosuite; ERP4,"Freight, customs and clearance added to item cost",التكاليف الإضافية
+63,Purchasing,Vendor management and evaluation,Partial,5 Supply chain,Triosuite,"Vendor onboarding, documents, ratings, vendor portal",تقييم الموردين
+64,Purchasing,Purchase contracts and agreements,Strong,5 Supply chain,Triosuite,"Blanket orders, framework agreements",عقود الشراء
+65,Inventory,Warehouses and locations,Strong,5 Supply chain,Triosuite,"Sites, stores, locations, racks, shelves, bins, vans",المستودعات والمواقع
+66,Inventory,Stock movements and transfers,Strong,5 Supply chain,Triosuite,"Receipts, issues, transfers, adjustments",حركات المخزون
+67,Inventory,"Serials, batches and expiry",Strong,5 Supply chain,Triosuite,"Tracking by serial and batch, expiry dates, recalls",الأرقام التسلسلية والدفعات
+68,Inventory,Costing and valuation,Strong,5 Supply chain,Triosuite,"Average, FIFO, standard cost; recalculation; valuation",التكلفة والتقييم
+69,Inventory,Stock counts,Strong,5 Supply chain,Triosuite,"Cycle counts, full counts, variances",الجرد
+70,Inventory,Replenishment,Partial,5 Supply chain,Triosuite,"Min and max levels, reorder suggestions",إعادة الطلب
+71,Inventory,Barcode and mobile warehouse,New,9 Advanced,New,"Scanning for receipts, picking and counts",الباركود والمستودع المتنقل
+72,Inventory,Logistics and shipping,Partial,9 Advanced,Triosuite logistics,"Shipments, carriers, tracking, delivery routes",الشحن واللوجستيات
+73,Manufacturing,Bills of materials,Partial,9 Advanced,Triosuite,"Multi-level BOMs, versions, by-products",قوائم المواد
+74,Manufacturing,Production orders,Partial,9 Advanced,Triosuite,"Orders, work orders, material issue, output",أوامر الإنتاج
+75,Manufacturing,MRP and planning,Partial,9 Advanced,Triosuite MRP,"Material requirements, capacity, master schedule",تخطيط الاحتياجات
+76,Manufacturing,Work centres and routing,Partial,9 Advanced,Triosuite,"Routings, operations, shop-floor time",مراكز العمل
+77,Manufacturing,Product lifecycle (PLM),New,9 Advanced,New,"Engineering changes, versions, approvals",دورة حياة المنتج
+78,Manufacturing,Quality control,New,9 Advanced,NextComply patterns,"Inspections, quality checks, non-conformance, CAPA",الجودة
+79,Assets and maintenance,Asset register (operational),Strong,7 Service and insight,Exec Intelligence; Triosuite,"Equipment, installed base at clients, devices",سجل الأصول التشغيلية
+80,Assets and maintenance,Maintenance (preventive and corrective),Strong,7 Service and insight,Triosuite service; Exec Intelligence,"Plans, work orders, spare parts, history",الصيانة
+81,Assets and maintenance,Fleet management,Strong,6 People,Triosuite fleet,"Vehicles, drivers, fuel, trips, maintenance, violations",إدارة الأسطول
+82,Assets and maintenance,Facility management,Partial,9 Advanced,Triosuite admin matters,"Buildings, spaces, service requests, contracts",إدارة المرافق
+83,Assets and maintenance,IoT and devices,Partial,8 Growth,gym-platform devices,"Door access, sensors, device readings feeding the ERP",إنترنت الأشياء
+84,Human resources,Employees and contracts,Strong,6 People,Triosuite HR,"Records, contracts, documents, iqama and passport expiry",الموظفون والعقود
+85,Human resources,Recruitment,Partial,6 People,Triosuite HR,"Vacancies, candidates, interviews, offers",التوظيف
+86,Human resources,Onboarding and offboarding,Strong,6 People,Triosuite HR,"Checklists, equipment, clearance",التعيين وإنهاء الخدمة
+87,Human resources,Attendance and timesheets,Strong,6 People,Triosuite HR; Tracker timer,"Devices, mobile check-in, shifts, timesheets, overtime",الحضور والانصراف
+88,Human resources,Leave and time off,Strong,6 People,Triosuite HR,"Leave types, balances, requests, approvals",الإجازات
+89,Human resources,Payroll,Strong,6 People,Triosuite payroll,"Payroll runs, allowances, deductions, loans, payslips, posting",الرواتب
+90,Human resources,End of service and settlements,Strong,6 People,Triosuite HR,"End-of-service benefit, final settlement, accruals",نهاية الخدمة
+91,Human resources,Loans and advances,Strong,6 People,Triosuite HR,"Employee loans, schedules, deductions",السلف والقروض
+92,Human resources,Appraisals and goals,Partial,6 People,Triosuite HR and BSC; Exec Intelligence,"Goals, reviews, competencies, balanced scorecard",تقييم الأداء
+93,Human resources,Training and learning,Partial,8 Growth,Triosuite LMS,"Courses, sessions, certificates, eLearning",التدريب
+94,Human resources,Employee self service,Strong,6 People,Triosuite self service,"Payslips, leave, letters, requests from web and mobile",الخدمة الذاتية
+95,Human resources,Employee letters and documents,Strong,6 People,Triosuite HR,"Salary certificates, experience letters, templates",الخطابات والشهادات
+96,Human resources,Referrals,New,9 Advanced,New,Employee referral programme and rewards,الإحالات
+97,Human resources,Saudization and workforce planning,New,6 People,Algonova idea,"Nitaqat ratio, headcount plans, budgets",التوطين وتخطيط القوى العاملة
+98,Projects and services,Projects and tasks,Strong,7 Service and insight,Tracker; Triosuite; ERP4 boards,"Projects, phases, tasks, boards, Gantt, milestones",المشاريع والمهام
+99,Projects and services,Project costing and budgets,Strong,7 Service and insight,Triosuite; Exec Intelligence,"Budgets, commitments, actuals, forecast, earned value",تكاليف المشاريع
+100,Projects and services,Project billing,Strong,7 Service and insight,Triosuite; Tracker,"Milestone, progress and time-and-materials billing, retention",فوترة المشاريع
+101,Projects and services,Timesheets,Strong,7 Service and insight,Triosuite; Tracker,"Time by project and task, approval, cost rates",سجلات الوقت
+102,Projects and services,Requests and jobs,Strong,3 Algonova operations,Tracker,"Client requests, jobs, job sheets, dependencies",الطلبات والمهام
+103,Projects and services,Resource planning,Partial,7 Service and insight,Exec Intelligence,"Capacity, allocation, skills",تخطيط الموارد
+104,Projects and services,Appointments and booking,Partial,8 Growth,gym-platform,"Online booking of services, rooms, staff",المواعيد والحجوزات
+105,Projects and services,Change orders,Strong,7 Service and insight,Triosuite; Exec Intelligence,Scope and price changes on contracts and projects,أوامر التغيير
+106,Service management,Helpdesk and tickets,Partial,7 Service and insight,Exec Intelligence; Triosuite,"Tickets, SLA, queues, knowledge links",مكتب الدعم
+107,Service management,Field service and dispatch,Strong,7 Service and insight,Exec Intelligence,"Dispatch, technician app, parts, OTP close, feedback",الخدمة الميدانية
+108,Service management,Contact centre,Strong,7 Service and insight,Exec Intelligence,"Agent console, campaigns, queues, targets, quality",مركز الاتصال
+109,Service management,Warranty and after-sales,Partial,7 Service and insight,Exec Intelligence,"Warranty by serial, claims, replacements",الضمان وما بعد البيع
+110,Service management,SLA and service contracts,Partial,7 Service and insight,Exec Intelligence; Triosuite,"Contracts, covered assets, response and resolution times",اتفاقيات مستوى الخدمة
+111,Service management,Knowledge base,Partial,7 Service and insight,Exec Intelligence,"Articles for staff and customers, bilingual",قاعدة المعرفة
+112,Service management,Customer feedback and surveys,Partial,7 Service and insight,Exec Intelligence,"Feedback after service, NPS, complaints",رضا العملاء
+113,Marketing,Email marketing,Partial,8 Growth,Triosuite marketing,"Campaigns, lists, templates, results",التسويق بالبريد
+114,Marketing,SMS and WhatsApp marketing,Partial,8 Growth,Triosuite; NextComply consent,Bulk messages with consent and opt-out,الرسائل والواتساب
+115,Marketing,Marketing automation,New,9 Advanced,New,Journeys triggered by behaviour and dates,أتمتة التسويق
+116,Marketing,Social media,Partial,9 Advanced,Triosuite external accounts,"Accounts, scheduled posts, inbox, results",وسائل التواصل
+117,Marketing,Events,Partial,9 Advanced,Triosuite,"Events, registrations, tickets, attendance",الفعاليات
+118,Marketing,Surveys and forms,New,8 Growth,New,"Surveys, forms, results analysis",الاستبيانات
+119,Marketing,Campaign ROI,New,9 Advanced,New,Spend versus leads and revenue,عائد الحملات
+120,Productivity,Discuss (chat),Partial,8 Growth,Triosuite chat,Channels and direct messages linked to records,المحادثات
+121,Productivity,Approvals inbox,Strong,2 Engine,Triosuite,"All pending approvals in one place, web and mobile",صندوق الموافقات
+122,Productivity,Calendar and meetings,Partial,8 Growth,Triosuite,"Shared calendars, meetings, minutes",التقويم والاجتماعات
+123,Productivity,Diwan (correspondence),Strong,8 Growth,Triosuite Diwan,"Incoming and outgoing letters, routing, archive",الديوان والمراسلات
+124,Productivity,Phone integration,Partial,7 Service and insight,Exec Intelligence,"Click-to-call, call logs, recordings (Exacall)",الاتصال الهاتفي
+125,Productivity,My Day and tasks,Strong,3 Algonova operations,Tracker,"Personal tasks, reminders, daily summary",مهامي اليومية
+126,Website and commerce,Website builder,Partial,9 Advanced,Triosuite CMS,"Pages, menus, multilingual, SEO",منشئ المواقع
+127,Website and commerce,eCommerce,Partial,9 Advanced,Triosuite retail e-commerce,"Online shop linked to stock, prices and payments",التجارة الإلكترونية
+128,Website and commerce,Blog,Partial,9 Advanced,Triosuite CMS,Articles and news,المدونة
+129,Website and commerce,Forum,New,9 Advanced,New,Community questions and answers,المنتدى
+130,Website and commerce,eLearning,Partial,9 Advanced,Triosuite LMS,"Courses, quizzes, certificates for staff and customers",التعلم الإلكتروني
+131,Website and commerce,Live chat,New,9 Advanced,New,Website chat routed to sales or support,المحادثة المباشرة
+132,Governance and compliance,Company legal documents,Strong,3 Algonova operations,Tracker,"CR, licences, registrations, renewals and costs",الوثائق النظامية
+133,Governance and compliance,Risk register,Partial,9 Advanced,NextComply; Exec Intelligence,"Risks, owners, treatment, review",سجل المخاطر
+134,Governance and compliance,Controls and audit,Partial,9 Advanced,NextComply,"Control library, tests, evidence, audit packs",الضوابط والتدقيق
+135,Governance and compliance,Policies and acknowledgements,Partial,9 Advanced,NextComply,"Policy library, employee acknowledgement",السياسات
+136,Governance and compliance,Data protection (PDPL),Strong,9 Advanced,NextComply,"Processing register, requests, breaches (link to NextComply)",حماية البيانات
+137,Governance and compliance,Internal audit,New,9 Advanced,New,"Audit plans, findings, follow-up",التدقيق الداخلي
+138,Analytics,Executive dashboards,Strong,7 Service and insight,Exec Intelligence,"Workspaces per role, KPIs, drill-down",لوحات القيادة
+139,Analytics,KPI engine and alerts,Strong,7 Service and insight,Exec Intelligence,"KPI definitions, thresholds, alerts, inquiries",مؤشرات الأداء
+140,Analytics,Self-service reports and pivots,Partial,8 Growth,Triosuite query builder,Build reports and pivots on any data,التقارير الذاتية
+141,Analytics,Forecasting and scenarios,Strong,9 Advanced,Exec Intelligence,"What-if scenarios, forecasts",التنبؤ والسيناريوهات
+142,Localisation,Saudi pack,Partial,4 Finance,Triosuite; new,"ZATCA, VAT, GOSI, Mudad/WPS, Qiwa, Muqeem, national address, Saudi HR rules",حزمة السعودية
+143,Localisation,Jordan pack,New,On demand,New,"Jordan tax, social security, e-invoicing (JoFotara)",حزمة الأردن
+144,Localisation,Oman pack,New,On demand,New,Oman VAT and social insurance,حزمة عُمان
+145,Industry solutions,Conformity Advisory,Strong,3 Algonova operations,Tracker,"SABER, HS codes, certificates, job sheets",الاستشارات والمطابقة
+146,Industry solutions,Managed IT services,Partial,7 Service and insight,Tracker; Exec Intelligence,"Device inventory, licences, SLA support, reseller margins",الخدمات التقنية المدارة
+147,Industry solutions,Distribution and after-sales,Strong,7 Service and insight,Exec Intelligence (Al Ajlan),"Wholesale, tele-sales, warranty, technicians",التوزيع وما بعد البيع
+148,Industry solutions,Gym and fitness,Strong,8 Growth,gym-platform; Triosuite gym,"Memberships, classes, coaches, access, member app",الأندية الرياضية
+149,Industry solutions,Radiation safety (RSM),Partial,On demand,AN.RSM,"Sources, dose, permits, transport, NRRC reporting",السلامة الإشعاعية
+150,Industry solutions,Property management,Strong,On demand,Triosuite property,"Units, leases, owners, collections, maintenance",إدارة العقارات
+151,Industry solutions,Construction and contracting,Partial,On demand,Triosuite projects,"BOQ, subcontractors, progress billing, retention",المقاولات
+152,Industry solutions,Education (schools and universities),Strong,On demand,Triosuite education,"Students, courses, fees, portals",التعليم
+153,Industry solutions,Healthcare (clinics),Partial,On demand,Triosuite HMIS,"Patients, appointments, billing, insurance",الرعاية الصحية
+154,Industry solutions,Hospitality and booking,New,On demand,Algonova ideas,"Units, bookings, tickets (e.g. Al Towgi, farms)",الضيافة والحجوزات
+155,Industry solutions,Investment management,Strong,On demand,Triosuite investment,"Portfolios, investors, returns",إدارة الاستثمار
+156,Industry solutions,Retail chains,Partial,On demand,Triosuite retail,"Stores, POS, replenishment, loyalty",تجارة التجزئة
+157,Industry solutions,Logistics and transport,Partial,On demand,Triosuite logistics and fleet,"Shipments, fleet, drivers app, tracking",النقل والخدمات اللوجستية
+158,Industry solutions,Charity and NGO,New,On demand,New,"Donors, donations, beneficiaries, programmes",الجمعيات الخيرية
+159,Industry solutions,Automotive workshops,Partial,On demand,Triosuite service,"Job cards, parts, vehicles, service history",ورش السيارات
+160,Industry solutions,Agriculture,New,On demand,New,"Farms, crops, seasons, yields",الزراعة
+161,Industry solutions,Legal practice,New,On demand,New,"Cases, hearings, time billing",مكاتب المحاماة
