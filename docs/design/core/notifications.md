@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/notify` defines, `apps/worker` delivers; `notify` schema) |
 | **Phase** | 03 (Engine): in-app, email, push, rules, digest, reminders; SMS and WhatsApp when the owner approves a provider (§11) |
-| **Status** | Draft, for owner review (D2) |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0006) |
 | **Replaces in architecture** | The notify row of §4 and the "notifications per step" point of §6 point here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0006) |
 
 ## 1. Purpose and scope
 
@@ -179,8 +179,8 @@ Rule and template changes follow the same approval as screen changes (screen-eng
 10. A module that imports a mail client fails the guard test.
 11. RLS: company B cannot read company A's rules, templates, messages, devices or consent records.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Providers:** phase 03 delivers in-app, push and email. In development, email goes to the local mail catcher of the database tools. Real email, SMS and WhatsApp each need a provider the owner approves (no paid service without approval); the adapters are built when one is chosen (recommended).
-2. **Daily digest:** on by default at 07:00 Riyadh on working days (Sunday–Thursday), and each person can turn it off (recommended).
-3. **Mandatory categories:** approvals assigned to me, security alerts and system notices cannot be switched off in-app; everything else can (recommended).
+1. **Providers:** phase 03 delivers in-app, push and email. In development, email goes to the local mail catcher of the database tools. Real email, SMS and WhatsApp each need a provider the owner approves (no paid service without approval); the adapters are built when one is chosen.
+2. **Daily digest:** on by default at 07:00 Riyadh on working days (Sunday–Thursday), and each person can turn it off.
+3. **Mandatory categories:** approvals assigned to me, security alerts and system notices cannot be switched off in-app; everything else can.
