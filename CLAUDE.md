@@ -15,6 +15,8 @@ Read this file fully at the start of every session. Then read `docs/ROADMAP.md` 
 | Triosuite tables per module, its procedures, and its 202 workflows | `reference/triosuite/` (read-only) |
 | SAP apps and data models per area | `reference/sap/` (read-only) |
 | Lessons from SAP S/4HANA (workflow additions, screen patterns, gaps) | `docs/sap-full-review.md` (start here), `docs/sap-fiori-findings.md`, `docs/sap-process-models.md` (objects, fields, lifecycles, actions per process), `docs/sap-comparison.csv` |
+| Design book: specifications per module and core service, harvest matrix, template | `docs/design/` (start at `docs/design/README.md`) |
+| Decisions (ADRs) | `docs/decisions/` |
 | What is done and what is next | `docs/ROADMAP.md` |
 
 `reference/` is read-only material (Triosuite and SAP). Never import, run or ship anything from it. Use it as the requirement list and the data-model starting point. Grep it instead of reading whole files: `code/*.sql` files reach 6 MB each.
@@ -30,7 +32,9 @@ Copy proven code and adapt it to this structure. Do not reinvent what already ex
 
 - **Name:** Algonova ERP; the module names are plain words in both languages.
 - **Stack:** TypeScript monorepo with pnpm and Turborepo; Next.js for `web` and `portal`; Fastify for `api`; Expo for `mobile`; PostgreSQL through Supabase.
-- **Hosting:** Supabase free plan while building. Keep the code portable to a paid plan, self-hosting or a Saudi cloud. No paid service without the owner's approval.
+- **Hosting (ADR-0001):** local-first. Everything runs on the owner's laptop through the Supabase CLI on Docker (Postgres, auth, Studio). Nothing is deployed to any cloud. The final host will be Algonova's own (self-hosted Supabase or plain Postgres), decided later, so keep the code portable. No paid service without the owner's approval.
+- **ZATCA Phase 2 (ADR-0002):** deferred. Build VAT and invoices so it can be added later, but no phase depends on it.
+- **Source of truth (ADR-0003):** this repository. The design book (`docs/design/`) holds one specification per module and per core service; the Claude docs are frozen drafts.
 - **Deployment:** one shared multi-company environment, separated by `company_id` with row-level security.
 - **Order:** the Design System comes first, then the core, then back office (finance → supply chain → HR → service).
 - **Workflow engine:** a dynamic, core service that people change within their authority (architecture §6). It must reach parity with Triosuite's 202 workflows (`reference/triosuite/workflows.json`).
