@@ -23,6 +23,7 @@ The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv
 
 - **2026-12-08** — Phase 00 done. The repository holds the architecture, the business process document, the Triosuite reference map, the module catalogue, and the Triosuite reference: 33 module data models, procedure source and 202 workflows, with personal emails redacted.
 - **2026-12-08** — SAP S/4HANA Fiori review (read-only, structure only): `docs/sap-fiori-findings.md` and `docs/sap-comparison.csv`. Six modules added to the catalogue; workflow engine additions listed for phase 03.
+- **2026-12-08** — Full SAP pass: all 3,352 assigned app entries (1,040 Fiori apps with 838 readable service definitions, 1,406 GUI transactions). `docs/sap-full-review.md`, `docs/sap-process-models.md`, `reference/sap/` (28 area files).
 
 ## Not yet in the repository
 
