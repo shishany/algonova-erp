@@ -32,39 +32,9 @@ One engine runs every approval and routed task in Algonova ERP: purchase request
 
 **Used by:** every module that has documents.
 
-## 2. Where each part came from
+## 2. Provenance
 
-The full rows are in `../harvest-matrix.csv` (WF-01 to WF-25). In short:
-
-| Capability | Triosuite | SAP S/4HANA | ERP4 | Algonova repos | **Decision** | **What we improved** |
-| --- | --- | --- | --- | --- | --- | --- |
-| Workflow per document type and start conditions | Per screen; start condition written in SQL | Scenario per document type; OR-of-AND conditions | Approval rules per document kind with a minimum amount | Tracker: fixed change-request flow | **Improve** | The scenario offers only safe condition fields; a visual builder; no SQL |
-| Several workflows, ordered, with fallback | One per screen and company | Order list plus automatic-release fallback | Rules ordered by step | — | **Adopt (SAP)** | — |
-| Versions and validity | Edited in place, which affects running approvals | Validity dates; scenario versions and upgrade | Approval bound to the plan hash | — | **Improve** | Immutable versions; running instances stay pinned to their version |
-| Step types | Approval 369, Condition 63, Run procedure 81, Notification 4 | Typed steps | Sequential steps | — | **Adapt** | Adds Wait, Parallel group and Sub-workflow; "Action" runs a typed command, not SQL |
-| Recipients | User 219, user query 240, general 57; manager; position | User, role, team and responsibility rules | Approver or owner | Tracker roles | **Improve** | Typed resolvers, previewed before publishing |
-| Branching | Yes/no next step (322 steps) | Step skip conditions | — | — | **Adopt both** | — |
-| Amount thresholds | Inside SQL | Per currency on the same step | Converted at the latest rate; a missing rate takes the strictest path | Native-currency rule | **Improve** | Threshold per currency as data, plus ERP4's strictest-path safety |
-| Editable fields per step | 107 steps | Field control by status | — | Fill-once fields | **Adopt** | — |
-| Actions | Approve, reject, return, pass, recall, swap, delegate, revoke, reverse | Claim, release, forward, decide with reasons, resubmit, substitute | Approve, reject | — | **Adopt + extend** | Triosuite's nine plus SAP's inbox actions plus "request information" |
-| Outcome handling and events | Event procedures | Result per outcome | Posting only after approval | Event outbox | **Improve** | Configurable result per outcome; typed events |
-| SLA and escalation | 8 SLAs | Deadline actions | Approval expiry | Reminders | **Adopt + extend** | Business-day calendar; computed deadlines |
-| Cross workflows | 17; waits | Sub-scenarios | — | — | **Adopt** | — |
-| Ad-hoc workflow on one document | — | Yes | — | — | **Adopt (SAP)** | — |
-| Simulation | — | Simulate on a document | Dry run before apply | — | **Improve** | Path, recipients and deadlines for any chosen record |
-| Pre-delivered templates | — | Read-only, copyable | — | — | **Adopt (SAP)** | — |
-| Who may change workflows | Admin only | One configuration role | Changeset approval bound to hash, with expiry | Change requests | **Improve** | Authority by role and process; the change itself is approved |
-| Segregation of duties | Lock on 9 screens | Exclude restricted agents | Nobody approves their own document | — | **Improve** | On by default everywhere; exceptions logged |
-| AI agents | — | — | Never auto-approved | — | **Adopt (ERP4)** | — |
-| Inbox, delegation, designer, monitoring | Inbox, delegation, designer | Inbox, substitution, admin monitor | Queue | Executive Intelligence KPIs | **Improve** | One inbox across channels; analytics in dashboards |
-| Parity test | 202 workflows | — | — | — | **New** | — |
-
-*25 capabilities:*
-- *Adopted (as is or extended): 10*
-- *Adapted: 2*
-- *Improved: 11*
-- *New: 1*
-- *Left out: 1 (raw SQL in conditions, recipients and actions)*
+The source comparison for this specification is kept in the research repository (`algonova-erp-research/provenance/workflow-engine.md`).
 
 ## 3. Concepts
 
@@ -150,7 +120,7 @@ Every action is a command: validated, permission-checked, idempotent and audited
 1. A user with authority over the scenario (see §8) creates a draft, either by copying a pre-delivered template or an existing version.
 2. The designer validates it: every path ends, recipients resolve, conditions use only scenario fields, and no step is left with nobody to act.
 3. **Simulation:** the user chooses real records. The designer shows which workflow would run, every step, the people who would receive tasks, and the deadlines.
-4. **Submit for approval.** A workflow change is itself a document of the scenario "Workflow change". The approval is bound to the definition's hash and expires after a set time; any later edit needs a new approval (from ERP4).
+4. **Submit for approval.** A workflow change is itself a document of the scenario "Workflow change". The approval is bound to the definition's hash and expires after a set time;; any later edit needs a new approval.
 5. **Publish.** The new version applies to new instances only. Running instances finish on their version. An optional **upgrade** moves running instances that are at compatible steps.
 6. Guard rails set by the platform owner (for example "payments above 100,000 SAR must have a finance-director step") cannot be removed by anyone below.
 
@@ -166,7 +136,7 @@ Every action is a command: validated, permission-checked, idempotent and audited
 | **workflow_task** | step_run, assignee_user, candidate_group, status (open, claimed, done, cancelled), due_at, snoozed_until, on_behalf_of | Inbox item |
 | **workflow_action_log** | instance, task, action, by, on_behalf_of, comment, attachments, from_step, to_step, at | Permanent audit |
 | **substitution** | user, deputy, from/to, scenarios (all or list), kind (planned, unplanned) | Delegation |
-| **team** / **team_member** / **responsibility_rule** | team type, members with function, rule: attribute → team (e.g. purchasing group 202 → team X) | SAP-style team-based recipients |
+| **team** / **team_member** / **responsibility_rule** | team type, members with function, rule: attribute → team (e.g. purchasing group 202 → team X) | Team-based recipients |
 | **sla_policy** | per step: deadline (fixed or formula), calendar, actions (remind, escalate to, reassign, auto-action) | |
 | **guard_rail** | scenario, rule, set by the platform owner | Cannot be removed by companies |
 
@@ -244,12 +214,12 @@ Amounts are strings (exact decimals). Each condition names its own currency. If 
 
 ## 9. Migration and parity
 
-- **Import tool for Triosuite workflows** (`reference/triosuite/workflows.json`):
+- **Import tool for the legacy workflow library** (kept in the research repository):
   - steps map to the new step types
   - SQL user queries map to typed recipient rules, or are flagged for manual mapping
   - event procedures map to scenario events
   - settings (allow revoke, reverse, swap; created-user lock) map to step and scenario options
-- **Parity test:** all 202 workflows (519 steps, 17 cross workflows, 8 SLAs, 68 notifications) are loaded as fixtures. Each must be expressible, and must run along the same path on generated sample documents. The report lists any workflow needing a manual mapping, with the reason.
+- **Parity test:** all 202 legacy workflows (519 steps, 17 cross workflows, 8 SLAs, 68 notifications) are loaded as fixtures. Each must be expressible, and must run along the same path on generated sample documents. The report lists any workflow needing a manual mapping, with the reason.
 - **Tracker change requests** move onto the "Change request" scenario.
 
 ## 10. Acceptance checks for phase 03
@@ -264,7 +234,7 @@ Amounts are strings (exact decimals). Each condition names its own currency. If 
 5. Simulation on a real record matches the real run.
 6. A workflow change needs approval. Editing after approval invalidates it.
 7. The RLS test passes: company B cannot see company A's definitions, instances or tasks.
-8. The Triosuite parity report runs. Target: 100% expressible, with a list of the workflows that need manual mapping.
+8. The legacy-workflow parity report runs. Target: 100% expressible, with a list of the workflows that need manual mapping.
 
 ## 11. Decisions taken (owner, 8 Dec 2026)
 
