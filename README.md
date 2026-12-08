@@ -13,6 +13,7 @@ The shared core platform for every Algonova solution: one core, one data model a
 | [Module catalogue](docs/module-catalogue.csv) | 167 modules in 18 groups, each with its best existing source, its starting point and its phase |
 | [Triosuite reference map](docs/triosuite-reference-map.md) | What the old Triosuite ERP gives us: its engine, master data and posting design |
 | [SAP Fiori findings](docs/sap-fiori-findings.md) | What SAP S/4HANA's apps, roles and flexible workflow teach us, and the gaps added to the catalogue |
+| [SAP process models](docs/sap-process-models.md) | Per process: objects, key fields, lifecycle, actions and approvals, with what Algonova takes |
 | [Roadmap](docs/ROADMAP.md) | Phases, gates and progress |
 | [CLAUDE.md](CLAUDE.md) | Rules for every build session |
 

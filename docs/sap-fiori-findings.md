@@ -2,6 +2,8 @@
 
 Reviewed 8 Dec 2026 on a live S/4HANA launchpad, with the owner's authorisation and read-only. The review looked at structure only: which apps and business roles exist, how the launchpad is organised, and how flexible workflows are configured. No business records, personal data, SAP code or texts were copied. People named in workflow recipients are left out. SAP's own public sources (the Fiori Apps Reference Library, the Fiori Design Guidelines and SAP Best Practices) can confirm any point below.
 
+Detail per process (objects, fields, lifecycles, actions): `sap-process-models.md`.
+
 ## 1. What the system holds
 
 - **About 3,400 app assignments (2,960 distinct apps) across 82 business-role spaces.** The largest areas are finance (682 apps), contract accounting (337), transportation (290), procurement (327), sales and billing (295), treasury (181), planning (129), logistics (110) and real estate and leasing (about 110).

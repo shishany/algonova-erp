@@ -13,7 +13,7 @@ Read this file fully at the start of every session. Then read `docs/ROADMAP.md` 
 | Every module an ERP can have, with source, starting point and phase | `docs/module-catalogue.csv` |
 | Triosuite (the old ERP) summary: engine, master data, posting | `docs/triosuite-reference-map.md` |
 | Triosuite tables per module, its procedures, and its 202 workflows | `reference/triosuite/` (read-only) |
-| Lessons from SAP S/4HANA (workflow additions, screen patterns, gaps) | `docs/sap-fiori-findings.md`, `docs/sap-comparison.csv` |
+| Lessons from SAP S/4HANA (workflow additions, screen patterns, gaps) | `docs/sap-fiori-findings.md`, `docs/sap-process-models.md` (objects, fields, lifecycles, actions per process), `docs/sap-comparison.csv` |
 | What is done and what is next | `docs/ROADMAP.md` |
 
 `reference/` is read-only material. Never import, run or ship anything from it. Use it as the requirement list and the data-model starting point. Grep it instead of reading whole files: `code/*.sql` files reach 6 MB each.
