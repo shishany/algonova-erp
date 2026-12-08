@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/integration`, `integration` schema); `apps/api` is the door, `apps/worker` runs jobs, the outbox, imports and connectors |
 | **Phase** | 02: the API door and the event outbox. 03: job service, imports, upload templates, API keys, webhooks, the integration monitor, AI-agent access. 04: migration projects (the first real migration). Connectors: in the phase of the module that needs them |
-| **Status** | Draft, for owner review (D2) |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0006) |
 | **Replaces in architecture** | The integration row of §4 and principle 7 ("open by design") point here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0006) |
 
 ## 1. Purpose and scope
 
@@ -180,7 +180,7 @@ flowchart LR
 5. **Secrets.** Keys are stored as hashes; connection and webhook secrets are in the secrets store, with only a reference in the database. Secrets never appear in logs, errors or exports. Each new secret variable is added to `.env.example`.
 6. **Exact data.** Imported money and quantities are parsed as exact decimals with their currency; a value with more decimals than its currency allows is rejected, not rounded. Dates without a time zone are read as Riyadh time.
 7. **Rights in every payload.** API responses, webhook payloads and exports contain only fields the caller or subscriber may see.
-8. **Portable.** Jobs, the outbox and storage are reached through adapters so that the platform can move from the free hosted plan to a paid plan, self-hosting or a Saudi cloud without changing modules.
+8. **Portable.** Jobs, the outbox and storage are reached through adapters. Today they run on the local database stack on the owner's laptop (the Supabase CLI on Docker, with the worker as a local process; ADR-0001, ADR-0006); no job, queue or file depends on a cloud service. The platform later moves to Algonova's own host (self-hosted Supabase or plain Postgres with an object store) by changing adapter configuration, without changing modules.
 9. **Retention.** Outbox, deliveries, inbound messages and job runs are kept 1 year; import jobs and errors 2 years; migration projects for good. These are dated configuration.
 
 ## 7. Events
@@ -236,8 +236,8 @@ flowchart LR
 12. No secret appears in any table, log or export (scan test).
 13. RLS: company B cannot read company A's API clients, subscriptions, connections, inbound messages, import jobs, migration projects, exports or job runs.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **API style:** REST generated from the command and query registry, with OpenAPI, the typed SDK and MCP for agents; no second API style (recommended). It keeps one source of truth and one set of rules.
-2. **Webhook delivery:** at least once, signed, with the event id for receivers to ignore repeats, retries over 24 hours, then dead letters and replay (recommended).
-3. **Import before connectors:** phase 03 delivers imports, upload templates, jobs, API keys and webhooks; connectors are built in the phase of the module that needs them, starting with what the phase 04 migration and the finance parallel run require (recommended).
+1. **API style:** REST generated from the command and query registry, with OpenAPI, the typed SDK and MCP for agents; no second API style. It keeps one source of truth and one set of rules.
+2. **Webhook delivery:** at least once, signed, with the event id for receivers to ignore repeats, retries over 24 hours, then dead letters and replay.
+3. **Import before connectors:** phase 03 delivers imports, upload templates, jobs, API keys and webhooks; connectors are built in the phase of the module that needs them, starting with what the phase 04 migration and the finance parallel run require.

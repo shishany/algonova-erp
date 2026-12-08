@@ -36,10 +36,10 @@ The material studied and the record of where each capability came from are kept 
 | `core/numbering.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
 | `core/audit-and-history.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005) |
 | `core/document-flow.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
-| `core/collaboration.md` | 03 (email in: 08) | Draft, for owner review (D2) |
-| `core/notifications.md` | 03 | Draft, for owner review (D2) |
-| `core/reporting-and-kpis.md` | 03; KPIs 08 | Draft, for owner review (D2) |
-| `core/integration-and-data-exchange.md` | 02–03; connectors per module | Draft, for owner review (D2) |
+| `core/collaboration.md` | 03 (email in: 08) | Reviewed; owner decisions taken (D2, ADR-0006) |
+| `core/notifications.md` | 03 | Reviewed; owner decisions taken (D2, ADR-0006) |
+| `core/reporting-and-kpis.md` | 03; KPIs 08 | Reviewed; owner decisions taken (D2, ADR-0006) |
+| `core/integration-and-data-exchange.md` | 02–03; connectors per module | Reviewed; owner decisions taken (D2, ADR-0006) |
 | Parties, products, organisation (master data) | 04 | To write |
 | CRM, agreements and renewals, jobs, commissions, Conformity Advisory | 04 | To write |
 | Ledger and posting, invoicing, VAT, cash and banks, budgets, fixed assets | 05 | To write |

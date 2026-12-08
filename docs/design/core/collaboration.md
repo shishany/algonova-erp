@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/collaboration`, `collab` schema) |
 | **Phase** | 03 (Engine): attachments, notes, comments, mentions, following; 08: email into a record |
-| **Status** | Draft, for owner review (D2) |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0006) |
 | **Replaces in architecture** | The collaboration row of §4 points here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted, with the file-storage correction (ADR-0006) |
 
 ## 1. Purpose and scope
 
@@ -143,14 +143,14 @@ All tables are company data with the standard columns (`docs/design/core/data-mo
 
 ## 6. Rules
 
-1. **Storage adapter.** The service talks to object storage through one adapter (upload grant, signed read, delete at retention end). The first adapter is the hosted database's storage. Moving to another store, or to a Saudi cloud, changes only the adapter.
+1. **Storage adapter.** The service talks to object storage through one adapter (upload grant, signed read, delete at retention end). The first adapter is the storage of the local database stack (the Supabase CLI on Docker, on the owner's laptop; ADR-0001, ADR-0006). Nothing is stored in any cloud. Moving to Algonova's own host later (self-hosted Supabase storage or another object store) changes only the adapter's configuration, not the modules.
 2. **Size and type.** The category sets the allowed types and size; the platform default is 25 MB per file and common office, image and PDF types. Executable files are always refused.
 3. **Rights follow the record.** Reading an item needs the right to open the record (`view`). This service adds three actions to every entity in the permission catalogue (security spec §3.1): `comment` (included with `view` in the role templates), `attach` and `share`. Field rights apply: an attachment field hidden from a role is absent for that role.
 4. **Classification.** An attachment in a *sensitive* category is visible only to roles with the sensitive right on that entity, and each opening is logged as a sensitive view.
 5. **Nothing is deleted.** Attachments and comments are withdrawn, never deleted. Removal happens only at the end of retention, by a logged job (audit spec §6 rule 5).
 6. **Personal data.** When a person's data must be erased, their name in comments and notes is pseudonymised by a logged command; business files stay under their retention.
 7. **Edits are history.** Every edit of a note or comment, every new version and every withdrawal writes a change in the audit service.
-8. **Free-plan watch.** The storage used per company is shown to the company administrator, with a warning at 80% of the company's quota.
+8. **Storage watch.** The storage used per company is shown to the company administrator, with a warning at 80% of the company's quota (dated configuration). While the platform runs locally, the owner's nightly backup covers the stored files as well as the database.
 
 ## 7. Events
 
@@ -202,8 +202,8 @@ The notifications service listens to all of these. Listens to: `document.status_
 8. A share link expires, can be revoked, and every opening is in the access log.
 9. RLS: company B cannot read company A's attachments, notes, comments, followers or share links, and cannot get a signed URL for A's file.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **File storage:** use the hosted database's private storage now, behind the storage adapter (recommended). It is free within the plan and can move to a Saudi cloud without touching the modules.
-2. **Mentions and access:** a mention never widens access; mentioning someone who cannot open the record offers a share request (recommended), rather than giving them read access to the thread.
-3. **Email into a record:** deferred to phase 08 (recommended). It needs an inbound mail domain and a provider, which is a paid service decision.
+1. **File storage:** use the private storage of the local database stack (Supabase CLI on Docker) now, behind the storage adapter, and move it to Algonova's own host when that is chosen (decided, ADR-0006, correcting the draft that named a hosted plan). Nothing depends on a cloud service, and the move touches only the adapter.
+2. **Mentions and access:** a mention never widens access; mentioning someone who cannot open the record offers a share request, rather than giving them read access to the thread.
+3. **Email into a record:** deferred to phase 08. It needs an inbound mail domain and a provider, which is a paid service decision.

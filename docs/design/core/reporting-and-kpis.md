@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core services: `core/reporting` (`reporting` schema) and `core/analytics` (`analytics` schema) |
 | **Phase** | 03: print templates, output rules, print log, exports. 04–07: each module publishes its reporting views and saved reports. 08: KPI engine, dashboards, alerts, report builder |
-| **Status** | Draft, for owner review (D2) |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0006) |
 | **Replaces in architecture** | The reporting and analytics rows of §4 point here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0006) |
 
 ## 1. Purpose and scope
 
@@ -212,8 +212,8 @@ flowchart LR
 10. A subscription delivers a report that contains only what the subscriber may see.
 11. RLS: company B cannot read company A's reports, KPI targets, alerts, action items, questions or sign-offs.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Print engine:** HTML templates rendered to PDF by a headless browser in the worker (recommended). It is free, handles Arabic shaping and right-to-left layout, and uses the same design tokens as the screens. The alternative is a paid document-generation service.
-2. **KPI registry in code:** KPI definitions live in code with the module that owns them; companies change only targets, thresholds and alert rules (recommended). This keeps formulas reviewed and testable.
-3. **Order of delivery:** phase 03 delivers printing, output rules and exports; each module publishes its reporting views as it is built; the report builder, KPI engine, dashboards and alerts come in phase 08, moving the existing KPI engine into the platform (recommended).
+1. **Print engine:** HTML templates rendered to PDF by a headless browser in the worker. It is free, handles Arabic shaping and right-to-left layout, and uses the same design tokens as the screens. The alternative is a paid document-generation service.
+2. **KPI registry in code:** KPI definitions live in code with the module that owns them; companies change only targets, thresholds and alert rules. This keeps formulas reviewed and testable.
+3. **Order of delivery:** phase 03 delivers printing, output rules and exports; each module publishes its reporting views as it is built; the report builder, KPI engine, dashboards and alerts come in phase 08, moving the existing KPI engine into the platform.
