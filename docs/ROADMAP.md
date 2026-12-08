@@ -21,6 +21,8 @@ The full list of 167 modules, with their phase, is in `docs/module-catalogue.csv
 
 ## Log
 
+- **2026-12-08** — Documentation session D1: six core specifications drafted for owner review in `docs/design/core/` (screen engine, data model conventions, security and roles, numbering, audit and change history, document flow), each with its provenance note and harvest-matrix rows in `algonova-erp-research`. Each lists the owner decisions needed, with recommendations already written in.
+
 - **2026-12-08** — Two layers (ADR-0004): research material moved to the private repository `algonova-erp-research`. This repository holds Algonova ERP only; the clean documentation will be English and Arabic.
 
 - **2026-12-08** — Decisions: local-first build on the owner's laptop (ADR-0001), ZATCA Phase 2 deferred (ADR-0002), repository is the source of truth (ADR-0003). Design book started: template, harvest matrix and the pilot workflow-engine specification (`docs/design/`). Next before building: specifications for phases 02–04.
