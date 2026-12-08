@@ -2,7 +2,7 @@
 
 The shared core platform for every Algonova solution: one core, one data model and one Algonova design system. Each business area is built once as a module, and each client solution is assembled from modules.
 
-**Status:** Phase 00 is done (repository and references). Next is phase 01, the Design System and the monorepo. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Status:** Phase 01 (Design System and monorepo) is in review. Run `pnpm install` then `pnpm dev` and open http://localhost:3000/styleguide. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Documents
 

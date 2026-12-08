@@ -7,8 +7,8 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 | # | Phase | What it delivers | Gate | Status |
 | --- | --- | --- | --- | --- |
 | 00 | Repository and references | This repository, the documents, the Triosuite reference, rules for build sessions | Repository on GitHub | ✅ |
-| 01 | Design System and monorepo | pnpm + Turborepo workspace, CI, `packages/ui` (Algonova tokens, components, brand assets, Arabic/English, RTL), a style-guide page in `apps/web` | The style guide shows every component in both languages and both directions; CI is green | ⏳ |
-| 02 | Kernel, identity and shell | Supabase project wiring, the `core` schema, companies and branches, users, roles, permissions, audit, command bus, signed-in branded shell | Staff sign in to the branded shell and switch between the three Algonova companies | — |
+| 01 | Design System and monorepo | pnpm + Turborepo workspace, CI, `packages/ui` (Algonova tokens, components, brand assets, Arabic/English, RTL), a style-guide page in `apps/web` | The style guide shows every component in both languages and both directions; CI is green | 🔨 |
+| 02 | Kernel, identity and shell | Supabase project wiring, the `core` schema, companies and branches, users, roles, permissions, audit, command bus, signed-in branded shell | Staff sign in to the branded shell and switch between the three Algonova companies | ⏳ |
 | 03 | Engine | Metadata (screens as data), workflow engine, numbering, collaboration, notifications, approvals inbox | One sample screen runs entirely from definitions, with approval and numbering; the 202 Triosuite workflows pass the parity test | — |
 | 04 | Master data and Algonova operations | Parties, products and services, organisation, then the Tracker's CRM, agreements, renewals, jobs, commission and Conformity Advisory | The Tracker is retired with all data moved | — |
 | 05 | Finance | Ledger and posting, invoicing with ZATCA Phase 2, VAT, cash and banks, budgets, fixed assets | One month of invoices issued from the platform; Zoho Books retired | — |
@@ -21,6 +21,7 @@ The full list of 161 modules, with their phase, is in `docs/module-catalogue.csv
 
 ## Log
 
+- **2026-12-08** — Phase 01 built (PR open, waiting for CI and review): pnpm + Turborepo workspace with CI, `@algonova/ui` (tokens, IBM Plex fonts, logo, 25 components, app shell, WCAG AA contrast test), `@algonova/i18n` (en/ar catalogues with parity test, SAR/JOD/OMR exact-decimal money, Gregorian and Hijri dates), and `/styleguide` in `apps/web`. Report: `docs/progress/phase-01.md`.
 - **2026-12-08** — Phase 00 done. The repository holds the architecture, the business process document, the Triosuite reference map, the module catalogue, and the Triosuite reference: 33 module data models, procedure source and 202 workflows, with personal emails redacted.
 
 ## Not yet in the repository
