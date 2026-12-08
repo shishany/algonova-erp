@@ -5,8 +5,8 @@
 | **Group** | Master data (`docs/module-catalogue.csv` #21, with the master data governance part of #165) |
 | **Schema** | `masterdata` |
 | **Phase** | 04 (Master data and Algonova operations) |
-| **Status** | Draft, for owner review (D3) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0007) |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0007) |
 
 ## 1. Purpose and scope
 
@@ -355,8 +355,8 @@ The field mapping is in the provenance note.
 11. Import of the same file twice updates instead of duplicating (`source`, `external_id`).
 12. RLS: company B cannot read company A's parties, roles, addresses, identifiers, channels, bank accounts, relationships, groups or payment terms, except a party A shared with B (common data only, never A's role settings).
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **One party record with roles:** customers, suppliers, contacts and employees are roles on one party, not separate tables (recommended). It removes double entry and keeps one address and one bank account per real entity; the alternative is a table per role linked by cross-references.
-2. **Bank account changes:** every new or changed bank account of a supplier, employee or partner needs a second person's confirmation, with the bank letter, before any payment uses it (recommended). This is the main protection against payment fraud.
-3. **Duplicate rule:** block on the same VAT, CR, national ID or iqama within a company; warn on similar names, email or mobile (recommended), rather than blocking on names, which would stop legitimate branches with similar names.
+1. **One party record with roles:** customers, suppliers, contacts and employees are roles on one party, not separate tables (decided, ADR-0007). It removes double entry and keeps one address and one bank account per real entity; the alternative is a table per role linked by cross-references.
+2. **Bank account changes:** every new or changed bank account of a supplier, employee or partner needs a second person's confirmation, with the bank letter, before any payment uses it (decided, ADR-0007). This is the main protection against payment fraud.
+3. **Duplicate rule:** block on the same VAT, CR, national ID or iqama within a company; warn on similar names, email or mobile (decided, ADR-0007), rather than blocking on names, which would stop legitimate branches with similar names.

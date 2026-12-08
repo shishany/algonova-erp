@@ -5,8 +5,8 @@
 | **Group** | Master data and finance (`docs/module-catalogue.csv` #2 currencies and the rate part of #37) |
 | **Schema** | `core` (currencies are a global table; rates are company data) |
 | **Phase** | 04 (catalogue, company currencies, dated rates, conversion); revaluation and gains / losses with finance in 05 |
-| **Status** | Draft, for owner review (D3) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0007) |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0007) |
 
 ## 1. Purpose and scope
 
@@ -179,8 +179,8 @@ Rates are entered once in the group's parent company and are **shared** with eve
 9. A group company reads the parent's shared rates and its own rate wins for that company only.
 10. RLS: company B outside the group cannot read company A's rates or company currencies; a group company reads only the rates shared with it.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Rate source until a feed is approved:** daily rates come from the pegs for USD-pegged currencies and are entered or uploaded by finance for the others; no rate feed is connected until the owner approves a source (recommended). The alternative is a paid rate service now.
-2. **Group rates:** rates are entered once in the parent company and shared with the group, with a company override (recommended), rather than each company entering the same rates.
-3. **Missing or old rates stop the document:** a foreign-currency document cannot be submitted without a rate no older than the type's maximum age (7 days for daily rates) (recommended), rather than silently using the last rate whatever its age.
+1. **Rate source until a feed is approved:** daily rates come from the pegs for USD-pegged currencies and are entered or uploaded by finance for the others; no rate feed is connected until the owner approves a source (decided, ADR-0007). The alternative is a paid rate service now.
+2. **Group rates:** rates are entered once in the parent company and shared with the group, with a company override (decided, ADR-0007), rather than each company entering the same rates.
+3. **Missing or old rates stop the document:** a foreign-currency document cannot be submitted without a rate no older than the type's maximum age (7 days for daily rates) (decided, ADR-0007), rather than silently using the last rate whatever its age.

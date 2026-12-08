@@ -40,11 +40,16 @@ The material studied and the record of where each capability came from are kept 
 | `core/notifications.md` | 03 | Reviewed; owner decisions taken (D2, ADR-0006) |
 | `core/reporting-and-kpis.md` | 03; KPIs 08 | Reviewed; owner decisions taken (D2, ADR-0006) |
 | `core/integration-and-data-exchange.md` | 02–03; connectors per module | Reviewed; owner decisions taken (D2, ADR-0006) |
-| `modules/parties.md` | 04 | Draft, for owner review (D3) |
-| `modules/products-and-services.md` | 04; stock settings 06 | Draft, for owner review (D3) |
-| `modules/organisation.md` | 02 (company basics), 04 | Draft, for owner review (D3) |
-| `modules/currencies-and-rates.md` | 04; revaluation 05 | Draft, for owner review (D3) |
-| `modules/tax-codes.md` | 04; register and return 05 | Draft, for owner review (D3) |
-| CRM, agreements and renewals, jobs, commissions, Conformity Advisory | 04 | To write |
+| `modules/parties.md` | 04 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/products-and-services.md` | 04; stock settings 06 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/organisation.md` | 02 (company basics), 04 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/currencies-and-rates.md` | 04; revaluation 05 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/tax-codes.md` | 04; register and return 05 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/crm.md` | 04; targets 08; campaigns 09 | Draft, for owner review (D4) |
+| `modules/agreements-and-renewals.md` | 04; scheduled invoices 05 | Draft, for owner review (D4) |
+| `modules/requests-and-jobs.md` | 04; invoices 05; projects 08 | Draft, for owner review (D4) |
+| `modules/commission.md` | 04; posting 05; targets 08 | Draft, for owner review (D4) |
+| `modules/conformity-advisory.md` | 04 | Draft, for owner review (D4) |
+| Company legal documents, company expenses, personal tasks and the daily overview (the rest of the current operations system) | 04 | To write (needed before the Tracker is retired) |
 | Ledger and posting, invoicing, VAT, cash and banks, budgets, fixed assets | 05 | To write |
 | Remaining modules | 06+ | In roadmap order |

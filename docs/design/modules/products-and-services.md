@@ -5,8 +5,8 @@
 | **Group** | Master data (`docs/module-catalogue.csv` #22, with the price-list part of #51) |
 | **Schema** | `masterdata` |
 | **Phase** | 04 (Master data and Algonova operations); stock-specific settings used from 06 |
-| **Status** | Draft, for owner review (D3) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0007) |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0007) |
 
 ## 1. Purpose and scope
 
@@ -260,8 +260,8 @@ All company tables carry the standard columns. `product` and `product_category` 
 11. Re-importing the same price file updates instead of duplicating.
 12. RLS: company B cannot read company A's products, categories, product units, barcodes, price lists, lines, batches or costs, except products A shared with B (common data only, never A's prices or costs).
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Prices only in dated price lists:** no price field on the product; the standard price is the standard list's line valid today (recommended). It gives one place for every price and a full price history; the alternative keeps a "current price" on the product and copies it into history.
-2. **Units:** one global unit catalogue maintained by Algonova, with conversions per product (recommended), rather than units each company creates, which breaks conversions and reporting across companies.
-3. **Variants and supplier items in phase 06:** phase 04 delivers simple products and services, which is all Algonova's operations need; templates with attributes and supplier items come with inventory and purchasing (recommended).
+1. **Prices only in dated price lists:** no price field on the product; the standard price is the standard list's line valid today (decided, ADR-0007). It gives one place for every price and a full price history; the alternative keeps a "current price" on the product and copies it into history.
+2. **Units:** one global unit catalogue maintained by Algonova, with conversions per product (decided, ADR-0007), rather than units each company creates, which breaks conversions and reporting across companies.
+3. **Variants and supplier items in phase 06:** phase 04 delivers simple products and services, which is all Algonova's operations need; templates with attributes and supplier items come with inventory and purchasing (decided, ADR-0007).
