@@ -1,0 +1,23 @@
+{
+  "name": "@algonova/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./format": "./src/format.ts",
+    "./messages/en.json": "./messages/en.json",
+    "./messages/ar.json": "./messages/ar.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@algonova/eslint-config": "workspace:*",
+    "eslint": "9.39.1",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  }
+}
