@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #30, the configuration part) |
 | **Schema** | `tax` |
 | **Phase** | 04 (tax codes, dated rates, determination, calculation on documents); 05 (tax register, VAT return, withholding on payments, posting); ZATCA Phase 2 deferred (ADR-0002) |
-| **Status** | Draft, for owner review (D3) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0007) |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0007) |
 
 ## 1. Purpose and scope
 
@@ -27,7 +27,8 @@ Tax codes say what tax applies to a document line and at what rate. Rates, codes
 - Tax accounts: finance posting profiles (phase 05) map each code to its accounts. Codes never hold accounts.
 - Applying withholding tax on supplier payments: cash and banks (phase 05). The codes and rates are defined here.
 - E-invoice clearance and reporting with ZATCA (Phase 2): deferred (ADR-0002); the fields it needs are kept from the first document.
-- Customs duty and real estate transaction tax: later, as their own codes, when a client needs them.
+- Customs duty: later, as its own code, when a client needs it.
+- Applying the real estate transaction tax to a property sale: the property module (on demand), when a client sells real estate. The code, its dated rate and the VAT exemption of real estate supplies are seeded here (§5.1), inactive until the tax adviser confirms them.
 
 **Depends on:** the core (dated configuration `core.config_value`, workflow, audit), `parties.md`, `products-and-services.md`, `organisation.md` (company country), `currencies-and-rates.md` (tax in a foreign-currency document).
 
@@ -90,7 +91,7 @@ Delivered seeds are global rows (`company_id` null, `global: tax seed`); company
 | Object | Key fields | Notes |
 | --- | --- | --- |
 | **authority** | country, code, name_en/ar, party (→ the authority as a supplier party, per company, for payments in phase 05) | |
-| **tax_code** | key, authority, kind (vat, sales_tax, withholding), direction (sale, purchase, both), name_en/ar, einvoice_category (standard, zero_rated, exempt, outside_scope), exemption_reason_code, exemption_reason_en/ar, reverse_charge (bool), recoverable_pct (purchase VAT: 100, partial, 0), active | Global seed or company copy; stable key |
+| **tax_code** | key, authority, kind (vat, sales_tax, withholding, real_estate_transaction), direction (sale, purchase, both), name_en/ar, einvoice_category (standard, zero_rated, exempt, outside_scope), exemption_reason_code, exemption_reason_en/ar, reverse_charge (bool), recoverable_pct (purchase VAT: 100, partial, 0), active | Global seed or company copy; stable key |
 | **tax_rate** | tax_code, rate (numeric(7,4) percent), valid_from, valid_to, source_ref, approved_by, approved_at | Periods for one code never overlap; follows the dated-configuration pattern |
 | **party_tax_status** | key (registered, not_registered, exempt, outside_scope, non_resident), name_en/ar, country | Value list used by party roles |
 | **product_tax_category** | key, country, name_en/ar, default einvoice_category, exemption_reason_code | Value list used by products and categories |
@@ -131,8 +132,15 @@ These are the line-level fields ZATCA Phase 2 needs (ADR-0002), together with th
 | Outside scope | outside_scope | — | |
 | VAT reverse charge on imported services (purchase) | standard, reverse charge | 15% | Implementing Regulations, self-assessment |
 | Withholding tax on payments to non-residents (by payment type) | withholding | per payment type, dated | Income Tax Law and its regulations |
+| VAT exempt: supply of real estate (sale or other disposal of land and buildings) | exempt, with its exemption reason | 0% from 4 Oct 2020 (dated row) | VAT Implementing Regulations as amended when the real estate transaction tax was introduced; **to confirm with the tax adviser** (start date, exceptions and the reason code) |
+| Real estate transaction tax (its own code, kind `real_estate_transaction`, not VAT) | — (not on the VAT summary or the e-invoice VAT lines) | 5% from 4 Oct 2020 (dated row) | Real Estate Transaction Tax Implementing Regulations; **to confirm with the tax adviser** (rate, start date, who pays, the base and the reliefs such as the first-home relief) |
 
-Determination seed (sales): domestic + any registered or not-registered status + standard category → VAT standard; any + zero-rated category → the matching zero-rated code; any + exempt category → the matching exempt code; outside GCC + service consumed outside the Kingdom → zero-rated export of services (rule needs the place-of-supply flag on the line).
+**Real estate (seeded inactive, to confirm with the tax adviser).** Both real estate rows are dated configuration with their `source_ref`, never constants: the 5% lives only in a `tax_rate` row of the real estate transaction tax code, and the exemption only in the exempt code and its determination rule. They are seeded **inactive and unapproved**, marked *to confirm with the tax adviser*, and are used by no document until the adviser confirms them and the *Tax configuration change* scenario approves them. Once active:
+- a sale of real estate carries the product tax category *exempt: real estate* (its own value in `product_tax_category`), and determination gives the VAT exempt code with its exemption reason;
+- the real estate transaction tax is calculated on the disposal value at the rate valid on the disposal date, shown on the property document apart from VAT and its total, and settled with the authority separately from the VAT return (phase 05 tax register);
+- any exception the adviser confirms (for example a supply that stays subject to VAT) is added as its own dated determination rule with its source, never as a condition in code.
+
+Determination seed (sales): domestic + any registered or not-registered status + standard category → VAT standard; any + zero-rated category → the matching zero-rated code; any + exempt category → the matching exempt code (including *exempt: real estate* → VAT exempt real estate, inactive until confirmed); outside GCC + service consumed outside the Kingdom → zero-rated export of services (rule needs the place-of-supply flag on the line).
 
 ### 5.2 Jordan and Oman seeds (inactive until those companies trade)
 
@@ -198,11 +206,12 @@ Determination seed (sales): domestic + any registered or not-registered status +
 6. A zero-rated or exempt line without an exemption reason cannot be submitted.
 7. Changing a delivered code's rate directly is refused; a new dated rate goes through approval and applies only from its valid-from date.
 8. A foreign-currency document shows tax in its currency and in SAR at the stored rate.
-9. No rate is found in code or on the company record (guard test: the only source of a VAT percentage is `tax.rate`).
-10. RLS: company B cannot read company A's tax codes, rules, certificates or filing profile; both read the global seeds.
+9. No rate is found in code or on the company record (guard test: the only source of a VAT or real estate transaction tax percentage is `tax.rate`).
+10. The real estate rows are seeded inactive and unapproved: before approval, determination never returns them and no document can use the real estate transaction tax code; after a test approval, a real estate sale line dated on or after the valid-from date gets the VAT exempt code with its reason and a 5% real estate transaction tax shown apart from VAT, both read from dated rows.
+11. RLS: company B cannot read company A's tax codes, rules, certificates or filing profile; both read the global seeds.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Determination by rules, not tax groups on every record:** the code is chosen from the party's tax status, the product's tax category and the place of supply by dated rules (recommended), rather than typing a tax group on each party and product, which multiplies errors when a law changes.
-2. **Country seeds:** Saudi Arabia active from phase 04; Jordan and Oman seeded inactive and activated only after their advisers confirm the sources (recommended).
-3. **Rounding per line:** tax is calculated and rounded on each line and totals are sums of lines (recommended), which matches what electronic invoices report per line; the alternative rounds once on the document total.
+1. **Determination by rules, not tax groups on every record:** the code is chosen from the party's tax status, the product's tax category and the place of supply by dated rules (decided, ADR-0007), rather than typing a tax group on each party and product, which multiplies errors when a law changes.
+2. **Country seeds:** Saudi Arabia active from phase 04; Jordan and Oman seeded inactive and activated only after their advisers confirm the sources (decided, ADR-0007).
+3. **Rounding per line:** tax is calculated and rounded on each line and totals are sums of lines (decided, ADR-0007), which matches what electronic invoices report per line; the alternative rounds once on the document total.

@@ -5,8 +5,8 @@
 | **Group** | Master data (`docs/module-catalogue.csv` #24, with the company details of #2 and the dimension catalogue of #26) |
 | **Schema** | `org`; companies and branches stay in `core` (phase 02) |
 | **Phase** | 04 (Master data and Algonova operations); company and branch basics in 02 |
-| **Status** | Draft, for owner review (D3) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0007) |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0007) |
 
 ## 1. Purpose and scope
 
@@ -237,8 +237,8 @@ All tables in `org` are company data with the standard columns; extendable ones 
 8. Default dimensions on a line come from the source document before the product, the warehouse and the person.
 9. RLS: company B cannot read company A's branch details, departments, cost centres, business lines, sites, warehouses, projects, calendars or company identifiers.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
-1. **Cost centres separate from departments:** a department names a default cost centre, and cost centres have their own dated periods (recommended). Costs can then be organised differently from reporting lines; the alternative uses each department as its cost centre.
-2. **Business lines as a standard dimension:** Algonova's lines of business become the *business line* dimension on every revenue and cost line (recommended), so margin by line is a report, not a spreadsheet.
-3. **One project record from phase 04:** the light project record is created here, and the operations modules (phase 04) and the project module (phase 08) extend it through commands (recommended), rather than each module keeping its own projects.
+1. **Cost centres separate from departments:** a department names a default cost centre, and cost centres have their own dated periods (decided, ADR-0007). Costs can then be organised differently from reporting lines; the alternative uses each department as its cost centre.
+2. **Business lines as a standard dimension:** Algonova's lines of business become the *business line* dimension on every revenue and cost line (decided, ADR-0007), so margin by line is a report, not a spreadsheet.
+3. **One project record from phase 04:** the light project record is created here, and the operations modules (phase 04) and the project module (phase 08) extend it through commands (decided, ADR-0007), rather than each module keeping its own projects.
