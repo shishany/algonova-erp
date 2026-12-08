@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/docflow`) |
 | **Phase** | 03 (Engine): registry, links and flow view; copy rules are used from phase 04 |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | §7 "Documents" point 4 ("a link to the document it came from") points here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -190,7 +190,7 @@ All company tables carry the standard columns and RLS on `company_id`. A link an
 7. A mirror link between two companies shows each company only its own side.
 8. RLS: company B cannot see company A's registry entries or links.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Registry in core:** keep a thin core registry of every document for search and flow (recommended), rather than each module answering flow queries itself.
 2. **Default over-follow tolerance:** 0% for every document type; companies set it per type (for example, deliveries) as dated configuration (recommended).

@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core service (`core/numbering`) |
 | **Phase** | 03 (Engine) |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | The numbering row of §4 points here |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -167,7 +167,7 @@ All tables carry the standard columns and RLS on `company_id`. A unique index on
 8. An external number with the wrong format, or one already used, is rejected.
 9. RLS: company B cannot see or draw from company A's series, counters or log.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **When legal documents get their number:** at final (issue or post), not at draft (recommended), so cancelled drafts never leave gaps in tax series.
 2. **Default counter scope:** per company, with per-branch series available by selection rule (recommended).

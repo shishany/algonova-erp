@@ -4,9 +4,9 @@
 | --- | --- |
 | **Layer** | Core convention, applied by every module (helpers in `core/kernel` and `db/`) |
 | **Phase** | 02 (Kernel); binding on every later phase |
-| **Status** | Draft, for owner review |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
 | **Replaces in architecture** | §7 "Shared data model and conventions" (columns, documents, numbers and dates) becomes a summary pointing here |
-| **Owner decisions needed** | See §13. Each has a recommendation, already written into this specification |
+| **Owner decisions** | Taken 8 Dec 2026: every recommendation in §13 accepted (ADR-0005) |
 
 ## 1. Purpose and scope
 
@@ -194,7 +194,7 @@ Rates, thresholds and government codes are never constants in code. They live in
   6. No `real`, `double precision` or `money` column exists.
   7. Every posted-document table has the "no edit after posting" trigger.
 
-## 13. Decisions needed (recommendations written in)
+## 13. Decisions taken (owner, 8 Dec 2026)
 
 1. **Shared masters across companies:** a party or product belongs to one company and can be shared with group companies through `core.record_share`, with company-specific settings kept per company (recommended). The alternative is one copy per company, linked by a group key.
 2. **Money precision:** store `numeric(19,4)` and round to the currency's decimals on display and posting (recommended), rather than storing at the currency's own precision.
