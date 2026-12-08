@@ -2,7 +2,7 @@
 
 The shared core platform for every Algonova solution: one core, one data model and one Algonova design system. Each business area is built once as a module, and each client solution is assembled from modules.
 
-**Status:** Phase 01 (Design System and monorepo) is in review. Run `pnpm install` then `pnpm dev` and open http://localhost:3000/styleguide. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+**Status:** Phases 00 and 01 are done (references, Design System and monorepo); the SAP S/4HANA review is in `docs/`. Next is phase 02, kernel, identity and shell. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Documents
 
