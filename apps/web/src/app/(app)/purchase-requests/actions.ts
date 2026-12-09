@@ -1,8 +1,5 @@
 'use server';
-import {
-  approveTaskCommand,
-  rejectTaskCommand,
-} from '@algonova/workflow';
+import { approveTaskCommand, rejectTaskCommand } from '@algonova/workflow';
 import { markRead } from '@algonova/notify';
 import { cancelRequest, createRequest, submitRequest } from '@algonova/sample-purchasing';
 import { executeCommand, getPool } from '@algonova/kernel';
@@ -11,7 +8,11 @@ import { getCurrentCompany, getSession } from '../../../lib/session';
 
 export type ActionResult = { ok: true; data?: unknown } | { ok: false; code: string; message?: string };
 
-async function run(command: Parameters<typeof executeCommand>[1], input: unknown, key: string): Promise<ActionResult> {
+async function run(
+  command: Parameters<typeof executeCommand>[1],
+  input: unknown,
+  key: string,
+): Promise<ActionResult> {
   const session = await getSession();
   if (!session || session.aal !== 'aal2') return { ok: false, code: 'forbidden' };
   const { current } = await getCurrentCompany(session);

@@ -1,4 +1,9 @@
-import { conditionFields, evaluateCondition, type Condition, type ConditionContext } from '@algonova/expression';
+import {
+  conditionFields,
+  evaluateCondition,
+  type Condition,
+  type ConditionContext,
+} from '@algonova/expression';
 import type { ScenarioDef, Step, WorkflowDefinition } from './types';
 
 export interface DefinitionIssue {
@@ -8,34 +13,67 @@ export interface DefinitionIssue {
 }
 
 /** Design-time validation (workflow-engine.md §4.3 step 2): every path ends, recipients are typed, conditions use scenario fields. */
-export function validateDefinition(def: WorkflowDefinition, scenario?: Pick<ScenarioDef, 'conditionFields' | 'recipientRules'>): DefinitionIssue[] {
+export function validateDefinition(
+  def: WorkflowDefinition,
+  scenario?: Pick<ScenarioDef, 'conditionFields' | 'recipientRules'>,
+): DefinitionIssue[] {
   const issues: DefinitionIssue[] = [];
   const keys = new Set(def.steps.map((s) => s.key));
-  if (keys.size !== def.steps.length) issues.push({ rule: 'duplicate_key', message: 'Step keys must be unique' });
+  if (keys.size !== def.steps.length)
+    issues.push({ rule: 'duplicate_key', message: 'Step keys must be unique' });
   if (def.steps.length === 0) issues.push({ rule: 'empty', message: 'A workflow needs at least one step' });
   const checkCond = (c: Condition | undefined, step?: string) => {
     if (!scenario) return;
     for (const f of conditionFields(c))
-      if (!scenario.conditionFields.includes(f)) issues.push({ step, rule: 'unknown_field', message: `${f} is not a condition field of this scenario` });
+      if (!scenario.conditionFields.includes(f))
+        issues.push({
+          step,
+          rule: 'unknown_field',
+          message: `${f} is not a condition field of this scenario`,
+        });
   };
   checkCond(def.start);
   const order = def.steps.map((s) => s.key);
-  const target = (s: Step, t: string | null | undefined, fallthrough = false): string | null | undefined => (t === undefined && fallthrough ? order[order.indexOf(s.key) + 1] ?? null : t);
+  const target = (s: Step, t: string | null | undefined, fallthrough = false): string | null | undefined =>
+    t === undefined && fallthrough ? (order[order.indexOf(s.key) + 1] ?? null) : t;
   for (const s of def.steps) {
     checkCond(s.when, s.key);
     checkCond(s.condition, s.key);
     for (const t of [s.next, s.yes, s.no])
-      if (typeof t === 'string' && !keys.has(t)) issues.push({ step: s.key, rule: 'dangling', message: `Step ${s.key} points to ${t}, which does not exist` });
+      if (typeof t === 'string' && !keys.has(t))
+        issues.push({
+          step: s.key,
+          rule: 'dangling',
+          message: `Step ${s.key} points to ${t}, which does not exist`,
+        });
     if (s.type === 'approval') {
-      if (!s.recipients?.length) issues.push({ step: s.key, rule: 'no_recipients', message: `Approval step ${s.key} has nobody to act` });
+      if (!s.recipients?.length)
+        issues.push({
+          step: s.key,
+          rule: 'no_recipients',
+          message: `Approval step ${s.key} has nobody to act`,
+        });
       for (const r of s.recipients ?? []) {
         if (scenario && r.rule !== 'unmapped' && !scenario.recipientRules.includes(r.rule))
-          issues.push({ step: s.key, rule: 'unsupported_recipient', message: `The scenario does not support the ${r.rule} recipient rule` });
-        if (r.rule === 'unmapped') issues.push({ step: s.key, rule: 'needs_mapping', message: `Recipient ${r.reference} needs mapping to a person or rule` });
+          issues.push({
+            step: s.key,
+            rule: 'unsupported_recipient',
+            message: `The scenario does not support the ${r.rule} recipient rule`,
+          });
+        if (r.rule === 'unmapped')
+          issues.push({
+            step: s.key,
+            rule: 'needs_mapping',
+            message: `Recipient ${r.reference} needs mapping to a person or rule`,
+          });
       }
     }
-    if (s.type === 'condition' && (s.condition === undefined)) issues.push({ step: s.key, rule: 'no_condition', message: 'A condition step needs a condition' });
-    if (s.type === 'parallel') for (const g of s.group?.steps ?? []) if (!keys.has(g)) issues.push({ step: s.key, rule: 'dangling', message: `Group member ${g} does not exist` });
+    if (s.type === 'condition' && s.condition === undefined)
+      issues.push({ step: s.key, rule: 'no_condition', message: 'A condition step needs a condition' });
+    if (s.type === 'parallel')
+      for (const g of s.group?.steps ?? [])
+        if (!keys.has(g))
+          issues.push({ step: s.key, rule: 'dangling', message: `Group member ${g} does not exist` });
   }
   // Every path must be able to end. A loop is fine when it can be left (a condition or a final step), as retry loops are;
   // a loop that can never end is refused. A reference to a missing step ends the path and is reported as dangling above.
@@ -63,18 +101,24 @@ export function validateDefinition(def: WorkflowDefinition, scenario?: Pick<Scen
     for (const n of succ(def.steps.find((x) => x.key === k)!)) visit(n);
   };
   visit(entry);
-  for (const k of seen) if (!reach(k, new Set())) issues.push({ step: k, rule: 'cycle', message: `The path from ${k} loops and can never end` });
+  for (const k of seen)
+    if (!reach(k, new Set()))
+      issues.push({ step: k, rule: 'cycle', message: `The path from ${k} loops and can never end` });
   return issues;
 }
 
 export type EvalCtx = ConditionContext;
 
 /** Chooses the workflow for a document: the first active one, in order, within validity, whose start condition matches (§4.1 step 2). */
-export function selectDefinition<T extends { order: number; validFrom?: string | null; validTo?: string | null; start?: Condition; fallback?: boolean }>(
-  candidates: T[],
-  on: string,
-  ctx: EvalCtx,
-): T | undefined {
+export function selectDefinition<
+  T extends {
+    order: number;
+    validFrom?: string | null;
+    validTo?: string | null;
+    start?: Condition;
+    fallback?: boolean;
+  },
+>(candidates: T[], on: string, ctx: EvalCtx): T | undefined {
   const live = candidates
     .filter((c) => !c.fallback)
     .filter((c) => (!c.validFrom || c.validFrom <= on) && (!c.validTo || c.validTo >= on))
@@ -132,7 +176,13 @@ export function advance(def: WorkflowDefinition, from: string | null | undefined
     if (step.type === 'condition') {
       const yes = evaluateCondition(step.condition, ctx);
       out.visited.push({ key: step.key, type: step.type, skipped: false, branch: yes ? 'yes' : 'no' });
-      key = yes ? (step.yes === undefined ? nextOf(def, step) : step.yes) : step.no === undefined ? null : step.no;
+      key = yes
+        ? step.yes === undefined
+          ? nextOf(def, step)
+          : step.yes
+        : step.no === undefined
+          ? null
+          : step.no;
       continue;
     }
     out.visited.push({ key: step.key, type: step.type, skipped: false });

@@ -47,9 +47,14 @@ interface Position {
 }
 
 export type OutcomeName = 'approved' | 'rejected' | 'cancelled' | 'reversed' | 'returned';
-export type OutcomeHandlers = Partial<Record<OutcomeName, (ctx: CommandContext, instance: InstanceRow) => Promise<void>>>;
+export type OutcomeHandlers = Partial<
+  Record<OutcomeName, (ctx: CommandContext, instance: InstanceRow) => Promise<void>>
+>;
 const outcomeHandlers = new Map<string, OutcomeHandlers>();
-const actionHandlers = new Map<string, (ctx: CommandContext, instance: InstanceRow, step: Step) => Promise<void>>();
+const actionHandlers = new Map<
+  string,
+  (ctx: CommandContext, instance: InstanceRow, step: Step) => Promise<void>
+>();
 
 /** A module reacts to the outcome of its scenario with its own commands: post, release, reopen (§4.1 step 4). */
 export function registerOutcomeHandlers(scenario: string, handlers: OutcomeHandlers): void {
@@ -133,7 +138,10 @@ export interface LoadedDefinition {
   start?: WorkflowDefinition['start'];
 }
 
-export async function loadActiveDefinitions(ctx: CommandContext, scenario: string): Promise<LoadedDefinition[]> {
+export async function loadActiveDefinitions(
+  ctx: CommandContext,
+  scenario: string,
+): Promise<LoadedDefinition[]> {
   const { rows } = await ctx.client.query(
     `select d.id, d.name_en, d.name_ar, d.order_no, d.valid_from::text, d.valid_to::text, d.is_fallback, v.version_no, v.hash, v.definition_json
      from workflow.definition d join workflow.version v on v.company_id = d.company_id and v.definition_id = d.id and v.version_no = d.current_version
@@ -311,7 +319,14 @@ async function savePosition(
     `update workflow.instance set position = $3, status = coalesce($4, status),
             ended_at = case when $5 then now() else ended_at end, outcome_reason = coalesce($6, outcome_reason)
      where company_id = $1 and id = $2`,
-    [ctx.companyId, instance.id, JSON.stringify(instance.position), patch.status ?? null, ended, reason ?? null],
+    [
+      ctx.companyId,
+      instance.id,
+      JSON.stringify(instance.position),
+      patch.status ?? null,
+      ended,
+      reason ?? null,
+    ],
   );
   if (patch.status) instance.status = patch.status;
 }
@@ -331,16 +346,27 @@ async function run(
     );
   }
   for (const eff of a.effects) {
-    if (eff.type === 'action' && eff.action) await actionHandlers.get(eff.action.command)?.(ctx, instance, eff);
+    if (eff.type === 'action' && eff.action)
+      await actionHandlers.get(eff.action.command)?.(ctx, instance, eff);
     if (eff.type === 'notification')
-      await ctx.emit('workflow.notification', { instanceId: instance.id, step: eff.key, rule: eff.notification?.rule });
+      await ctx.emit('workflow.notification', {
+        instanceId: instance.id,
+        step: eff.key,
+        rule: eff.notification?.rule,
+      });
     instance.position.history.push(eff.key);
   }
   if (a.looped) throw new CommandError('failed', 'The workflow loops without a person to act');
   if (a.blocking.length === 0) return finish(ctx, instance, 'approved');
   if (a.group) {
     const g = def.steps.find((s) => s.key === a.group)!;
-    instance.position.group = { key: g.key, completion: g.group!.completion, n: g.group!.n, members: a.blocking, done: [] };
+    instance.position.group = {
+      key: g.key,
+      completion: g.group!.completion,
+      n: g.group!.n,
+      members: a.blocking,
+      done: [],
+    };
   }
   for (const key of a.blocking) await enter(ctx, instance, def, key, instance.position);
   await savePosition(ctx, instance);
@@ -428,7 +454,9 @@ export async function simulateApproval(
   for (const key of path) {
     const s = chosen.json.steps.find((x) => x.key === key)!;
     const recipients =
-      s.type === 'approval' ? (await resolveRecipients(ctx, snap, s, snap.scenario, snap.docDate, false)).recipients : [];
+      s.type === 'approval'
+        ? (await resolveRecipients(ctx, snap, s, snap.scenario, snap.docDate, false)).recipients
+        : [];
     steps.push({
       key,
       type: s.type,
@@ -457,10 +485,10 @@ async function loadTask(
   ctx: CommandContext,
   taskId: string,
 ): Promise<{ task: TaskRow; instance: InstanceRow; def: WorkflowDefinition; step: Step }> {
-  const t = await ctx.client.query<TaskRow>(`select * from workflow.task where company_id = $1 and id = $2 for update`, [
-    ctx.companyId,
-    taskId,
-  ]);
+  const t = await ctx.client.query<TaskRow>(
+    `select * from workflow.task where company_id = $1 and id = $2 for update`,
+    [ctx.companyId, taskId],
+  );
   const task = t.rows[0];
   if (!task) throw new CommandError('not_found', 'The task does not exist or is not visible');
   const instance = await loadInstance(ctx, task.instance_id);
@@ -481,8 +509,10 @@ function requireHuman(ctx: CommandContext): void {
 
 function ensureOpenForActor(ctx: CommandContext, task: TaskRow, instance: InstanceRow): void {
   if (instance.status !== 'running') throw new CommandError('validation', 'This approval has ended');
-  if (!['open', 'claimed'].includes(task.status)) throw new CommandError('validation', `The task is ${task.status}`);
-  if (task.assignee_user !== ctx.actor.userId) throw new CommandError('forbidden', 'This task is not assigned to you');
+  if (!['open', 'claimed'].includes(task.status))
+    throw new CommandError('validation', `The task is ${task.status}`);
+  if (task.assignee_user !== ctx.actor.userId)
+    throw new CommandError('forbidden', 'This task is not assigned to you');
 }
 
 async function selfApprovalAllowed(ctx: CommandContext, instance: InstanceRow): Promise<boolean> {
@@ -523,7 +553,9 @@ async function completeStepIfDone(
     `update workflow.step_run set status = 'done', outcome = 'approved', completed_at = now() where company_id = $1 and id = $2`,
     [ctx.companyId, task.step_run_id],
   );
-  instance.position.active = Object.fromEntries(Object.entries(instance.position.active).filter(([key]) => key !== step.key));
+  instance.position.active = Object.fromEntries(
+    Object.entries(instance.position.active).filter(([key]) => key !== step.key),
+  );
   instance.position.history.push(step.key);
 
   const g = instance.position.group;
@@ -542,7 +574,9 @@ async function completeStepIfDone(
         `update workflow.step_run set status = 'cancelled', completed_at = now() where company_id = $1 and id = $2`,
         [ctx.companyId, runId],
       );
-      instance.position.active = Object.fromEntries(Object.entries(instance.position.active).filter(([key]) => key !== k));
+      instance.position.active = Object.fromEntries(
+        Object.entries(instance.position.active).filter(([key]) => key !== k),
+      );
     }
     delete instance.position.group;
     const groupStep = def.steps.find((s) => s.key === g.key)!;
@@ -588,13 +622,19 @@ export async function rejectTask(ctx: CommandContext, taskId: string, reason: st
   requireHuman(ctx);
   const { task, instance, step } = await loadTask(ctx, taskId);
   ensureOpenForActor(ctx, task, instance);
-  if (!(step.allow ?? []).includes('reject')) throw new CommandError('validation', 'This step does not allow rejecting');
+  if (!(step.allow ?? []).includes('reject'))
+    throw new CommandError('validation', 'This step does not allow rejecting');
   if (!reason.trim()) throw new CommandError('validation', 'A reason is required to reject');
   await ctx.client.query(
     `update workflow.task set status = 'done', decision = 'reject', decided_at = now() where company_id = $1 and id = $2`,
     [ctx.companyId, taskId],
   );
-  await log(ctx, instance.id, 'reject', { taskId, comment: reason, from: step.key, onBehalfOf: task.on_behalf_of });
+  await log(ctx, instance.id, 'reject', {
+    taskId,
+    comment: reason,
+    from: step.key,
+    onBehalfOf: task.on_behalf_of,
+  });
   await finish(ctx, instance, step.onReject === 'cancel' ? 'cancelled' : 'rejected', reason);
   return instance;
 }
@@ -608,7 +648,8 @@ export async function returnTask(
   requireHuman(ctx);
   const { task, instance, def, step } = await loadTask(ctx, taskId);
   ensureOpenForActor(ctx, task, instance);
-  if (!(step.allow ?? []).includes('return')) throw new CommandError('validation', 'This step does not allow returning');
+  if (!(step.allow ?? []).includes('return'))
+    throw new CommandError('validation', 'This step does not allow returning');
   if (!note.trim()) throw new CommandError('validation', 'A note is required to return');
   const rule = step.return ?? 'previous';
   const history = instance.position.history;
@@ -618,7 +659,8 @@ export async function returnTask(
       : rule === 'chosen'
         ? toStep
         : (history.at(-1) ?? def.entry ?? def.steps[0]!.key);
-  if (!target || !def.steps.some((s) => s.key === target)) throw new CommandError('validation', 'Choose a step to return to');
+  if (!target || !def.steps.some((s) => s.key === target))
+    throw new CommandError('validation', 'Choose a step to return to');
   await ctx.client.query(
     `update workflow.task set status = 'done', decision = 'return', decided_at = now() where company_id = $1 and id = $2`,
     [ctx.companyId, taskId],
@@ -640,12 +682,19 @@ export async function returnTask(
   return instance;
 }
 
-export async function passTask(ctx: CommandContext, taskId: string, toUser: string, comment?: string): Promise<void> {
+export async function passTask(
+  ctx: CommandContext,
+  taskId: string,
+  toUser: string,
+  comment?: string,
+): Promise<void> {
   requireHuman(ctx);
   const { task, instance, step } = await loadTask(ctx, taskId);
   ensureOpenForActor(ctx, task, instance);
-  if (!(step.allow ?? []).includes('pass')) throw new CommandError('validation', 'This step does not allow passing on');
-  if (toUser === instance.requester_id) throw new CommandError('forbidden', 'A task cannot be passed to the requester');
+  if (!(step.allow ?? []).includes('pass'))
+    throw new CommandError('validation', 'This step does not allow passing on');
+  if (toUser === instance.requester_id)
+    throw new CommandError('forbidden', 'A task cannot be passed to the requester');
   await ctx.client.query(`update workflow.task set assignee_user = $3 where company_id = $1 and id = $2`, [
     ctx.companyId,
     taskId,
@@ -664,18 +713,23 @@ export async function passTask(ctx: CommandContext, taskId: string, toUser: stri
 export async function requestInfo(ctx: CommandContext, taskId: string, question: string): Promise<void> {
   const { task, instance } = await loadTask(ctx, taskId);
   ensureOpenForActor(ctx, task, instance);
-  await ctx.client.query(`update workflow.task set status = 'info_requested' where company_id = $1 and id = $2`, [
-    ctx.companyId,
-    taskId,
-  ]);
+  await ctx.client.query(
+    `update workflow.task set status = 'info_requested' where company_id = $1 and id = $2`,
+    [ctx.companyId, taskId],
+  );
   await log(ctx, instance.id, 'request_info', { taskId, comment: question });
-  await ctx.emit('workflow.info.requested', { taskId, instanceId: instance.id, requester: instance.requester_id });
+  await ctx.emit('workflow.info.requested', {
+    taskId,
+    instanceId: instance.id,
+    requester: instance.requester_id,
+  });
 }
 
 /** The requester answers and the task resumes (§4.2). */
 export async function provideInfo(ctx: CommandContext, taskId: string, answer: string): Promise<void> {
   const { task, instance } = await loadTask(ctx, taskId);
-  if (instance.requester_id !== ctx.actor.userId) throw new CommandError('forbidden', 'Only the requester answers');
+  if (instance.requester_id !== ctx.actor.userId)
+    throw new CommandError('forbidden', 'Only the requester answers');
   if (task.status !== 'info_requested') throw new CommandError('validation', 'No information was requested');
   await ctx.client.query(`update workflow.task set status = 'open' where company_id = $1 and id = $2`, [
     ctx.companyId,
@@ -686,7 +740,8 @@ export async function provideInfo(ctx: CommandContext, taskId: string, answer: s
 
 export async function claimTask(ctx: CommandContext, taskId: string): Promise<void> {
   const { task, instance } = await loadTask(ctx, taskId);
-  if (task.assignee_user || !task.candidate_group) throw new CommandError('validation', 'Only a group task can be claimed');
+  if (task.assignee_user || !task.candidate_group)
+    throw new CommandError('validation', 'Only a group task can be claimed');
   if (instance.status !== 'running') throw new CommandError('validation', 'This approval has ended');
   if (instance.requester_id === ctx.actor.userId)
     throw new CommandError('forbidden', 'You cannot claim a task on your own request');
@@ -728,11 +783,17 @@ export async function snoozeTask(ctx: CommandContext, taskId: string, until: str
 }
 
 /** Reassigns a pending task to someone else (needs the administer permission). */
-export async function swapTask(ctx: CommandContext, taskId: string, toUser: string, comment?: string): Promise<void> {
+export async function swapTask(
+  ctx: CommandContext,
+  taskId: string,
+  toUser: string,
+  comment?: string,
+): Promise<void> {
   const { task, instance } = await loadTask(ctx, taskId);
   if (instance.status !== 'running' || !['open', 'claimed'].includes(task.status))
     throw new CommandError('validation', 'Only a pending task can be swapped');
-  if (toUser === instance.requester_id) throw new CommandError('forbidden', 'A task cannot go to the requester');
+  if (toUser === instance.requester_id)
+    throw new CommandError('forbidden', 'A task cannot go to the requester');
   await ctx.client.query(
     `update workflow.task set assignee_user = $3, candidate_group = null, status = 'open' where company_id = $1 and id = $2`,
     [ctx.companyId, taskId, toUser],
@@ -742,7 +803,8 @@ export async function swapTask(ctx: CommandContext, taskId: string, toUser: stri
 
 export async function recallInstance(ctx: CommandContext, instanceId: string): Promise<void> {
   const instance = await loadInstance(ctx, instanceId);
-  if (instance.requester_id !== ctx.actor.userId) throw new CommandError('forbidden', 'Only the requester can recall');
+  if (instance.requester_id !== ctx.actor.userId)
+    throw new CommandError('forbidden', 'Only the requester can recall');
   if (instance.status !== 'running') throw new CommandError('validation', 'This approval has ended');
   const d = await ctx.client.query(
     `select 1 from workflow.task where company_id = $1 and instance_id = $2 and decision is not null limit 1`,
@@ -755,9 +817,14 @@ export async function recallInstance(ctx: CommandContext, instanceId: string): P
 }
 
 /** Cancels an approval already given; the step returns to pending (§4.2). */
-export async function revokeApproval(ctx: CommandContext, instanceId: string, comment?: string): Promise<void> {
+export async function revokeApproval(
+  ctx: CommandContext,
+  instanceId: string,
+  comment?: string,
+): Promise<void> {
   const instance = await loadInstance(ctx, instanceId);
-  if (instance.status !== 'running') throw new CommandError('validation', 'Only a running approval can be revoked');
+  if (instance.status !== 'running')
+    throw new CommandError('validation', 'Only a running approval can be revoked');
   const last = await ctx.client.query<{ id: string; step_run_id: string; step_key: string }>(
     `select id, step_run_id, step_key from workflow.task where company_id = $1 and instance_id = $2 and decision = 'approve' and assignee_user = $3
      order by decided_at desc limit 1`,
@@ -791,9 +858,14 @@ export async function revokeApproval(ctx: CommandContext, instanceId: string, co
 }
 
 /** Undoes a completed approval and its effects, by the module's reversing commands (never by deleting) (§4.2). */
-export async function reverseApproval(ctx: CommandContext, instanceId: string, reason: string): Promise<void> {
+export async function reverseApproval(
+  ctx: CommandContext,
+  instanceId: string,
+  reason: string,
+): Promise<void> {
   const instance = await loadInstance(ctx, instanceId);
-  if (instance.status !== 'approved') throw new CommandError('validation', 'Only an approved document can be reversed');
+  if (instance.status !== 'approved')
+    throw new CommandError('validation', 'Only an approved document can be reversed');
   if (!reason.trim()) throw new CommandError('validation', 'A reason is required');
   await log(ctx, instance.id, 'reverse', { comment: reason });
   await finish(ctx, instance, 'reversed', reason);
@@ -808,13 +880,22 @@ export async function addAdhocApprover(
 ): Promise<void> {
   const instance = await loadInstance(ctx, instanceId);
   if (instance.status !== 'running') throw new CommandError('validation', 'This approval has ended');
-  if (userId === instance.requester_id) throw new CommandError('forbidden', 'The requester cannot be an approver');
+  if (userId === instance.requester_id)
+    throw new CommandError('forbidden', 'The requester cannot be an approver');
   const key = Object.keys(instance.position.active)[0];
   const runId = key ? instance.position.active[key] : undefined;
   if (!key || !runId) throw new CommandError('validation', 'There is no current step');
   const t = await ctx.client.query<{ id: string }>(
     `insert into workflow.task (company_id, instance_id, step_run_id, step_key, assignee_user, title_en, title_ar) values ($1,$2,$3,$4,$5,$6,$7) returning id`,
-    [ctx.companyId, instanceId, runId, key, userId, instance.context.title?.en ?? '', instance.context.title?.ar ?? ''],
+    [
+      ctx.companyId,
+      instanceId,
+      runId,
+      key,
+      userId,
+      instance.context.title?.en ?? '',
+      instance.context.title?.ar ?? '',
+    ],
   );
   instance.adhoc_steps.push({ taskId: t.rows[0]!.id, stepRunId: runId });
   await ctx.client.query(`update workflow.instance set adhoc_steps = $3 where company_id = $1 and id = $2`, [

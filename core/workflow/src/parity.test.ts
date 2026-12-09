@@ -3,7 +3,17 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { evaluateCondition } from '@algonova/expression';
 import { advance, simulatePath, validateDefinition } from './interpreter';
-import { importCross, importNotification, importSla, importWorkflow, legacyPath, type LegacyNotification, type LegacySla, type LegacyWorkflow, type LegacyCross } from './legacy';
+import {
+  importCross,
+  importNotification,
+  importSla,
+  importWorkflow,
+  legacyPath,
+  type LegacyNotification,
+  type LegacySla,
+  type LegacyWorkflow,
+  type LegacyCross,
+} from './legacy';
 
 // The 202-workflow parity test (workflow-engine.md §9, §10 check 8). The legacy library lives in the private research
 // repository (ADR-0004); point ALGONOVA_RESEARCH_DIR at a checkout, or keep it beside this repository. Without it the test is
@@ -35,19 +45,26 @@ describe.skipIf(!present)('Triosuite workflow parity', () => {
       const imp = importWorkflow(w);
       // Structural validity: no dangling reference, no loop, unique keys. Recipient and condition placeholders are expected
       // and are the manual-mapping list, so they are not structural faults.
-      const structural = validateDefinition(imp.definition).filter((i) => !['no_recipients', 'needs_mapping', ...(w.steps.length === 0 ? ['empty'] : [])].includes(i.rule));
+      const structural = validateDefinition(imp.definition).filter(
+        (i) =>
+          !['no_recipients', 'needs_mapping', ...(w.steps.length === 0 ? ['empty'] : [])].includes(i.rule),
+      );
       expect(structural, `workflow ${w.ID}`).toEqual([]);
 
       // Run the legacy graph and the imported definition under every combination of the opaque predicates (sampled when many).
       const preds = [...new Set(imp.predicates)];
       const combos: Record<string, boolean>[] = [];
       const total = 2 ** Math.min(preds.length, 8);
-      for (let m = 0; m < total; m += 1) combos.push(Object.fromEntries(preds.map((p, i) => [p, ((m >> i) & 1) === 1])));
+      for (let m = 0; m < total; m += 1)
+        combos.push(Object.fromEntries(preds.map((p, i) => [p, ((m >> i) & 1) === 1])));
       for (const c of combos) {
-        const fields: Record<string, unknown> = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v ? 'true' : 'false']));
+        const fields: Record<string, unknown> = Object.fromEntries(
+          Object.entries(c).map(([k, v]) => [k, v ? 'true' : 'false']),
+        );
         const start = imp.definition.start;
         const expected = legacyPath(w, (p) => c[p] ?? false);
-        const actual = start && !evaluateCondition(start, { fields }) ? [] : simulatePath(imp.definition, { fields });
+        const actual =
+          start && !evaluateCondition(start, { fields }) ? [] : simulatePath(imp.definition, { fields });
         expect(actual, `workflow ${w.ID} under ${JSON.stringify(c)}`).toEqual(expected);
         advance(imp.definition, undefined, { fields }); // the real run's first walk must not throw either
         compared += 1;
@@ -86,12 +103,16 @@ describe.skipIf(!present)('Triosuite workflow parity', () => {
       'Workflow ids needing manual mapping: ' + report.map((r) => r.id).join(', '),
       '',
     ];
-    if (process.env.PARITY_REPORT !== '0') writeFileSync(resolve(__dirname, '../../../docs/progress/phase-03-parity-report.md'), lines.join('\n'));
+    if (process.env.PARITY_REPORT !== '0')
+      writeFileSync(resolve(__dirname, '../../../docs/progress/phase-03-parity-report.md'), lines.join('\n'));
   });
 });
 
 describe('parity test availability', () => {
-  it(present ? 'runs against the research repository' : 'is skipped: the research repository is not attached', () => {
-    expect(true).toBe(true);
-  });
+  it(
+    present ? 'runs against the research repository' : 'is skipped: the research repository is not attached',
+    () => {
+      expect(true).toBe(true);
+    },
+  );
 });

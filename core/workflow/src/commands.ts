@@ -180,8 +180,12 @@ export const createSubstitution = defineCommand({
   async handler(ctx, i) {
     const user = i.userId ?? ctx.actor.userId;
     if (user !== ctx.actor.userId) {
-      const ok = await ctx.client.query<{ ok: boolean }>(`select core.has_permission($1, 'workflow.instance.administer') as ok`, [ctx.companyId]);
-      if (!ok.rows[0]!.ok) throw new CommandError('forbidden', 'Only an administrator sets a substitution for someone else');
+      const ok = await ctx.client.query<{ ok: boolean }>(
+        `select core.has_permission($1, 'workflow.instance.administer') as ok`,
+        [ctx.companyId],
+      );
+      if (!ok.rows[0]!.ok)
+        throw new CommandError('forbidden', 'Only an administrator sets a substitution for someone else');
     }
     if (user === i.deputyId) throw new CommandError('validation', 'A person cannot be their own deputy');
     const r = await ctx.client.query<{ id: string }>(
@@ -216,20 +220,42 @@ export const saveWorkflowDraft = defineCommand({
     if (issues.length) throw new CommandError('validation', issues.map((x) => x.message).join('; '), issues);
     const draft = { json: i.definition, hash: hashDefinition(i.definition) };
     if (i.definitionId) {
-      const cur = await ctx.client.query<{ is_read_only: boolean }>(`select is_read_only from workflow.definition where company_id=$1 and id=$2`, [ctx.companyId, i.definitionId]);
+      const cur = await ctx.client.query<{ is_read_only: boolean }>(
+        `select is_read_only from workflow.definition where company_id=$1 and id=$2`,
+        [ctx.companyId, i.definitionId],
+      );
       if (!cur.rows[0]) throw new CommandError('not_found', 'Unknown workflow');
-      if (cur.rows[0].is_read_only) throw new CommandError('forbidden', 'This workflow is read-only; copy it first');
+      if (cur.rows[0].is_read_only)
+        throw new CommandError('forbidden', 'This workflow is read-only; copy it first');
       // Any edit clears an earlier approval (workflow-engine.md §4.3 step 4).
       await ctx.client.query(
         `update workflow.definition set name_en=$3, name_ar=$4, order_no=$5, valid_from=$6, valid_to=$7, draft_json=$8 where company_id=$1 and id=$2`,
-        [ctx.companyId, i.definitionId, i.name.en, i.name.ar, i.orderNo, i.validFrom ?? null, i.validTo ?? null, JSON.stringify(draft)],
+        [
+          ctx.companyId,
+          i.definitionId,
+          i.name.en,
+          i.name.ar,
+          i.orderNo,
+          i.validFrom ?? null,
+          i.validTo ?? null,
+          JSON.stringify(draft),
+        ],
       );
       return { definitionId: i.definitionId, hash: draft.hash };
     }
     const r = await ctx.client.query<{ id: string }>(
       `insert into workflow.definition (company_id, scenario_code, name_en, name_ar, order_no, valid_from, valid_to, draft_json)
        values ($1,$2,$3,$4,$5,$6,$7,$8) returning id`,
-      [ctx.companyId, i.scenario, i.name.en, i.name.ar, i.orderNo, i.validFrom ?? null, i.validTo ?? null, JSON.stringify(draft)],
+      [
+        ctx.companyId,
+        i.scenario,
+        i.name.en,
+        i.name.ar,
+        i.orderNo,
+        i.validFrom ?? null,
+        i.validTo ?? null,
+        JSON.stringify(draft),
+      ],
     );
     return { definitionId: r.rows[0]!.id, hash: draft.hash };
   },
@@ -240,11 +266,21 @@ export const submitWorkflowChange = defineCommand({
   permission: 'workflow.definition.edit',
   schema: z.object({ definitionId: id }),
   async handler(ctx, i) {
-    const d = await ctx.client.query<{ draft_json: { json: WorkflowDefinition; hash: string } | null; name_en: string; name_ar: string; scenario_code: string }>(
-      `select draft_json, name_en, name_ar, scenario_code from workflow.definition where company_id=$1 and id=$2 for update`, [ctx.companyId, i.definitionId]);
+    const d = await ctx.client.query<{
+      draft_json: { json: WorkflowDefinition; hash: string } | null;
+      name_en: string;
+      name_ar: string;
+      scenario_code: string;
+    }>(
+      `select draft_json, name_en, name_ar, scenario_code from workflow.definition where company_id=$1 and id=$2 for update`,
+      [ctx.companyId, i.definitionId],
+    );
     const row = d.rows[0];
     if (!row?.draft_json) throw new CommandError('validation', 'There is no draft to submit');
-    await ctx.client.query(`update workflow.definition set status = 'in_review' where company_id=$1 and id=$2`, [ctx.companyId, i.definitionId]);
+    await ctx.client.query(
+      `update workflow.definition set status = 'in_review' where company_id=$1 and id=$2`,
+      [ctx.companyId, i.definitionId],
+    );
     const inst = await startApproval(ctx, {
       scenario: 'workflow.change',
       documentType: 'workflow.definition',
@@ -264,15 +300,27 @@ export const publishWorkflow = defineCommand({
   schema: z.object({ definitionId: id, upgradeRunning: z.boolean().default(false) }),
   async handler(ctx, i) {
     const d = await ctx.client.query<{
-      draft_json: { json: WorkflowDefinition; hash: string; approval?: { hash: string; by: string | null; expires: string } } | null;
+      draft_json: {
+        json: WorkflowDefinition;
+        hash: string;
+        approval?: { hash: string; by: string | null; expires: string };
+      } | null;
       scenario_code: string;
       current_version: number | null;
-    }>(`select draft_json, scenario_code, current_version from workflow.definition where company_id=$1 and id=$2 for update`, [ctx.companyId, i.definitionId]);
+    }>(
+      `select draft_json, scenario_code, current_version from workflow.definition where company_id=$1 and id=$2 for update`,
+      [ctx.companyId, i.definitionId],
+    );
     const row = d.rows[0];
     if (!row?.draft_json) throw new CommandError('validation', 'There is no draft to publish');
     const { json, hash, approval } = row.draft_json;
-    if (!approval || approval.hash !== hash) throw new CommandError('forbidden', 'This version is not approved: a workflow change needs approval of this exact definition');
-    if (new Date(approval.expires).getTime() < Date.now()) throw new CommandError('forbidden', 'The approval has expired; submit the change again');
+    if (!approval || approval.hash !== hash)
+      throw new CommandError(
+        'forbidden',
+        'This version is not approved: a workflow change needs approval of this exact definition',
+      );
+    if (new Date(approval.expires).getTime() < Date.now())
+      throw new CommandError('forbidden', 'The approval has expired; submit the change again');
     const scenario = getScenario(row.scenario_code);
     const issues = validateDefinition(json, scenario).filter((x) => x.rule !== 'needs_mapping');
     if (issues.length) throw new CommandError('validation', issues.map((x) => x.message).join('; '));
@@ -296,18 +344,35 @@ registerOutcomeHandlers('workflow.change', {
   async approved(ctx, instance) {
     const hash = (instance.context.fields as { hash?: string }).hash;
     const by = await ctx.client.query<{ by_user: string }>(
-      `select by_user from workflow.action_log where company_id=$1 and instance_id=$2 and action = 'approve' order by at desc limit 1`, [ctx.companyId, instance.id]);
+      `select by_user from workflow.action_log where company_id=$1 and instance_id=$2 and action = 'approve' order by at desc limit 1`,
+      [ctx.companyId, instance.id],
+    );
     await ctx.client.query(
       `update workflow.definition set draft_json = jsonb_set(draft_json, '{approval}', $3::jsonb), status = 'inactive'
         where company_id=$1 and id=$2 and draft_json ->> 'hash' = $4`,
-      [ctx.companyId, instance.document_id, JSON.stringify({ hash, by: by.rows[0]?.by_user ?? null, expires: new Date(Date.now() + 7 * 86_400_000).toISOString() }), hash],
+      [
+        ctx.companyId,
+        instance.document_id,
+        JSON.stringify({
+          hash,
+          by: by.rows[0]?.by_user ?? null,
+          expires: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+        }),
+        hash,
+      ],
     );
   },
   async rejected(ctx, instance) {
-    await ctx.client.query(`update workflow.definition set status = 'draft' where company_id=$1 and id=$2`, [ctx.companyId, instance.document_id]);
+    await ctx.client.query(`update workflow.definition set status = 'draft' where company_id=$1 and id=$2`, [
+      ctx.companyId,
+      instance.document_id,
+    ]);
   },
   async cancelled(ctx, instance) {
-    await ctx.client.query(`update workflow.definition set status = 'draft' where company_id=$1 and id=$2`, [ctx.companyId, instance.document_id]);
+    await ctx.client.query(`update workflow.definition set status = 'draft' where company_id=$1 and id=$2`, [
+      ctx.companyId,
+      instance.document_id,
+    ]);
   },
 });
 
@@ -323,8 +388,20 @@ export async function syncScenarios(admin: pg.Pool): Promise<void> {
        on conflict (code) do update set module=excluded.module, name_en=excluded.name_en, name_ar=excluded.name_ar, version=excluded.version,
          document_type=excluded.document_type, condition_fields=excluded.condition_fields, recipient_rules=excluded.recipient_rules,
          editable_fields=excluded.editable_fields, actions=excluded.actions, events=excluded.events, predelivered=excluded.predelivered, synced_at=now()`,
-      [s.code, s.module, s.name.en, s.name.ar, s.version ?? 1, s.documentType, JSON.stringify(s.conditionFields), JSON.stringify(s.recipientRules),
-       JSON.stringify(s.editableFields), JSON.stringify(s.actions), JSON.stringify(s.events), JSON.stringify(s.predelivered)],
+      [
+        s.code,
+        s.module,
+        s.name.en,
+        s.name.ar,
+        s.version ?? 1,
+        s.documentType,
+        JSON.stringify(s.conditionFields),
+        JSON.stringify(s.recipientRules),
+        JSON.stringify(s.editableFields),
+        JSON.stringify(s.actions),
+        JSON.stringify(s.events),
+        JSON.stringify(s.predelivered),
+      ],
     );
   }
 }
@@ -334,12 +411,24 @@ export async function provisionPredelivered(admin: pg.Pool, companyId: string): 
   let n = 0;
   for (const s of allScenarios()) {
     for (const p of s.predelivered) {
-      const exists = await admin.query(`select 1 from workflow.definition where company_id=$1 and scenario_code=$2 and name_en=$3`, [companyId, s.code, p.name.en]);
+      const exists = await admin.query(
+        `select 1 from workflow.definition where company_id=$1 and scenario_code=$2 and name_en=$3`,
+        [companyId, s.code, p.name.en],
+      );
       if (exists.rows[0]) continue;
       const d = await admin.query<{ id: string }>(
         `insert into workflow.definition (company_id, scenario_code, name_en, name_ar, order_no, status, valid_from, valid_to, is_predelivered, is_fallback, is_read_only, current_version, source)
          values ($1,$2,$3,$4,$5,'active',$6,$7,true,$8,true,1,'seed') returning id`,
-        [companyId, s.code, p.name.en, p.name.ar, p.order, p.validFrom ?? null, p.validTo ?? null, !!p.fallback],
+        [
+          companyId,
+          s.code,
+          p.name.en,
+          p.name.ar,
+          p.order,
+          p.validFrom ?? null,
+          p.validTo ?? null,
+          !!p.fallback,
+        ],
       );
       await admin.query(
         `insert into workflow.version (company_id, definition_id, version_no, definition_json, hash, source) values ($1,$2,1,$3,$4,'seed')`,

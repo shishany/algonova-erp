@@ -4,7 +4,19 @@ import { Decimal } from './decimal';
  * The JSON condition builder shared by workflow start conditions and step conditions, notification rules and numbering
  * selection: an OR of AND groups. No SQL anywhere (workflow-engine.md §6 rule 1).
  */
-export type Op = '=' | '!=' | '>' | '>=' | '<' | '<=' | 'in' | 'notIn' | 'isEmpty' | 'notEmpty' | 'between' | 'contains';
+export type Op =
+  | '='
+  | '!='
+  | '>'
+  | '>='
+  | '<'
+  | '<='
+  | 'in'
+  | 'notIn'
+  | 'isEmpty'
+  | 'notEmpty'
+  | 'between'
+  | 'contains';
 
 export interface Term {
   field: string;
@@ -45,9 +57,29 @@ function compare(op: Op, actual: unknown, wanted: string | string[] | undefined)
   const x = a[0]!;
   if (isNumeric(x) && isNumeric(w)) {
     const c = Decimal.parse(x).cmp(Decimal.parse(w));
-    return op === '=' ? c === 0 : op === '!=' ? c !== 0 : op === '>' ? c > 0 : op === '>=' ? c >= 0 : op === '<' ? c < 0 : c <= 0;
+    return op === '='
+      ? c === 0
+      : op === '!='
+        ? c !== 0
+        : op === '>'
+          ? c > 0
+          : op === '>='
+            ? c >= 0
+            : op === '<'
+              ? c < 0
+              : c <= 0;
   }
-  return op === '=' ? x === w : op === '!=' ? x !== w : op === '>' ? x > w : op === '>=' ? x >= w : op === '<' ? x < w : x <= w;
+  return op === '='
+    ? x === w
+    : op === '!='
+      ? x !== w
+      : op === '>'
+        ? x > w
+        : op === '>='
+          ? x >= w
+          : op === '<'
+            ? x < w
+            : x <= w;
 }
 
 /** An empty or missing condition always matches. */

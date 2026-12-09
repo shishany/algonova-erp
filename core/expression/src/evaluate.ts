@@ -32,7 +32,11 @@ function fromDayNumber(n: number): string {
 }
 
 /** Working days after `from` up to and including `to`: the company calendar (Friday and Saturday off, holidays off). */
-export function businessDaysBetween(from: string, to: string, holidays: ReadonlySet<string> = new Set()): number {
+export function businessDaysBetween(
+  from: string,
+  to: string,
+  holidays: ReadonlySet<string> = new Set(),
+): number {
   let a = dayNumber(from);
   const b = dayNumber(to);
   const sign = b >= a ? 1 : -1;
@@ -47,7 +51,11 @@ export function businessDaysBetween(from: string, to: string, holidays: Readonly
 }
 
 /** Adds working days (positive or negative) on the company calendar. */
-export function addBusinessDays(from: string, days: number, holidays: ReadonlySet<string> = new Set()): string {
+export function addBusinessDays(
+  from: string,
+  days: number,
+  holidays: ReadonlySet<string> = new Set(),
+): string {
   let a = dayNumber(from);
   let left = Math.abs(days);
   const step = days >= 0 ? 1 : -1;
@@ -60,7 +68,10 @@ export function addBusinessDays(from: string, days: number, holidays: ReadonlySe
 }
 
 export const FUNCTIONS: Record<string, (args: Value[], env: Env) => Value> = {
-  sum: ([list]) => (Array.isArray(list) ? list.reduce<Decimal>((s, v) => (v == null ? s : s.add(dec(v, 'sum'))), Decimal.ZERO) : null),
+  sum: ([list]) =>
+    Array.isArray(list)
+      ? list.reduce<Decimal>((s, v) => (v == null ? s : s.add(dec(v, 'sum'))), Decimal.ZERO)
+      : null,
   count: ([list]) => (Array.isArray(list) ? Decimal.from(list.length) : null),
   min: ([list]) => {
     if (!Array.isArray(list) || list.length === 0) return null;
@@ -70,12 +81,19 @@ export const FUNCTIONS: Record<string, (args: Value[], env: Env) => Value> = {
     if (!Array.isArray(list) || list.length === 0) return null;
     return list.map((v) => dec(v, 'max')).reduce((a, b) => (b.cmp(a) > 0 ? b : a));
   },
-  round: ([x, n]) => (x == null ? null : dec(x, 'round').round(Number(dec(n ?? Decimal.ZERO, 'round').toString()))),
+  round: ([x, n]) =>
+    x == null ? null : dec(x, 'round').round(Number(dec(n ?? Decimal.ZERO, 'round').toString())),
   if: ([c, a, b]) => (c === true ? (a ?? null) : (b ?? null)),
-  days_between: ([a, b]) => (typeof a === 'string' && typeof b === 'string' ? Decimal.from(dayNumber(b) - dayNumber(a)) : null),
-  add_days: ([d, n]) => (typeof d === 'string' && n != null ? fromDayNumber(dayNumber(d) + Number(dec(n, 'add_days').toString())) : null),
+  days_between: ([a, b]) =>
+    typeof a === 'string' && typeof b === 'string' ? Decimal.from(dayNumber(b) - dayNumber(a)) : null,
+  add_days: ([d, n]) =>
+    typeof d === 'string' && n != null
+      ? fromDayNumber(dayNumber(d) + Number(dec(n, 'add_days').toString()))
+      : null,
   business_days_between: ([a, b], env) =>
-    typeof a === 'string' && typeof b === 'string' ? Decimal.from(businessDaysBetween(a, b, env.holidays)) : null,
+    typeof a === 'string' && typeof b === 'string'
+      ? Decimal.from(businessDaysBetween(a, b, env.holidays))
+      : null,
   year: ([d]) => (typeof d === 'string' ? Decimal.from(Number(d.slice(0, 4))) : null),
   month: ([d]) => (typeof d === 'string' ? Decimal.from(Number(d.slice(5, 7))) : null),
   concat: (args) => (args.some((a) => a == null) ? null : args.map((a) => String(a)).join('')),
@@ -109,7 +127,8 @@ function order(a: Value, b: Value): number | undefined {
   return undefined;
 }
 
-const isEmpty = (v: Value | undefined) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
+const isEmpty = (v: Value | undefined) =>
+  v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
 
 /** Evaluates a tree. Any comparison with an empty value is false, except `is empty` (§5.4). */
 export function evaluate(node: Node, env: Env): Value {
@@ -164,7 +183,13 @@ export function evaluate(node: Node, env: Env): Value {
         if (isEmpty(a) || isEmpty(b)) return null;
         const x = dec(a, 'left side');
         const y = dec(b, 'right side');
-        return node.op === '+' ? x.add(y) : node.op === '-' ? x.sub(y) : node.op === '*' ? x.mul(y) : x.div(y);
+        return node.op === '+'
+          ? x.add(y)
+          : node.op === '-'
+            ? x.sub(y)
+            : node.op === '*'
+              ? x.mul(y)
+              : x.div(y);
       }
       if (isEmpty(a) || isEmpty(b)) return false;
       if (node.op === '=') return equal(a, b);

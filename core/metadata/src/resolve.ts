@@ -109,7 +109,11 @@ export function resolveScreen(input: ResolveInput): ResolvedScreen {
   }
   const visible = new Set(fields.map((f) => f.code));
 
-  const baseColumns = input.view?.columns?.map((field) => ({ field, chip: !!screen.columns?.find((c) => c.field === field)?.chip })) ??
+  const baseColumns =
+    input.view?.columns?.map((field) => ({
+      field,
+      chip: !!screen.columns?.find((c) => c.field === field)?.chip,
+    })) ??
     screen.columns?.map((c) => ({ field: c.field, chip: !!c.chip })) ??
     [];
   const columns = baseColumns.filter((c) => visible.has(c.field));
@@ -127,7 +131,11 @@ export function resolveScreen(input: ResolveInput): ResolvedScreen {
   const placed = new Set(sections.flatMap((s) => s.fields));
   const extra = fields.filter((f) => f.isCustom && !placed.has(f.code)).map((f) => f.code);
   if (extra.length && screen.pageType === 'object')
-    sections.push({ key: 'custom', label: language === 'ar' ? 'حقول إضافية' : 'Additional fields', fields: extra });
+    sections.push({
+      key: 'custom',
+      label: language === 'ar' ? 'حقول إضافية' : 'Additional fields',
+      fields: extra,
+    });
 
   const declared = [...(entity.buttons ?? []), ...layer.buttons];
   const buttons = declared
@@ -160,15 +168,33 @@ export function resolveScreen(input: ResolveInput): ResolvedScreen {
     clickBudget: screen.clickBudget,
     needsCompany,
   };
-  const profile = [...rights.hidden].sort().join(',') + '|' + [...rights.readOnly].sort().join(',') + '|' + buttons.map((b) => b.key).join(',');
+  const profile =
+    [...rights.hidden].sort().join(',') +
+    '|' +
+    [...rights.readOnly].sort().join(',') +
+    '|' +
+    buttons.map((b) => b.key).join(',');
   const cacheKey = createHash('sha1')
-    .update([input.companyId, screen.key, input.layerVersion, profile, language, input.scope, JSON.stringify(input.view ?? {})].join('#'))
+    .update(
+      [
+        input.companyId,
+        screen.key,
+        input.layerVersion,
+        profile,
+        language,
+        input.scope,
+        JSON.stringify(input.view ?? {}),
+      ].join('#'),
+    )
     .digest('hex');
   return { ...resolved, cacheKey };
 }
 
 /** Removes hidden fields from a record before it leaves the server (security-and-roles.md §4.4). */
-export function stripHidden<T extends Record<string, unknown>>(row: T, screen: Pick<ResolvedScreen, 'fields'>): Partial<T> {
+export function stripHidden<T extends Record<string, unknown>>(
+  row: T,
+  screen: Pick<ResolvedScreen, 'fields'>,
+): Partial<T> {
   const allowed = new Set(screen.fields.map((f) => f.code));
   const system = new Set(['id', 'version', 'active', 'doc_no', 'created_at', 'updated_at', 'custom']);
   const out: Record<string, unknown> = {};
@@ -181,7 +207,10 @@ export function stripHidden<T extends Record<string, unknown>>(row: T, screen: P
 }
 
 /** The Zod schema a command validates with, generated from the resolved definition, custom fields included (§4.2). */
-export function zodFromResolved(screen: Pick<ResolvedScreen, 'fields'>, mode: 'create' | 'edit' = 'create'): ZodType<Record<string, unknown>> {
+export function zodFromResolved(
+  screen: Pick<ResolvedScreen, 'fields'>,
+  mode: 'create' | 'edit' = 'create',
+): ZodType<Record<string, unknown>> {
   const shape: Record<string, ZodType> = {};
   const custom: Record<string, ZodType> = {};
   for (const f of screen.fields) {
@@ -193,7 +222,8 @@ export function zodFromResolved(screen: Pick<ResolvedScreen, 'fields'>, mode: 'c
   }
   if (Object.keys(custom).length) {
     const obj = z.object(custom).strict();
-    shape.custom = screen.fields.some((f) => f.isCustom && f.required) && mode === 'create' ? obj : obj.optional();
+    shape.custom =
+      screen.fields.some((f) => f.isCustom && f.required) && mode === 'create' ? obj : obj.optional();
   }
   return z.object(shape).strip() as unknown as ZodType<Record<string, unknown>>;
 }
@@ -201,7 +231,10 @@ export function zodFromResolved(screen: Pick<ResolvedScreen, 'fields'>, mode: 'c
 function zodFor(f: ResolvedField): ZodType {
   switch (f.type) {
     case 'integer':
-      return z.number().int().or(z.string().regex(/^-?\d+$/));
+      return z
+        .number()
+        .int()
+        .or(z.string().regex(/^-?\d+$/));
     case 'decimal':
     case 'quantity':
     case 'money':
@@ -225,6 +258,9 @@ function zodFor(f: ResolvedField): ZodType {
     case 'currency':
       return z.string().regex(/^[A-Z]{3}$/);
     default:
-      return z.string().trim().min(f.required ? 1 : 0);
+      return z
+        .string()
+        .trim()
+        .min(f.required ? 1 : 0);
   }
 }

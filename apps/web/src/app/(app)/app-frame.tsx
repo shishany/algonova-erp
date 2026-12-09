@@ -120,7 +120,12 @@ export function AppFrame({
               <>
                 <NotificationsBell
                   items={bell}
-                  labels={{ button: t('notifications'), title: t('notifications'), empty: t('noNotifications'), viewAll: t('viewAll') }}
+                  labels={{
+                    button: t('notifications'),
+                    title: t('notifications'),
+                    empty: t('noNotifications'),
+                    viewAll: t('viewAll'),
+                  }}
                 />
                 <LanguageToggle
                   otherName={tc(`languages.${other}`)}

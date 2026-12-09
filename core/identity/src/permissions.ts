@@ -60,7 +60,11 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
   { key: 'workflow.definition.publish', nameEn: 'Publish workflows', nameAr: 'نشر مسارات العمل' },
-  { key: 'workflow.instance.administer', nameEn: 'Administer running approvals', nameAr: 'إدارة الاعتمادات الجارية' },
+  {
+    key: 'workflow.instance.administer',
+    nameEn: 'Administer running approvals',
+    nameAr: 'إدارة الاعتمادات الجارية',
+  },
   { key: 'workflow.task.act', nameEn: 'Act on approval tasks', nameAr: 'اتخاذ إجراء على مهام الاعتماد' },
   { key: 'meta.change_set.publish', nameEn: 'Publish screen changes', nameAr: 'نشر تغييرات الشاشات' },
 ];

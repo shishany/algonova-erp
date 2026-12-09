@@ -81,11 +81,18 @@ export function checkExpression(src: string, schema: SchemaInfo): string[] {
       case 'bin': {
         const a = typeOf(n.a);
         const b = typeOf(n.b);
-        if (['+', '-'].includes(n.op) && a?.type === 'money' && b?.type === 'money' && a.currency !== b.currency)
+        if (
+          ['+', '-'].includes(n.op) &&
+          a?.type === 'money' &&
+          b?.type === 'money' &&
+          a.currency !== b.currency
+        )
           errors.push('Amounts in different currencies cannot be added or subtracted');
         if (['+', '-', '*', '/'].includes(n.op)) {
           for (const x of [a, b]) if (x && !NUMERIC.has(x.type)) errors.push(`${n.op} needs numbers`);
-          return a?.type === 'money' || b?.type === 'money' ? { type: 'money', currency: a?.currency ?? b?.currency } : { type: 'decimal' };
+          return a?.type === 'money' || b?.type === 'money'
+            ? { type: 'money', currency: a?.currency ?? b?.currency }
+            : { type: 'decimal' };
         }
         return { type: 'boolean' };
       }

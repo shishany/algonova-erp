@@ -31,8 +31,16 @@ export interface IssuedNumber {
 }
 
 /** Chooses the series for a document type: the first whose selection rule matches, else the fallback (§4.1 step 2). */
-export async function chooseSeries(ctx: CommandContext, documentType: string, fields: Record<string, unknown>): Promise<string> {
-  const { rows } = await ctx.client.query<{ key: string; selection_rule: Condition | null; is_fallback: boolean }>(
+export async function chooseSeries(
+  ctx: CommandContext,
+  documentType: string,
+  fields: Record<string, unknown>,
+): Promise<string> {
+  const { rows } = await ctx.client.query<{
+    key: string;
+    selection_rule: Condition | null;
+    is_fallback: boolean;
+  }>(
     `select key, selection_rule, is_fallback from numbering.series
      where company_id = $1 and document_type = $2 and active order by order_no, key`,
     [ctx.companyId, documentType],
@@ -48,24 +56,38 @@ export async function chooseSeries(ctx: CommandContext, documentType: string, fi
  * the document, so a failure later in the command rolls the number back too. Never call from the client.
  */
 export async function issueNumber(ctx: CommandContext, req: IssueRequest): Promise<IssuedNumber> {
-  const key = req.series ?? (await chooseSeries(ctx, req.documentType, { branch_id: req.branchId, ...req.context }));
+  const key =
+    req.series ?? (await chooseSeries(ctx, req.documentType, { branch_id: req.branchId, ...req.context }));
   try {
-    const { rows } = await ctx.client.query<{ r: { number: string; value: number | null; counter_id: string | null } }>(
-      'select numbering.issue($1, $2, $3, $4, $5, $6, $7) as r',
-      [key, req.branchId ?? null, req.docDate, req.documentType, req.documentId, hijriYear(req.docDate), req.external ?? null],
-    );
+    const { rows } = await ctx.client.query<{
+      r: { number: string; value: number | null; counter_id: string | null };
+    }>('select numbering.issue($1, $2, $3, $4, $5, $6, $7) as r', [
+      key,
+      req.branchId ?? null,
+      req.docDate,
+      req.documentType,
+      req.documentId,
+      hijriYear(req.docDate),
+      req.external ?? null,
+    ]);
     const r = rows[0]!.r;
     return { number: r.number, value: r.value, counterId: r.counter_id, seriesKey: key };
   } catch (e) {
     const err = e as { code?: string; message?: string };
     // Date control, format and unknown series are the caller's mistake, not a crash.
-    if (err.code === '22023' || err.code === 'P0002') throw new CommandError('validation', err.message ?? 'Numbering refused');
+    if (err.code === '22023' || err.code === 'P0002')
+      throw new CommandError('validation', err.message ?? 'Numbering refused');
     if (err.code === '23505') throw new CommandError('validation', 'That number is already used');
     throw e;
   }
 }
 
-export const NUMBERING_EVENTS = ['numbering.number.issued', 'numbering.gap.detected', 'numbering.gap.explained', 'numbering.counter.adjusted'] as const;
+export const NUMBERING_EVENTS = [
+  'numbering.number.issued',
+  'numbering.gap.detected',
+  'numbering.gap.explained',
+  'numbering.counter.adjusted',
+] as const;
 
 const bilingual = z.object({ en: z.string().trim().min(1), ar: z.string().trim().min(1) });
 
@@ -94,13 +116,32 @@ export const createSeries = defineCommand({
     const s = await ctx.client.query<{ id: string }>(
       `insert into numbering.series (company_id, key, document_type, name_en, name_ar, kind, assign_at, scope, selection_rule, is_fallback, counts_as_invoice)
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) returning id`,
-      [ctx.companyId, i.key, i.documentType, i.name.en, i.name.ar, i.kind, i.kind === 'gapless' ? 'final' : i.assignAt, i.scope,
-       i.selectionRule ? JSON.stringify(i.selectionRule) : null, i.isFallback, i.countsAsInvoice],
+      [
+        ctx.companyId,
+        i.key,
+        i.documentType,
+        i.name.en,
+        i.name.ar,
+        i.kind,
+        i.kind === 'gapless' ? 'final' : i.assignAt,
+        i.scope,
+        i.selectionRule ? JSON.stringify(i.selectionRule) : null,
+        i.isFallback,
+        i.countsAsInvoice,
+      ],
     );
     await ctx.client.query(
       `insert into numbering.series_version (company_id, series_id, valid_from, pattern, prefix, reset, external_format)
        values ($1,$2,$3,$4,$5,$6,$7)`,
-      [ctx.companyId, s.rows[0]!.id, i.version.validFrom, i.version.pattern, i.version.prefix, i.version.reset, i.version.externalFormat ?? null],
+      [
+        ctx.companyId,
+        s.rows[0]!.id,
+        i.version.validFrom,
+        i.version.pattern,
+        i.version.prefix,
+        i.version.reset,
+        i.version.externalFormat ?? null,
+      ],
     );
     return { id: s.rows[0]!.id };
   },
@@ -118,7 +159,10 @@ export const addSeriesVersion = defineCommand({
     reset: z.enum(['never', 'yearly', 'monthly', 'hijri_yearly']).default('never'),
   }),
   async handler(ctx, i) {
-    const s = await ctx.client.query<{ id: string }>('select id from numbering.series where company_id=$1 and key=$2', [ctx.companyId, i.seriesKey]);
+    const s = await ctx.client.query<{ id: string }>(
+      'select id from numbering.series where company_id=$1 and key=$2',
+      [ctx.companyId, i.seriesKey],
+    );
     if (!s.rows[0]) throw new CommandError('not_found', 'Unknown series');
     const issued = await ctx.client.query<{ d: string | null }>(
       `select max(v.valid_from)::text as d from numbering.series_version v where v.company_id=$1 and v.series_id=$2 and v.first_issued_at is not null`,
@@ -153,15 +197,25 @@ export const explainGap = defineCommand({
 export const adjustCounter = defineCommand({
   name: 'numbering.counter.adjust',
   permission: 'numbering.counter.adjust',
-  schema: z.object({ counterId: z.string().uuid(), newValue: z.number().int().positive(), reason: z.string().trim().min(3) }),
+  schema: z.object({
+    counterId: z.string().uuid(),
+    newValue: z.number().int().positive(),
+    reason: z.string().trim().min(3),
+  }),
   async handler(ctx, i) {
     const c = await ctx.client.query<{ last_value: string }>(
-      'select last_value from numbering.counter where company_id=$1 and id=$2', [ctx.companyId, i.counterId]);
+      'select last_value from numbering.counter where company_id=$1 and id=$2',
+      [ctx.companyId, i.counterId],
+    );
     if (!c.rows[0]) throw new CommandError('not_found', 'Unknown counter');
     const old = Number(c.rows[0].last_value);
     if (i.newValue <= old) throw new CommandError('validation', 'A counter can only move forward');
     // The adjustment is the only writer of the counter besides issue(); it goes through a security-definer helper.
-    await ctx.client.query('select numbering.adjust_counter($1, $2, $3)', [i.counterId, i.newValue, i.reason]);
+    await ctx.client.query('select numbering.adjust_counter($1, $2, $3)', [
+      i.counterId,
+      i.newValue,
+      i.reason,
+    ]);
     await ctx.emit('numbering.counter.adjusted', { counterId: i.counterId, from: old, to: i.newValue });
     return { from: old, to: i.newValue };
   },

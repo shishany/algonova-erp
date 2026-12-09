@@ -1,12 +1,27 @@
 import { evaluate, parse, toValue, type Env, type Value } from '@algonova/expression';
-import { CommandError, defineCommand, getPool, withActor, type Actor, type CommandContext } from '@algonova/kernel';
+import {
+  CommandError,
+  defineCommand,
+  getPool,
+  withActor,
+  type Actor,
+  type CommandContext,
+} from '@algonova/kernel';
 import { getScenario, registerOutcomeHandlers, startApproval, defineScenario } from '@algonova/workflow';
 import type pg from 'pg';
 import { z } from 'zod';
 import { applyChanges, hashChanges, validateChangeSet, type Issue } from './changeset';
 import { registry } from './define';
 import { resolveScreen, zodFromResolved, type Language, type ResolvedScreen, type Scope } from './resolve';
-import type { Change, CompanyLayer, EntityDef, EntityLayer, FieldActionDef, FieldDef, RuleDef } from './types';
+import type {
+  Change,
+  CompanyLayer,
+  EntityDef,
+  EntityLayer,
+  FieldActionDef,
+  FieldDef,
+  RuleDef,
+} from './types';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Sync of the system layer into `meta` (administrator connection; the application never writes global tables).
@@ -18,8 +33,21 @@ export async function syncSystemDefinitions(admin: pg.Pool): Promise<void> {
        on conflict (key) do update set module=excluded.module, table_name=excluded.table_name, label_en=excluded.label_en, label_ar=excluded.label_ar,
          plural_en=excluded.plural_en, plural_ar=excluded.plural_ar, status_field=excluded.status_field, numbering_series=excluded.numbering_series,
          scenario=excluded.scenario, extendable=excluded.extendable, search_fields=excluded.search_fields, definition=excluded.definition, synced_at=now()`,
-      [e.key, e.module, e.table, e.label.en, e.label.ar, e.plural.en, e.plural.ar, e.statusField ?? null, e.numbering ?? null, e.scenario ?? null,
-       !!e.extendable, e.searchFields ?? [], JSON.stringify(e)],
+      [
+        e.key,
+        e.module,
+        e.table,
+        e.label.en,
+        e.label.ar,
+        e.plural.en,
+        e.plural.ar,
+        e.statusField ?? null,
+        e.numbering ?? null,
+        e.scenario ?? null,
+        !!e.extendable,
+        e.searchFields ?? [],
+        JSON.stringify(e),
+      ],
     );
   }
   for (const s of registry.screens.values()) {
@@ -39,7 +67,10 @@ export async function syncSystemDefinitions(admin: pg.Pool): Promise<void> {
 
 // ---------------------------------------------------------------------------------------------------------------
 // The company layer (§4.3, §5.5): the latest published snapshot.
-export async function loadLayer(client: Pick<CommandContext['client'], 'query'>, companyId: string): Promise<{ versionNo: number; layer: CompanyLayer }> {
+export async function loadLayer(
+  client: Pick<CommandContext['client'], 'query'>,
+  companyId: string,
+): Promise<{ versionNo: number; layer: CompanyLayer }> {
   const { rows } = await client.query<{ version_no: number; snapshot: CompanyLayer }>(
     `select version_no, snapshot from meta.layer_version where company_id = $1 and active order by version_no desc limit 1`,
     [companyId],
@@ -62,9 +93,16 @@ function extendableLists(): Set<string> {
   return new Set([...registry.valueLists.values()].filter((v) => v.extendable).map((v) => v.key));
 }
 
-export function validateForEntity(entityKey: string, current: EntityLayer | undefined, changes: Change[]): Issue[] {
+export function validateForEntity(
+  entityKey: string,
+  current: EntityLayer | undefined,
+  changes: Change[],
+): Issue[] {
   const entity = entityOrThrow(entityKey);
-  return validateChangeSet(entity, current, changes, { usedByWorkflow: workflowFields(entity), valueLists: extendableLists() });
+  return validateChangeSet(entity, current, changes, {
+    usedByWorkflow: workflowFields(entity),
+    valueLists: extendableLists(),
+  });
 }
 
 // Screen changes are approved through the workflow engine like any document (screen-engine.md §4.3 step 4).
@@ -113,19 +151,31 @@ registerOutcomeHandlers('meta.screen_change', {
     );
   },
   async rejected(ctx, instance) {
-    await ctx.client.query(`update meta.change_set set status='rejected' where company_id=$1 and id=$2`, [ctx.companyId, instance.document_id]);
+    await ctx.client.query(`update meta.change_set set status='rejected' where company_id=$1 and id=$2`, [
+      ctx.companyId,
+      instance.document_id,
+    ]);
   },
   async cancelled(ctx, instance) {
-    await ctx.client.query(`update meta.change_set set status='draft' where company_id=$1 and id=$2`, [ctx.companyId, instance.document_id]);
+    await ctx.client.query(`update meta.change_set set status='draft' where company_id=$1 and id=$2`, [
+      ctx.companyId,
+      instance.document_id,
+    ]);
   },
 });
 
-const changeSchema = z.custom<Change>((v) => typeof v === 'object' && v !== null && typeof (v as { kind?: unknown }).kind === 'string');
+const changeSchema = z.custom<Change>(
+  (v) => typeof v === 'object' && v !== null && typeof (v as { kind?: unknown }).kind === 'string',
+);
 
 export const saveChangeSetDraft = defineCommand({
   name: 'meta.change_set.save_draft',
   permission: 'meta.change_set.create',
-  schema: z.object({ entityKey: z.string(), title: z.string().default(''), changes: z.array(changeSchema).min(1) }),
+  schema: z.object({
+    entityKey: z.string(),
+    title: z.string().default(''),
+    changes: z.array(changeSchema).min(1),
+  }),
   async handler(ctx, i) {
     entityOrThrow(i.entityKey);
     const hash = hashChanges(i.entityKey, i.changes);
@@ -137,7 +187,10 @@ export const saveChangeSetDraft = defineCommand({
     if (existing.rows[0]) {
       id = existing.rows[0].id;
       // Any edit changes the hash, so an earlier approval can never carry over.
-      await ctx.client.query(`update meta.change_set set title=$3, changes=$4, hash=$5 where company_id=$1 and id=$2`, [ctx.companyId, id, i.title, JSON.stringify(i.changes), hash]);
+      await ctx.client.query(
+        `update meta.change_set set title=$3, changes=$4, hash=$5 where company_id=$1 and id=$2`,
+        [ctx.companyId, id, i.title, JSON.stringify(i.changes), hash],
+      );
     } else {
       const r = await ctx.client.query<{ id: string }>(
         `insert into meta.change_set (company_id, entity_key, title, changes, hash) values ($1,$2,$3,$4,$5) returning id`,
@@ -155,11 +208,19 @@ export const submitChangeSet = defineCommand({
   permission: 'meta.change_set.edit',
   schema: z.object({ changeSetId: z.string().uuid() }),
   async handler(ctx, i) {
-    const cs = await ctx.client.query<{ entity_key: string; changes: Change[]; hash: string; status: string }>(
-      `select entity_key, changes, hash, status from meta.change_set where company_id=$1 and id=$2 for update`, [ctx.companyId, i.changeSetId]);
+    const cs = await ctx.client.query<{
+      entity_key: string;
+      changes: Change[];
+      hash: string;
+      status: string;
+    }>(
+      `select entity_key, changes, hash, status from meta.change_set where company_id=$1 and id=$2 for update`,
+      [ctx.companyId, i.changeSetId],
+    );
     const row = cs.rows[0];
     if (!row) throw new CommandError('not_found', 'Unknown change set');
-    if (row.status !== 'draft') throw new CommandError('validation', `A ${row.status} change set cannot be submitted`);
+    if (row.status !== 'draft')
+      throw new CommandError('validation', `A ${row.status} change set cannot be submitted`);
     const { layer } = await loadLayer(ctx.client, ctx.companyId);
     const issues = validateForEntity(row.entity_key, layer[row.entity_key], row.changes);
     if (issues.length) throw new CommandError('validation', issues.map((x) => x.message).join('; '), issues);
@@ -172,14 +233,25 @@ export const submitChangeSet = defineCommand({
       requesterId: ctx.actor.userId,
       title: { en: `Screen change: ${row.entity_key}`, ar: `تغيير الشاشات: ${row.entity_key}` },
     });
-    await ctx.client.query(`update meta.change_set set status='in_approval', submitted_by=auth.uid(), submitted_at=now(), workflow_instance_id=$3 where company_id=$1 and id=$2`, [ctx.companyId, i.changeSetId, inst.id]);
+    await ctx.client.query(
+      `update meta.change_set set status='in_approval', submitted_by=auth.uid(), submitted_at=now(), workflow_instance_id=$3 where company_id=$1 and id=$2`,
+      [ctx.companyId, i.changeSetId, inst.id],
+    );
     await ctx.emit('meta.change_set.submitted', { changeSetId: i.changeSetId, entity: row.entity_key });
     return { instanceId: inst.id };
   },
 });
 
-async function publishSnapshot(ctx: CommandContext, snapshot: CompanyLayer, changeSetId: string | null, rolledBackTo: number | null): Promise<number> {
-  const cur = await ctx.client.query<{ n: number }>(`select coalesce(max(version_no), 0) as n from meta.layer_version where company_id=$1`, [ctx.companyId]);
+async function publishSnapshot(
+  ctx: CommandContext,
+  snapshot: CompanyLayer,
+  changeSetId: string | null,
+  rolledBackTo: number | null,
+): Promise<number> {
+  const cur = await ctx.client.query<{ n: number }>(
+    `select coalesce(max(version_no), 0) as n from meta.layer_version where company_id=$1`,
+    [ctx.companyId],
+  );
   const versionNo = cur.rows[0]!.n + 1;
   await ctx.client.query(
     `insert into meta.layer_version (company_id, version_no, change_set_id, snapshot, published_by, rolled_back_to) values ($1,$2,$3,$4,auth.uid(),$5)`,
@@ -196,14 +268,34 @@ async function publishSnapshot(ctx: CommandContext, snapshot: CompanyLayer, chan
          on conflict (company_id, entity_key, code) do update set label_en=excluded.label_en, label_ar=excluded.label_ar, required=excluded.required,
            archived=excluded.archived, archived_in_version = case when excluded.archived and not meta.custom_field.archived then $13::integer when not excluded.archived then null else meta.custom_field.archived_in_version end,
            definition=excluded.definition`,
-        [ctx.companyId, entityKey, code, f.type, f.label.en, f.label.ar, f.help?.en ?? null, f.help?.ar ?? null, !!f.required, !!f.searchable, !!f.archived, JSON.stringify(f), versionNo],
+        [
+          ctx.companyId,
+          entityKey,
+          code,
+          f.type,
+          f.label.en,
+          f.label.ar,
+          f.help?.en ?? null,
+          f.help?.ar ?? null,
+          !!f.required,
+          !!f.searchable,
+          !!f.archived,
+          JSON.stringify(f),
+          versionNo,
+        ],
       );
     }
   }
-  const all = await ctx.client.query<{ entity_key: string; code: string }>(`select entity_key, code from meta.custom_field where company_id=$1 and not archived`, [ctx.companyId]);
+  const all = await ctx.client.query<{ entity_key: string; code: string }>(
+    `select entity_key, code from meta.custom_field where company_id=$1 and not archived`,
+    [ctx.companyId],
+  );
   for (const r of all.rows) {
     if (!present.has(`${r.entity_key}.${r.code}`)) {
-      await ctx.client.query(`update meta.custom_field set archived = true, archived_in_version = $4 where company_id=$1 and entity_key=$2 and code=$3`, [ctx.companyId, r.entity_key, r.code, versionNo]);
+      await ctx.client.query(
+        `update meta.custom_field set archived = true, archived_in_version = $4 where company_id=$1 and entity_key=$2 and code=$3`,
+        [ctx.companyId, r.entity_key, r.code, versionNo],
+      );
     }
   }
   return versionNo;
@@ -214,8 +306,16 @@ export const publishChangeSet = defineCommand({
   permission: 'meta.change_set.publish',
   schema: z.object({ changeSetId: z.string().uuid() }),
   async handler(ctx, i) {
-    const cs = await ctx.client.query<{ entity_key: string; changes: Change[]; hash: string; status: string; approved_hash: string | null }>(
-      `select entity_key, changes, hash, status, approved_hash from meta.change_set where company_id=$1 and id=$2 for update`, [ctx.companyId, i.changeSetId]);
+    const cs = await ctx.client.query<{
+      entity_key: string;
+      changes: Change[];
+      hash: string;
+      status: string;
+      approved_hash: string | null;
+    }>(
+      `select entity_key, changes, hash, status, approved_hash from meta.change_set where company_id=$1 and id=$2 for update`,
+      [ctx.companyId, i.changeSetId],
+    );
     const row = cs.rows[0];
     if (!row) throw new CommandError('not_found', 'Unknown change set');
     // The approval is bound to the change set's hash: any later edit needs a new approval (§4.3 step 4).
@@ -224,12 +324,27 @@ export const publishChangeSet = defineCommand({
     const { layer } = await loadLayer(ctx.client, ctx.companyId);
     const issues = validateForEntity(row.entity_key, layer[row.entity_key], row.changes);
     if (issues.length) throw new CommandError('validation', issues.map((x) => x.message).join('; '), issues);
-    const next: CompanyLayer = { ...layer, [row.entity_key]: applyChanges(entityOrThrow(row.entity_key), layer[row.entity_key], row.changes) };
+    const next: CompanyLayer = {
+      ...layer,
+      [row.entity_key]: applyChanges(entityOrThrow(row.entity_key), layer[row.entity_key], row.changes),
+    };
     const versionNo = await publishSnapshot(ctx, next, i.changeSetId, null);
-    await ctx.client.query(`update meta.change_set set status='superseded' where company_id=$1 and entity_key=$2 and status='published'`, [ctx.companyId, row.entity_key]);
-    await ctx.client.query(`update meta.change_set set status='published' where company_id=$1 and id=$2`, [ctx.companyId, i.changeSetId]);
-    await ctx.emit('meta.change_set.published', { changeSetId: i.changeSetId, versionNo, entity: row.entity_key });
-    for (const c of row.changes) if (c.kind === 'addCustomField') await ctx.emit('meta.custom_field.added', { entity: row.entity_key, code: c.code });
+    await ctx.client.query(
+      `update meta.change_set set status='superseded' where company_id=$1 and entity_key=$2 and status='published'`,
+      [ctx.companyId, row.entity_key],
+    );
+    await ctx.client.query(`update meta.change_set set status='published' where company_id=$1 and id=$2`, [
+      ctx.companyId,
+      i.changeSetId,
+    ]);
+    await ctx.emit('meta.change_set.published', {
+      changeSetId: i.changeSetId,
+      versionNo,
+      entity: row.entity_key,
+    });
+    for (const c of row.changes)
+      if (c.kind === 'addCustomField')
+        await ctx.emit('meta.custom_field.added', { entity: row.entity_key, code: c.code });
     return { versionNo };
   },
 });
@@ -240,9 +355,13 @@ export const rollbackLayer = defineCommand({
   permission: 'meta.change_set.publish',
   schema: z.object({ toVersion: z.number().int().min(0) }),
   async handler(ctx, i) {
-    const target = i.toVersion === 0
-      ? { rows: [{ snapshot: {} as CompanyLayer }] }
-      : await ctx.client.query<{ snapshot: CompanyLayer }>(`select snapshot from meta.layer_version where company_id=$1 and version_no=$2`, [ctx.companyId, i.toVersion]);
+    const target =
+      i.toVersion === 0
+        ? { rows: [{ snapshot: {} as CompanyLayer }] }
+        : await ctx.client.query<{ snapshot: CompanyLayer }>(
+            `select snapshot from meta.layer_version where company_id=$1 and version_no=$2`,
+            [ctx.companyId, i.toVersion],
+          );
     if (!target.rows[0]) throw new CommandError('not_found', 'Unknown version');
     const versionNo = await publishSnapshot(ctx, target.rows[0].snapshot, null, i.toVersion);
     await ctx.emit('meta.change_set.rolled_back', { toVersion: i.toVersion, versionNo });
@@ -257,7 +376,13 @@ export const saveView = defineCommand({
     entityKey: z.string(),
     name: z.object({ en: z.string().min(1), ar: z.string().min(1) }),
     viewType: z.enum(['table', 'tree', 'board', 'calendar', 'timeline']).default('table'),
-    definition: z.object({ columns: z.array(z.string()).optional(), filters: z.array(z.string()).optional(), sort: z.array(z.object({ field: z.string(), dir: z.enum(['asc', 'desc']) })).optional() }).default({}),
+    definition: z
+      .object({
+        columns: z.array(z.string()).optional(),
+        filters: z.array(z.string()).optional(),
+        sort: z.array(z.object({ field: z.string(), dir: z.enum(['asc', 'desc']) })).optional(),
+      })
+      .default({}),
     sharedRole: z.string().optional(),
     isDefault: z.boolean().default(false),
   }),
@@ -265,7 +390,16 @@ export const saveView = defineCommand({
     entityOrThrow(i.entityKey);
     const r = await ctx.client.query<{ id: string }>(
       `insert into meta.saved_view (company_id, entity_key, owner_user_id, shared_role, name_en, name_ar, view_type, definition, is_default) values ($1,$2,auth.uid(),$3,$4,$5,$6,$7,$8) returning id`,
-      [ctx.companyId, i.entityKey, i.sharedRole ?? null, i.name.en, i.name.ar, i.viewType, JSON.stringify(i.definition), i.isDefault],
+      [
+        ctx.companyId,
+        i.entityKey,
+        i.sharedRole ?? null,
+        i.name.en,
+        i.name.ar,
+        i.viewType,
+        JSON.stringify(i.definition),
+        i.isDefault,
+      ],
     );
     return { id: r.rows[0]!.id };
   },
@@ -285,7 +419,10 @@ export async function resolveForActor(
   const entity = entityOrThrow(screen.entity);
   return withActor(getPool(), actor, companyId, async (client) => {
     const { versionNo, layer } = await loadLayer(client, companyId);
-    const fr = await client.query<{ field_code: string; access: string }>('select * from core.my_field_rights($1)', [entity.key]);
+    const fr = await client.query<{ field_code: string; access: string }>(
+      'select * from core.my_field_rights($1)',
+      [entity.key],
+    );
     const perms = new Map<string, boolean>();
     for (const b of [...(entity.buttons ?? []), ...(layer[entity.key]?.buttons ?? [])]) {
       const p = b.command;
@@ -322,7 +459,11 @@ export interface RuleOutcome {
   needs: { key: string; attachment: boolean; note: boolean }[];
 }
 
-function envFor(record: Record<string, unknown>, types: Record<string, FieldDef['type']>, today: string): Env {
+function envFor(
+  record: Record<string, unknown>,
+  types: Record<string, FieldDef['type']>,
+  today: string,
+): Env {
   return {
     today,
     get: (path) => {
@@ -335,7 +476,12 @@ function envFor(record: Record<string, unknown>, types: Record<string, FieldDef[
 }
 
 export function fieldTypes(entity: EntityDef, layer?: EntityLayer): Record<string, FieldDef['type']> {
-  return Object.fromEntries([...Object.entries(entity.fields), ...Object.entries(layer?.customFields ?? {})].map(([k, f]) => [k, f.type]));
+  return Object.fromEntries(
+    [...Object.entries(entity.fields), ...Object.entries(layer?.customFields ?? {})].map(([k, f]) => [
+      k,
+      f.type,
+    ]),
+  );
 }
 
 export function evaluateRules(
@@ -353,7 +499,8 @@ export function evaluateRules(
     if (r.on !== moment && !(moment === 'submit' && r.on === 'save')) continue;
     if (r.on === 'status_change' && r.to !== to) continue;
     if (evaluate(parse(r.when), env) !== true) continue;
-    if (r.requireAttachment || r.requireNote) out.needs.push({ key: r.key, attachment: !!r.requireAttachment, note: !!r.requireNote });
+    if (r.requireAttachment || r.requireNote)
+      out.needs.push({ key: r.key, attachment: !!r.requireAttachment, note: !!r.requireNote });
     if (r.severity === 'error') out.errors.push({ key: r.key, message: r.message });
     else out.warnings.push({ key: r.key, message: r.message, mustAcknowledge: !!r.mustAcknowledge });
   }
@@ -366,12 +513,18 @@ export function applyFieldActions(
   changedField: string,
   record: Record<string, unknown>,
   today: string,
-): { record: Record<string, unknown>; warnings: { en: string; ar: string }[]; rejected: { en: string; ar: string } | null } {
+): {
+  record: Record<string, unknown>;
+  warnings: { en: string; ar: string }[];
+  rejected: { en: string; ar: string } | null;
+} {
   const types = fieldTypes(entity, layer);
   const out = { ...record };
   const warnings: { en: string; ar: string }[] = [];
   let rejected: { en: string; ar: string } | null = null;
-  const actions: FieldActionDef[] = [...(entity.fieldActions ?? []), ...(layer?.fieldActions ?? [])].filter((a) => a.field === changedField);
+  const actions: FieldActionDef[] = [...(entity.fieldActions ?? []), ...(layer?.fieldActions ?? [])].filter(
+    (a) => a.field === changedField,
+  );
   for (const a of actions) {
     const env = envFor(out, types, today);
     if (a.when && evaluate(parse(a.when), env) !== true) continue;
@@ -385,9 +538,18 @@ export function applyFieldActions(
 }
 
 /** Validates input for a command with the Zod schema generated from the resolved definition (§4.2 step 2). */
-export function validateAgainst(screen: ResolvedScreen, input: unknown, mode: 'create' | 'edit' = 'create'): Record<string, unknown> {
+export function validateAgainst(
+  screen: ResolvedScreen,
+  input: unknown,
+  mode: 'create' | 'edit' = 'create',
+): Record<string, unknown> {
   const parsed = zodFromResolved(screen, mode).safeParse(input);
-  if (!parsed.success) throw new CommandError('validation', parsed.error.issues.map((x) => `${x.path.join('.')}: ${x.message}`).join('; '), parsed.error.issues);
+  if (!parsed.success)
+    throw new CommandError(
+      'validation',
+      parsed.error.issues.map((x) => `${x.path.join('.')}: ${x.message}`).join('; '),
+      parsed.error.issues,
+    );
   return parsed.data;
 }
 
@@ -407,7 +569,11 @@ export async function queryRecords(
   screenKey: string,
   language: Language,
   q: RecordQuery = {},
-): Promise<{ screen: ResolvedScreen; rows: Record<string, unknown>[]; statusCounts: Record<string, number> }> {
+): Promise<{
+  screen: ResolvedScreen;
+  rows: Record<string, unknown>[];
+  statusCounts: Record<string, number>;
+}> {
   const screen = await resolveForActor(actor, companyId, screenKey, language);
   const def = registry.screens.get(screenKey)!;
   const entity = entityOrThrow(def.entity);
@@ -425,15 +591,32 @@ export async function queryRecords(
     }
     if (q.search && entity.searchFields?.length) {
       params.push(`%${q.search}%`);
-      where.push(`(${entity.searchFields.filter((f) => /^[a-z_]+$/.test(f)).map((f) => `${f}::text ilike $${params.length}`).join(' or ')})`);
+      where.push(
+        `(${entity.searchFields
+          .filter((f) => /^[a-z_]+$/.test(f))
+          .map((f) => `${f}::text ilike $${params.length}`)
+          .join(' or ')})`,
+      );
     }
-    const r = await client.query(`select * from ${entity.table} where ${where.join(' and ')} order by created_at desc limit ${Math.min(q.limit ?? 100, 500)}`, params);
+    const r = await client.query(
+      `select * from ${entity.table} where ${where.join(' and ')} order by created_at desc limit ${Math.min(q.limit ?? 100, 500)}`,
+      params,
+    );
     const counts: Record<string, number> = {};
     if (entity.statusField) {
-      const c = await client.query<{ s: string; n: string }>(`select ${entity.statusField} as s, count(*) as n from ${entity.table} where company_id = $1 and active group by 1`, [companyId]);
+      const c = await client.query<{ s: string; n: string }>(
+        `select ${entity.statusField} as s, count(*) as n from ${entity.table} where company_id = $1 and active group by 1`,
+        [companyId],
+      );
       for (const x of c.rows) counts[x.s] = Number(x.n);
     }
     const { stripHidden } = await import('./resolve');
-    return { screen, rows: r.rows.map((row) => stripHidden(row as Record<string, unknown>, screen) as Record<string, unknown>), statusCounts: counts };
+    return {
+      screen,
+      rows: r.rows.map(
+        (row) => stripHidden(row as Record<string, unknown>, screen) as Record<string, unknown>,
+      ),
+      statusCounts: counts,
+    };
   });
 }

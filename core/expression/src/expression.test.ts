@@ -58,9 +58,11 @@ describe('expression language', () => {
     expect(checkExpression('net_amount >', { fields: { net_amount: { type: 'money' } } })).not.toEqual([]);
     expect(checkExpression('nope > 1', { fields: {} })).toContain('Unknown field nope');
     expect(checkExpression('wat(1)', { fields: {} })).toContain('Unknown function wat');
-    expect(checkExpression('a + b', { fields: { a: { type: 'money', currencyField: 'ca' }, b: { type: 'money', currencyField: 'cb' } } })).toContain(
-      'Amounts in different currencies cannot be added or subtracted',
-    );
+    expect(
+      checkExpression('a + b', {
+        fields: { a: { type: 'money', currencyField: 'ca' }, b: { type: 'money', currencyField: 'cb' } },
+      }),
+    ).toContain('Amounts in different currencies cannot be added or subtracted');
     expect(checkExpression('a + 1', { fields: { a: { type: 'money', currencyField: 'ca' } } })).toEqual([]);
   });
 });
@@ -74,20 +76,46 @@ describe('condition builder', () => {
   };
   it('matches an empty condition and groups with or of and', () => {
     expect(evaluateCondition(undefined, { fields: {} })).toBe(true);
-    expect(evaluateCondition({ any: [{ all: [{ field: 'g', op: 'in', value: ['202', '204'] }] }] }, { fields: { g: '204' } })).toBe(true);
-    expect(evaluateCondition({ any: [{ all: [{ field: 'g', op: '=', value: 'a' }, { field: 'h', op: '=', value: 'b' }] }] }, { fields: { g: 'a', h: 'x' } })).toBe(false);
+    expect(
+      evaluateCondition(
+        { any: [{ all: [{ field: 'g', op: 'in', value: ['202', '204'] }] }] },
+        { fields: { g: '204' } },
+      ),
+    ).toBe(true);
+    expect(
+      evaluateCondition(
+        {
+          any: [
+            {
+              all: [
+                { field: 'g', op: '=', value: 'a' },
+                { field: 'h', op: '=', value: 'b' },
+              ],
+            },
+          ],
+        },
+        { fields: { g: 'a', h: 'x' } },
+      ),
+    ).toBe(false);
   });
   it('compares an amount in its own currency', () => {
     expect(evaluateCondition(cond, { fields: { netAmount: '150000' }, currency: 'SAR' })).toBe(true);
-    expect(evaluateCondition(cond, { fields: { netAmount: '90000' }, currency: 'SAR', rateFor: () => '0.2666' })).toBe(false);
+    expect(
+      evaluateCondition(cond, { fields: { netAmount: '90000' }, currency: 'SAR', rateFor: () => '0.2666' }),
+    ).toBe(false);
   });
   it('takes the stricter path when the currency matches no threshold and no dated rate exists', () => {
     expect(evaluateCondition(cond, { fields: { netAmount: '10' }, currency: 'JOD' })).toBe(true);
   });
   it('converts at the dated rate when one exists', () => {
     // 100,000 JOD at 5.29 SAR/JOD = 529,000 SAR > 100,000; 1,000 JOD = 5,290 SAR < 100,000 (and < 27,000 USD at 1.41).
-    const rate = (from: string, to: string) => (from === 'JOD' && to === 'SAR' ? '5.29' : from === 'JOD' && to === 'USD' ? '1.41' : undefined);
-    expect(evaluateCondition(cond, { fields: { netAmount: '100000' }, currency: 'JOD', rateFor: rate })).toBe(true);
-    expect(evaluateCondition(cond, { fields: { netAmount: '1000' }, currency: 'JOD', rateFor: rate })).toBe(false);
+    const rate = (from: string, to: string) =>
+      from === 'JOD' && to === 'SAR' ? '5.29' : from === 'JOD' && to === 'USD' ? '1.41' : undefined;
+    expect(evaluateCondition(cond, { fields: { netAmount: '100000' }, currency: 'JOD', rateFor: rate })).toBe(
+      true,
+    );
+    expect(evaluateCondition(cond, { fields: { netAmount: '1000' }, currency: 'JOD', rateFor: rate })).toBe(
+      false,
+    );
   });
 });

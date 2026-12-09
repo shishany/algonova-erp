@@ -15,7 +15,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     getMyProfile(session.actor),
   ]);
   const locale = readLocale((await cookies()).get(LOCALE_COOKIE)?.value) ?? 'en';
-  const fmt = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Riyadh' });
+  const fmt = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Riyadh',
+  });
   const bell = current ? await loadBell(session.actor, current.id) : { items: [], unread: 0 };
   return (
     <AppFrame
@@ -26,7 +30,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         nameEn: profile?.displayNameEn ?? '',
         nameAr: profile?.displayNameAr ?? '',
       }}
-      bell={bell.items.map((b) => ({ id: b.id, title: b.subject, time: fmt.format(new Date(b.at)), unread: !b.read }))}
+      bell={bell.items.map((b) => ({
+        id: b.id,
+        title: b.subject,
+        time: fmt.format(new Date(b.at)),
+        unread: !b.read,
+      }))}
     >
       {children}
     </AppFrame>

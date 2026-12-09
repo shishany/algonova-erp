@@ -13,7 +13,9 @@ export default async function ApprovalsPage() {
   // Previews are loaded with the page so a decision needs no extra click (the inbox's whole point).
   const previews = Object.fromEntries(
     await Promise.all(
-      tasks.map(async (t) => [t.id, await previewRecord(session.actor, current.id, t.documentId, locale)] as const),
+      tasks.map(
+        async (t) => [t.id, await previewRecord(session.actor, current.id, t.documentId, locale)] as const,
+      ),
     ),
   );
   return <ApprovalsView tasks={tasks} previews={previews} />;

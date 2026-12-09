@@ -10,10 +10,14 @@ const ctx = (hidden: string[] = []) => ({
 
 describe('templates', () => {
   it('fills record fields, the recipient name and the link', () => {
-    expect(renderTemplate('Hi {{recipient.name}}: {{record.title}} {{link}}', ctx())).toBe('Hi Huda: Laptops https://app.local/x');
+    expect(renderTemplate('Hi {{recipient.name}}: {{record.title}} {{link}}', ctx())).toBe(
+      'Hi Huda: Laptops https://app.local/x',
+    );
   });
   it('shows a dash for a field the recipient may not see, an empty field and an unknown placeholder', () => {
-    expect(renderTemplate('{{record.secret}}|{{record.empty}}|{{record.nope}}|{{what.ever}}', ctx(['secret']))).toBe('—|—|—|—');
+    expect(
+      renderTemplate('{{record.secret}}|{{record.empty}}|{{record.nope}}|{{what.ever}}', ctx(['secret'])),
+    ).toBe('—|—|—|—');
   });
 });
 

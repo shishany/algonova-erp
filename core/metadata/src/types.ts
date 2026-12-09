@@ -33,9 +33,32 @@ export type FieldType =
   | 'lines';
 
 export const FIELD_TYPES: readonly FieldType[] = [
-  'text', 'longtext', 'richtext', 'bilingual', 'integer', 'decimal', 'quantity', 'money', 'percent', 'date', 'datetime',
-  'time', 'boolean', 'choice', 'multichoice', 'link', 'currency', 'country', 'unit', 'email', 'phone', 'url', 'address',
-  'attachment', 'image', 'lines',
+  'text',
+  'longtext',
+  'richtext',
+  'bilingual',
+  'integer',
+  'decimal',
+  'quantity',
+  'money',
+  'percent',
+  'date',
+  'datetime',
+  'time',
+  'boolean',
+  'choice',
+  'multichoice',
+  'link',
+  'currency',
+  'country',
+  'unit',
+  'email',
+  'phone',
+  'url',
+  'address',
+  'attachment',
+  'image',
+  'lines',
 ];
 
 export type Classification = 'normal' | 'personal' | 'sensitive';
@@ -79,7 +102,16 @@ export interface RuleDef {
   requireNote?: boolean;
 }
 
-export type FieldActionKind = 'set' | 'clear' | 'compute' | 'show' | 'hide' | 'require' | 'read_only' | 'warn' | 'reject';
+export type FieldActionKind =
+  | 'set'
+  | 'clear'
+  | 'compute'
+  | 'show'
+  | 'hide'
+  | 'require'
+  | 'read_only'
+  | 'warn'
+  | 'reject';
 export interface FieldActionDef {
   key: string;
   /** The field whose change triggers the action. */

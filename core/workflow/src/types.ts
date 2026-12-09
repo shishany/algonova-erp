@@ -5,7 +5,14 @@ export interface Bilingual {
   ar: string;
 }
 
-export type StepType = 'approval' | 'condition' | 'action' | 'notification' | 'wait' | 'parallel' | 'subworkflow';
+export type StepType =
+  | 'approval'
+  | 'condition'
+  | 'action'
+  | 'notification'
+  | 'wait'
+  | 'parallel'
+  | 'subworkflow';
 export type ActionName = 'reject' | 'return' | 'pass' | 'requestInfo';
 
 export type RecipientRule =
@@ -76,5 +83,13 @@ export interface ScenarioDef {
   editableFields: string[];
   actions: string[];
   events: string[];
-  predelivered: { key: string; name: Bilingual; order: number; fallback?: boolean; definition: WorkflowDefinition; validFrom?: string; validTo?: string }[];
+  predelivered: {
+    key: string;
+    name: Bilingual;
+    order: number;
+    fallback?: boolean;
+    definition: WorkflowDefinition;
+    validFrom?: string;
+    validTo?: string;
+  }[];
 }
