@@ -124,6 +124,9 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../kernel
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -134,6 +137,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
@@ -227,6 +233,12 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@algonova/workflow':
+        specifier: workspace:*
+        version: link:../workflow
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -237,6 +249,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
@@ -255,6 +270,9 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../kernel
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -265,6 +283,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
@@ -277,9 +298,15 @@ importers:
 
   core/numbering:
     dependencies:
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../expression
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../kernel
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -290,6 +317,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
@@ -308,6 +338,9 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../kernel
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -318,6 +351,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
@@ -351,6 +387,9 @@ importers:
       '@algonova/workflow':
         specifier: workspace:*
         version: link:../../core/workflow
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -361,6 +400,9 @@ importers:
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)

@@ -17,6 +17,7 @@
     "@algonova/metadata": "workspace:*",
     "@algonova/notify": "workspace:*",
     "@algonova/numbering": "workspace:*",
+    "pg": "8.23.1",
     "@algonova/workflow": "workspace:*",
     "zod": "4.6.7"
   },
@@ -25,6 +26,7 @@
     "@types/node": "22.19.1",
     "eslint": "9.39.1",
     "typescript": "5.9.3",
-    "vitest": "3.2.7"
+    "vitest": "3.2.7",
+    "@types/pg": "8.23.1"
   }
 }

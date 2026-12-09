@@ -72,7 +72,7 @@ export interface ScenarioDef {
   version?: number;
   documentType: string;
   conditionFields: string[];
-  recipientRules: RecipientRule['rule'][];
+  recipientRules: readonly RecipientRule['rule'][];
   editableFields: string[];
   actions: string[];
   events: string[];
