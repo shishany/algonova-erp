@@ -11,7 +11,10 @@
     "export": "تصدير",
     "required": "مطلوب",
     "notAvailable": "غير متاح",
-    "languages": { "en": "English", "ar": "العربية" }
+    "languages": {
+      "en": "English",
+      "ar": "العربية"
+    }
   },
   "shell": {
     "skipToContent": "تخطَّ إلى المحتوى",
@@ -38,7 +41,8 @@
       "supplyChain": "سلسلة الإمداد",
       "people": "الموارد البشرية",
       "service": "الخدمات",
-      "platform": "المنصة"
+      "platform": "المنصة",
+      "organisation": "الهيكل التنظيمي"
     },
     "items": {
       "dashboard": "لوحة المعلومات",
@@ -52,7 +56,9 @@
       "payroll": "الرواتب",
       "helpdesk": "مكتب الدعم",
       "projects": "المشاريع",
-      "styleguide": "دليل التصميم"
+      "styleguide": "دليل التصميم",
+      "home": "الرئيسية",
+      "branches": "الفروع"
     },
     "companyNames": {
       "sa": "Algonova — السعودية",
@@ -66,13 +72,18 @@
       "n3": "تم ترحيل رواتب شهر نوفمبر"
     },
     "minutesAgo": "قبل {count} دقيقة",
-    "hoursAgo": "قبل {count} ساعة"
+    "hoursAgo": "قبل {count} ساعة",
+    "signedOut": "تم تسجيل خروجك."
   },
   "styleguide": {
     "title": "دليل التصميم",
     "description": "جميع رموز التصميم ومكوّنات نظام تصميم Algonova، باللغتين وفي الاتجاهين وبالوضعين الفاتح والداكن.",
     "breadcrumb": "مسار التنقل",
-    "crumbs": { "home": "الرئيسية", "platform": "المنصة", "styleguide": "دليل التصميم" },
+    "crumbs": {
+      "home": "الرئيسية",
+      "platform": "المنصة",
+      "styleguide": "دليل التصميم"
+    },
     "controls": {
       "label": "إعدادات المعاينة",
       "language": "اللغة",
@@ -158,7 +169,11 @@
       "agree": "إرسال نسخة إلى العميل",
       "partial": "تحديد جميع البنود",
       "active": "نشط",
-      "currencies": { "SAR": "ريال سعودي (ر.س)", "JOD": "دينار أردني (د.أ)", "OMR": "ريال عُماني (ر.ع)" }
+      "currencies": {
+        "SAR": "ريال سعودي (ر.س)",
+        "JOD": "دينار أردني (د.أ)",
+        "OMR": "ريال عُماني (ر.ع)"
+      }
     },
     "display": {
       "badges": "الشارات",
@@ -216,7 +231,12 @@
         "c5": "مصنع الدمام للحديد",
         "c6": "الخبر للتجزئة"
       },
-      "branches": { "riyadh": "الرياض", "amman": "عمّان", "muscat": "مسقط", "jeddah": "جدة" }
+      "branches": {
+        "riyadh": "الرياض",
+        "amman": "عمّان",
+        "muscat": "مسقط",
+        "jeddah": "جدة"
+      }
     },
     "overlays": {
       "openDialog": "فتح نافذة",
@@ -261,5 +281,78 @@
       "pass": "ناجح",
       "fail": "راسب"
     }
+  },
+  "auth": {
+    "signInTitle": "تسجيل الدخول",
+    "signInText": "استخدم حسابك في Algonova.",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signInButton": "تسجيل الدخول",
+    "signingIn": "جارٍ تسجيل الدخول…",
+    "invalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو أن الحساب مقفل لبضع دقائق.",
+    "twoFactorTitle": "التحقق بخطوتين",
+    "twoFactorText": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+    "enrolTitle": "إعداد التحقق بخطوتين",
+    "enrolText": "حسابات الموظفين تتطلب خطوة ثانية. امسح الرمز بتطبيق مصادقة ثم أدخل الرمز المكوّن من 6 أرقام الذي يعرضه.",
+    "secretLabel": "أو اكتب هذا المفتاح في التطبيق",
+    "code": "الرمز المكوّن من 6 أرقام",
+    "verify": "تحقق",
+    "verifying": "جارٍ التحقق…",
+    "wrongCode": "الرمز غير صحيح. جرّب الرمز التالي.",
+    "enrolFailed": "تعذّر بدء إعداد التحقق بخطوتين. حاول مرة أخرى.",
+    "backToSignIn": "استخدم حسابًا آخر",
+    "unexpected": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "home": {
+    "title": "مرحبًا",
+    "description": "أنت تعمل الآن في {company}.",
+    "company": "الشركة",
+    "code": "الرمز",
+    "baseCurrency": "عملة الأساس",
+    "branches": "الفروع",
+    "branchesText": "الفروع النشطة لهذه الشركة",
+    "openBranches": "فتح الفروع",
+    "country": "الدولة",
+    "session": "الجلسة",
+    "twoFactorOn": "تم التحقق بخطوتين"
+  },
+  "branches": {
+    "title": "الفروع",
+    "description": "فروع {company}. يُوقَف الفرع ولا يُحذف.",
+    "add": "إضافة فرع",
+    "code": "الرمز",
+    "nameEn": "الاسم (بالإنجليزية)",
+    "nameAr": "الاسم (بالعربية)",
+    "city": "المدينة",
+    "main": "رئيسي",
+    "status": "الحالة",
+    "active": "نشط",
+    "inactive": "موقوف",
+    "deactivate": "إيقاف",
+    "reactivate": "إعادة تفعيل",
+    "actions": "الإجراءات",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "addTitle": "إضافة فرع",
+    "addText": "الرمز قصير ولا يتغيّر، مثل RUH.",
+    "created": "تمت إضافة الفرع.",
+    "updated": "تم تحديث الفرع.",
+    "caption": "فروع الشركة",
+    "emptyTitle": "لا توجد فروع بعد",
+    "emptyText": "أضف أول فرع لهذه الشركة.",
+    "showInactive": "إظهار الموقوفة",
+    "filterPlaceholder": "ابحث في الفروع",
+    "filterLabel": "ابحث في الفروع",
+    "columns": "الأعمدة",
+    "sortBy": "ترتيب حسب {header}",
+    "noResults": "لا يوجد فرع مطابق.",
+    "rowCount": "{shown} من {total}"
+  },
+  "errors": {
+    "forbidden": "ليست لديك صلاحية لهذا الإجراء.",
+    "validation": "راجع القيم المدخلة وحاول مرة أخرى.",
+    "conflict": "قام شخص آخر بتغيير هذا السجل. أعد التحميل وحاول مرة أخرى.",
+    "not_found": "لم يُعثر على السجل.",
+    "failed": "فشل الإجراء. حاول مرة أخرى."
   }
 }

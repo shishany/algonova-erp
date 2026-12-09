@@ -11,7 +11,10 @@
     "export": "Export",
     "required": "required",
     "notAvailable": "N/A",
-    "languages": { "en": "English", "ar": "العربية" }
+    "languages": {
+      "en": "English",
+      "ar": "العربية"
+    }
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -38,7 +41,8 @@
       "supplyChain": "Supply chain",
       "people": "People",
       "service": "Service",
-      "platform": "Platform"
+      "platform": "Platform",
+      "organisation": "Organisation"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -52,7 +56,9 @@
       "payroll": "Payroll",
       "helpdesk": "Helpdesk",
       "projects": "Projects",
-      "styleguide": "Style guide"
+      "styleguide": "Style guide",
+      "home": "Home",
+      "branches": "Branches"
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",
@@ -66,13 +72,18 @@
       "n3": "Payroll for November was posted"
     },
     "minutesAgo": "{count} min ago",
-    "hoursAgo": "{count} h ago"
+    "hoursAgo": "{count} h ago",
+    "signedOut": "You have been signed out."
   },
   "styleguide": {
     "title": "Style guide",
     "description": "Every token and component of the Algonova Design System, in both languages, both directions and both themes.",
     "breadcrumb": "Breadcrumb",
-    "crumbs": { "home": "Home", "platform": "Platform", "styleguide": "Style guide" },
+    "crumbs": {
+      "home": "Home",
+      "platform": "Platform",
+      "styleguide": "Style guide"
+    },
     "controls": {
       "label": "Preview settings",
       "language": "Language",
@@ -158,7 +169,11 @@
       "agree": "Send a copy to the customer",
       "partial": "Select all lines",
       "active": "Active",
-      "currencies": { "SAR": "Saudi riyal (SAR)", "JOD": "Jordanian dinar (JOD)", "OMR": "Omani rial (OMR)" }
+      "currencies": {
+        "SAR": "Saudi riyal (SAR)",
+        "JOD": "Jordanian dinar (JOD)",
+        "OMR": "Omani rial (OMR)"
+      }
     },
     "display": {
       "badges": "Badges",
@@ -216,7 +231,12 @@
         "c5": "Dammam Steel Works",
         "c6": "Al Khobar Retail"
       },
-      "branches": { "riyadh": "Riyadh", "amman": "Amman", "muscat": "Muscat", "jeddah": "Jeddah" }
+      "branches": {
+        "riyadh": "Riyadh",
+        "amman": "Amman",
+        "muscat": "Muscat",
+        "jeddah": "Jeddah"
+      }
     },
     "overlays": {
       "openDialog": "Open dialog",
@@ -261,5 +281,78 @@
       "pass": "Pass",
       "fail": "Fail"
     }
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInText": "Use your Algonova staff account.",
+    "email": "Email",
+    "password": "Password",
+    "signInButton": "Sign in",
+    "signingIn": "Signing in…",
+    "invalidCredentials": "The email or password is not right, or the account is locked for a few minutes.",
+    "twoFactorTitle": "Two-factor verification",
+    "twoFactorText": "Enter the 6-digit code from your authenticator app.",
+    "enrolTitle": "Set up two-factor authentication",
+    "enrolText": "Staff accounts need a second step. Scan the code with an authenticator app, then enter the 6-digit code it shows.",
+    "secretLabel": "Or type this key into the app",
+    "code": "6-digit code",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "wrongCode": "That code is not right. Try the next one.",
+    "enrolFailed": "Two-factor set-up could not start. Try again.",
+    "backToSignIn": "Use a different account",
+    "unexpected": "Something went wrong. Try again."
+  },
+  "home": {
+    "title": "Welcome",
+    "description": "You are working in {company}.",
+    "company": "Company",
+    "code": "Code",
+    "baseCurrency": "Base currency",
+    "branches": "Branches",
+    "branchesText": "Active branches of this company",
+    "openBranches": "Open branches",
+    "country": "Country",
+    "session": "Session",
+    "twoFactorOn": "Two-factor verified"
+  },
+  "branches": {
+    "title": "Branches",
+    "description": "The branches of {company}. A branch is deactivated, never deleted.",
+    "add": "Add branch",
+    "code": "Code",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "city": "City",
+    "main": "Main",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "actions": "Actions",
+    "save": "Save",
+    "cancel": "Cancel",
+    "addTitle": "Add a branch",
+    "addText": "The code is short and stays the same, for example RUH.",
+    "created": "Branch added.",
+    "updated": "Branch updated.",
+    "caption": "Branches of the company",
+    "emptyTitle": "No branches yet",
+    "emptyText": "Add the first branch of this company.",
+    "showInactive": "Show inactive",
+    "filterPlaceholder": "Search branches",
+    "filterLabel": "Search branches",
+    "columns": "Columns",
+    "sortBy": "Sort by {header}",
+    "noResults": "No branch matches.",
+    "rowCount": "{shown} of {total}"
+  },
+  "errors": {
+    "forbidden": "You do not have permission for this.",
+    "validation": "Check the entered values and try again.",
+    "conflict": "Someone else changed this record. Reload and try again.",
+    "not_found": "The record was not found.",
+    "failed": "The action failed. Try again."
   }
 }
