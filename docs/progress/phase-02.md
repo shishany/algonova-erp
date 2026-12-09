@@ -14,13 +14,49 @@
 10. Admin script to create staff users; `.env.example`; CI job for the database tests.
 11. Run typecheck, lint, test, test:db, build; screenshots; report; PR.
 
-## Handover (session stopped at usage limit, 2026-12-09)
+## Report
 
-**Done:** prompt `prompts/phase-02-kernel.md`; plan above; Supabase CLI 3.5.0 pinned (root dev dependency; `supabase/config.jsonc`: `core` exposed, sign-up off, 12-char passwords, TOTP on, password and MFA verification hooks pointing at `core.hook_*`, edge runtime and analytics off); migrations `20261209100000_core_foundation.sql` (schemas, grants, currency, company, standard-columns trigger, `core.add_standard_columns`) and `20261209100100_audit_trail.sql` (command log, change, access log with monthly partitions, idempotency, append-only trigger, change capture). **Neither migration has been run yet.**
+**Status:** built and checked on the local stack. The gate was walked through in a browser: sign-in, two-factor enrolment, the branded shell in English and Arabic (right-to-left), the company switcher across Algonova Jordan, Oman and Saudi Arabia (each company shows only its own branches), and a branch added through a command.
 
-**Next (migration `20261209100200_core_identity.sql`, then the rest of the plan):**
-- Tables: `app_user` (global, created by a trigger on `auth.users`), `sign_in_state` (system), `permission`, `role_template`, `role_template_permission` (global), `role`, `role_permission`, `membership`, `membership_role`, `membership_scope`, `branch`, `config_default` (global), `config_entry` (company, gist no-overlap), `event_outbox` (system).
-- Functions the first two migrations already call: `core.current_company_id()` (from the `x-company-id` request header, else the default membership), `core.my_company_ids()` (live memberships; staff need `aal2`), `core.has_permission()`, `core.scope_for()` returning a `core.row_scope` type, `core.scope_allows()`, `core.in_row_scope()`, `core.in_command()` (running command_log row for `audit.command_id`), `audit.begin_command/finish_command`, `audit.claim_idempotency/complete_idempotency` (allow the one-time `response` update in `tg_append_only`), `core.log_access`, `core.config_value`, `core.emit_event`, `core.copy_role_template`, `core.admin_grant_membership`, the two hooks (grant execute to `supabase_auth_admin`).
-- Read policies for the audit tables (permission `audit.log.view`); company policy (`id = any(my_company_ids())`); own-membership read policy.
-- Then: `supabase/seed.sql` (three companies SAR/JOD/OMR, main branches, roles from templates), `@algonova/kernel` command bus on `pg`, `@algonova/identity`, `@algonova/testing` (guard + cross-company tests, TOTP helper, `pnpm test:db`), web sign-in/2FA/shell/branches, create-staff script, `.env.example`, CI db job.
-- Decision to record: migrations live in the CLI's single `supabase/migrations/` folder with the module key in the file name (the CLI needs one folder), instead of one folder per module under `db/`.
+### What was built
+
+- **Local Supabase (ADR-0001):** CLI pinned as a dev dependency; `pnpm db:start | db:stop | db:reset | db:status | db:env`. Sign-up is off, passwords need 12 characters, TOTP two-factor is on, and two sign-in hooks write the access log and count failures.
+- **Migrations** (`supabase/migrations/`): `core_foundation` (schemas, currencies, company, standard columns, `core.add_standard_columns`), `audit_trail` (command log, change, access log, idempotency; monthly partitions; append-only), `core_identity` (users, memberships, roles, role templates, permission catalogue, scopes, branches, dated configuration, security functions, command plumbing, hooks). `supabase/seed.sql` seeds the three companies (SAR, JOD, OMR), a main branch each and their roles.
+- **`@algonova/kernel`** (`core/kernel`): `defineCommand` and `executeCommand`. One transaction as the signed-in user (role `authenticated`, token claims set, so row-level security applies); Zod validation; permission check; idempotency key stored with the result; command log; version check for concurrent edits; a rejected command is logged with its reason after the rollback.
+- **`@algonova/identity`** (`core/identity`): the permission catalogue in code, company and profile queries, and the branch commands (create, edit, deactivate or reactivate).
+- **`@algonova/testing`** (`packages/testing`): database helpers, a TOTP generator for real two-factor sign-in, and `pnpm test:db` (26 tests).
+- **`apps/web`:** sign-in, two-factor (enrol and challenge), the signed-in shell from `packages/ui` with the company switcher, home page, branches page (list, add, deactivate), all in Arabic and English. The Fastify API does not exist yet; the kernel runs inside the web server.
+- **Staff accounts:** `pnpm db:create-staff -- --email … --password … --name-en … --name-ar …` creates a user with the company administrator role in the three companies (local stack only; uses the secret key, server-side).
+- **CI:** a second job starts the local stack and runs `pnpm test:db`.
+
+### Acceptance
+
+| Check | Result |
+| --- | --- |
+| Security §10 check 1 (company A cannot read or write company B, through the database and through the API with real tokens) | `rls.db.test.ts` |
+| Check 2 (two memberships: each company only while current; writes go to the current company) | `rls.db.test.ts`, database and API |
+| Check 3 (Company, Branches, Own scopes) | `rls.db.test.ts` |
+| Check 4 (staff session without two-factor refused) | `rls.db.test.ts`, database and a real password-only token |
+| Check 10 (five failed sign-ins lock and are logged) | `commands.db.test.ts` |
+| Audit §10 checks 1–5 | `commands.db.test.ts` |
+| Guard tests 1–6 (rule 7 waits for posting tables) | `guard.db.test.ts` |
+| `pnpm typecheck`, `lint`, `test` (88), `build`, `format:check` | pass |
+| `pnpm test:db` after `pnpm db:reset` (run twice) | 26 of 26 pass |
+
+### Decisions and notes
+
+1. **Migrations folder (accepted):** the Supabase CLI reads one folder, so migrations live in `supabase/migrations/` with the module key in the file name (`YYYYMMDDHHMMSS_<module>_<change>.sql`), not in one folder per module under `db/`. `data-model-conventions.md` §12 still says the second; it should be corrected when the design book is next edited (not done here to keep this branch clear of the documentation sessions).
+2. **Permission catalogue:** phase 02 holds the list in the migration and in code (`@algonova/identity`); a test fails if they differ. A sync command arrives with the screen engine in phase 03.
+3. **Unlock by an administrator** (security §4.1 step 5) is not built: the account unlocks itself after the lockout period (15 minutes, dated configuration `sign_in.lockout_minutes`). The screen and command come with the security screens in phase 03.
+4. **`apps/web/.env.local`** is written by `pnpm db:env` and is git-ignored. The `/styleguide` page stays open without sign-in as a design preview.
+5. Row-level scopes Own and Branches use the table's `created_by` and a per-table branch column; the branch table uses its own id.
+
+### What the owner must do
+
+1. `pnpm db:start`, then `pnpm db:reset`, then `pnpm db:env`.
+2. Create the account: `pnpm db:create-staff -- --email you@algo-nova.com --password "<12+ characters with upper, lower and a digit>" --name-en "Your Name" --name-ar "اسمك"`.
+3. `pnpm dev`, open http://localhost:3000, sign in, scan the code with an authenticator app, enter the 6-digit code.
+
+### What to test
+
+Sign in in both languages, switch companies from the top bar, add and deactivate a branch, and sign out. After five wrong passwords the account refuses sign-in for 15 minutes.
