@@ -42,7 +42,8 @@
       "people": "People",
       "service": "Service",
       "platform": "Platform",
-      "organisation": "Organisation"
+      "organisation": "Organisation",
+      "work": "My work"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -50,7 +51,7 @@
       "ledger": "General ledger",
       "invoices": "Invoices",
       "banks": "Cash and banks",
-      "purchasing": "Purchasing",
+      "purchasing": "Purchase requests",
       "inventory": "Inventory",
       "employees": "Employees",
       "payroll": "Payroll",
@@ -354,5 +355,46 @@
     "conflict": "Someone else changed this record. Reload and try again.",
     "not_found": "The record was not found.",
     "failed": "The action failed. Try again."
+  },
+  "purchasing": {
+    "description": "Requests to buy goods or services. A request is numbered when created and approved by the workflow.",
+    "actions": "Actions",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "submitted": "Sent for approval",
+    "cancelled": "Request cancelled",
+    "showBoard": "Board",
+    "showTable": "Table",
+    "add": "New request",
+    "addText": "Fill in the request. The fields come from the company's screen definition.",
+    "choose": "Choose…",
+    "required": "required",
+    "save": "Save",
+    "created": "Request created",
+    "filterPlaceholder": "Search requests",
+    "filterLabel": "Search requests",
+    "columns": "Columns",
+    "sortBy": "Sort by {header}",
+    "noResults": "No requests match.",
+    "rowCount": "{shown} of {total} requests",
+    "close": "Close"
+  },
+  "approvals": {
+    "title": "Approvals",
+    "description": "{count, plural, =0 {Nothing is waiting for you.} one {One request is waiting for you.} other {# requests are waiting for you.}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveSelected": "Approve selected ({count})",
+    "select": "Select {title}",
+    "due": "due {date}",
+    "approved": "{count, plural, one {One request approved} other {# requests approved}}",
+    "rejected": "Request rejected",
+    "someFailed": "{count} could not be approved.",
+    "emptyTitle": "You are all caught up",
+    "emptyText": "New approvals appear here and in the bell.",
+    "previewText": "The record as you are allowed to see it.",
+    "reason": "Reason",
+    "reasonPlaceholder": "Reason (needed to reject)",
+    "close": "Close"
   }
 }

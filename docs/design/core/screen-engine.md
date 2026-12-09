@@ -78,6 +78,16 @@ flowchart LR
 | Job | مهمة مجدولة | Schedule a periodic run and read its run log |
 | Upload | رفع البيانات | Bulk import from a template, with a dry run and an error report |
 
+**Group context (ADR-0010).** Every page declares `group_capable` (default false). The top bar offers the companies **and** the Group (`consolidation.md` §7.1). A page that is `group_capable` renders for the Group from group read models only (aggregates per company, account or KPI, and period, never documents; `security-and-roles.md` group permissions). A page that is not capable asks the person to choose a company. The resolver (§4.1) takes `scope: company | group` as part of its cache key, and removes every document-level screen, button and link from a Group render.
+
+**Overview pages and the design language (ADR-0010, `finance-workspace.md` §7.1).**
+- The *Overview* page type is a **workspace grid** of four card kinds (KPI, list, chart, action) on the card shell of `packages/ui`. A card definition declares at most one action and a peek (the top rows behind it, opened in place).
+- A KPI card shows its value, a trend line and a signed **delta** against the stated comparison. Whether up is good is a property of the KPI; the colour follows good or bad, never up or down, and an arrow and a sign accompany the colour.
+- A **status** column renders as an inline chip that is also a one-click filter on the table.
+- Buttons use the Algonova variants: pill primary (one per area), soft, next best action (gold, at most one per page), quiet, split create, and danger (solid only in the confirmation step). Labels are verb-first.
+- Every card and page has loading, empty, stale and error states. Labels are plain and warm; terms sit in tooltips.
+- A **click budget** is part of a page's definition (any KPI's records in two clicks, common tasks in three) and is checked by a test.
+
 A list page can show its records in any view type the entity allows: **table**, **tree**, **board** (by status or another field), **calendar**, **timeline (Gantt)**, **map** or **pivot**.
 
 ## 4. Business processes
@@ -208,7 +218,7 @@ Conditions, computed values and defaults are written in one small expression lan
 | **screen** | key, entity, page_type, view_types, sections (json), columns (json), filters (json), related (json), buttons (json) | |
 | **field_action** | entity, field, when_expr, action (set, clear, compute, show, hide, require, read_only, warn, reject), target, value_expr, message (en/ar), order | |
 | **rule** | entity, moment (save, submit, status change to X), when_expr, severity, message (en/ar), require_attachment, require_note, order | |
-| **workspace** / **page** | role, pages, page content (screens, cards, links), order | Delivered per role; rearranged per company |
+| **workspace** / **page** | role, pages, page content (screens, cards, links), order, group_capable, click_budget | Delivered per role; rearranged per company. Cards carry kind, action, peek and comparison |
 | **change_set** | company, status (draft, in approval, published, superseded), changes (json), hash, submitted_by, approved_by | One draft at a time per company and entity |
 | **layer_version** | company, version_no, change_set, published_at/by | Immutable; the resolver reads the latest |
 | **saved_view** | entity, owner (user) or shared role, name (en/ar), filters, columns, sort, grouping, view type, is_default | Never changes what a person may see |
@@ -278,9 +288,15 @@ The import service and the API documentation listen to these so that templates a
 6. A hidden sensitive field is absent from the API response for a role without the field right.
 7. Every screen of the sample is checked in Arabic (right to left) and English (left to right).
 8. RLS: company B cannot see company A's change sets, custom fields, values or saved views.
+9. A page that is not `group_capable` asks for a company when the Group is chosen; a `group_capable` page renders from group read models only and offers no document-level action.
+10. An overview page of the sample renders as a workspace grid with a KPI card (value, trend, signed delta whose colour follows good or bad), a status chip that filters the table, and one action per card.
 
 ## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Custom field storage:** one `custom jsonb` column per extendable table (recommended: no run-time schema change, RLS untouched), rather than real columns added by a migration job.
 2. **Who approves a screen change:** the company administrator, or the process owner for their own entities, like workflow changes (recommended, for consistency).
 3. **Page types and view types** in §3.1 as the fixed catalogue for phase 03, with map and pivot views delivered in phase 08 (recommended).
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied at the start of phase 03: the Group context (`group_capable`, the Group choice in the top bar, `scope` in the resolver cache key) and the design-language reach (workspace grid, card kinds, KPI delta, status chip, button variants, click budget) in §3.1, §5.5 and §10. The `packages/ui` components themselves are built in the phase 05 session; phase 03 builds the definition fields and the resolver rules, and renders overview pages with the components that exist.

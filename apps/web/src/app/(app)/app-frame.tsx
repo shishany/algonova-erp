@@ -8,12 +8,14 @@ import {
   EmptyState,
   LanguageToggle,
   Logo,
+  NotificationsBell,
+  type NotificationItem,
   type NavGroup,
   Sidebar,
   ThemeToggle,
   TopBar,
 } from '@algonova/ui';
-import { Building2, GitBranch, LayoutDashboard, LogOut } from 'lucide-react';
+import { Building2, CheckSquare, GitBranch, LayoutDashboard, LogOut, ShoppingCart } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -31,11 +33,13 @@ export function AppFrame({
   companies,
   currentId,
   user,
+  bell,
   children,
 }: {
   companies: MyCompany[];
   currentId: string | null;
   user: { email: string; nameEn: string; nameAr: string };
+  bell: NotificationItem[];
   children: React.ReactNode;
 }) {
   const t = useTranslations('shell');
@@ -55,12 +59,26 @@ export function AppFrame({
       items: [{ id: 'home', label: t('items.home'), href: '/', icon: LayoutDashboard }],
     },
     {
+      id: 'work',
+      label: t('groups.work'),
+      items: [
+        { id: 'approvals', label: t('items.approvals'), href: '/approvals', icon: CheckSquare },
+        { id: 'purchasing', label: t('items.purchasing'), href: '/purchase-requests', icon: ShoppingCart },
+      ],
+    },
+    {
       id: 'organisation',
       label: t('groups.organisation'),
       items: [{ id: 'branches', label: t('items.branches'), href: '/branches', icon: GitBranch }],
     },
   ];
-  const activeId = pathname.startsWith('/branches') ? 'branches' : 'home';
+  const activeId = pathname.startsWith('/branches')
+    ? 'branches'
+    : pathname.startsWith('/approvals')
+      ? 'approvals'
+      : pathname.startsWith('/purchase-requests')
+        ? 'purchasing'
+        : 'home';
   const displayName =
     (locale === 'ar' ? user.nameAr || user.nameEn : user.nameEn || user.nameAr) || user.email;
 
@@ -100,6 +118,15 @@ export function AppFrame({
             }
             end={
               <>
+                <NotificationsBell
+                  items={bell}
+                  labels={{
+                    button: t('notifications'),
+                    title: t('notifications'),
+                    empty: t('noNotifications'),
+                    viewAll: t('viewAll'),
+                  }}
+                />
                 <LanguageToggle
                   otherName={tc(`languages.${other}`)}
                   otherLang={other}

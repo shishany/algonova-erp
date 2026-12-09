@@ -11,10 +11,16 @@
     "lint": "eslint src"
   },
   "dependencies": {
+    "@algonova/collaboration": "workspace:*",
     "@algonova/i18n": "workspace:*",
     "@algonova/identity": "workspace:*",
     "@algonova/kernel": "workspace:*",
+    "@algonova/metadata": "workspace:*",
+    "@algonova/notify": "workspace:*",
+    "@algonova/numbering": "workspace:*",
+    "@algonova/sample-purchasing": "workspace:*",
     "@algonova/ui": "workspace:*",
+    "@algonova/workflow": "workspace:*",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "lucide-react": "0.553.0",

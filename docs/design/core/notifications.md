@@ -85,6 +85,7 @@ flowchart LR
 2. The digest lists, from every module: approvals waiting, tasks and jobs due today, overdue items, reminders due, unread mentions, and KPI alerts for that person's roles.
 3. It is one email (and one push summary) in the person's language, with a link per item. Nothing in it repeats the instant notifications the person already read that day.
 4. A person can turn the digest off, or move it to a different time.
+5. **Group section (ADR-0010).** A person with the group permission (`consol.group.view`) also gets a **Group** section: the group KPIs that fired an alert or moved past their threshold, as aggregates per company in the reporting currency with the rate date, with a link to the Group overview. It never lists documents or party details from a company the person is not a member of. *My day* stays one company at a time (ADR-0009); the Group appears only here and on the owner's overview.
 
 ### 4.4 Delivery
 
@@ -118,7 +119,7 @@ A notification of an approval task may carry **approve** and **reject** links (w
 | **quiet_hours** | company, from, to, days, valid_from/to | Dated configuration |
 | **device** | person, kind (ios, android, web), token_hash, label, last_used_at, ended_at | Ended at sign-out |
 | **message** | company, rule, person or external address, channel, language, entity, record_id, subject, body, attachment_ref, dedup_key, status (queued, held, sending, sent, delivered, read, failed, cancelled), tries, next_try_at, provider_id, error, created_at | Partitioned by month; in-app messages are the bell |
-| **digest_run** | company, person, day, items (json), message | One per person per day |
+| **digest_run** | company, person, day, items (json), group_section (json, null without the group permission), message | One per person per day |
 | **sender_identity** | company, channel, from_name_en/ar, from_address or number, secret_ref, verified_at | Credentials live in the secrets store; only a reference here |
 | **consent** | person or party contact, channel (sms, whatsapp), given_at, source, withdrawn_at | Required for WhatsApp; kept as evidence |
 
@@ -172,6 +173,7 @@ Rule and template changes follow the same approval as screen changes (screen-eng
 3. A date-offset rule sends 7 and 1 business days before a date, skips weekends and a configured holiday, and re-plans when the date changes.
 4. The same event twice within the deduplication window sends one message.
 5. A digest at 07:00 Riyadh contains approvals waiting and items due, from two modules, in one message.
+5a. For a person with `consol.group.view` the digest has a Group section of aggregates only; for a person without it, the section is absent.
 6. A person who switched off a non-mandatory category gets nothing for it; a mandatory category still arrives in-app.
 7. A push held in quiet hours is delivered at the end of them; an *urgent* rule is not held.
 8. A failing email adapter leads to retries, then **failed** in the monitor, and a retry from the monitor sends it.
@@ -184,3 +186,7 @@ Rule and template changes follow the same approval as screen changes (screen-eng
 1. **Providers:** phase 03 delivers in-app, push and email. In development, email goes to the local mail catcher of the database tools. Real email, SMS and WhatsApp each need a provider the owner approves (no paid service without approval); the adapters are built when one is chosen.
 2. **Daily digest:** on by default at 07:00 Riyadh on working days (Sunday–Thursday), and each person can turn it off.
 3. **Mandatory categories:** approvals assigned to me, security alerts and system notices cannot be switched off in-app; everything else can.
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied at the start of phase 03: the digest's Group section (§4.3 step 5, `digest_run.group_section`, check 5a). Design-language tone applies to notification text: plain, warm and short, verb-first on links and buttons, terms explained rather than abbreviated.
