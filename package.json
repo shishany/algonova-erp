@@ -22,6 +22,7 @@
     "db:status": "supabase status",
     "db:env": "node scripts/db-env.mjs",
     "db:create-staff": "node scripts/create-staff.mjs",
+    "db:fresh": "pnpm db:reset && node scripts/create-staff.mjs",
     "db:engine": "vitest run --config vitest.engine.config.ts",
     "db:operations": "vitest run --config vitest.operations.config.ts",
     "db:import-tracker": "vitest run --config vitest.import.config.ts"
