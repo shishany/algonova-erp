@@ -22,7 +22,8 @@
     "db:status": "supabase status",
     "db:env": "node scripts/db-env.mjs",
     "db:create-staff": "node scripts/create-staff.mjs",
-    "db:engine": "vitest run --config vitest.engine.config.ts"
+    "db:engine": "vitest run --config vitest.engine.config.ts",
+    "db:operations": "vitest run --config vitest.operations.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
