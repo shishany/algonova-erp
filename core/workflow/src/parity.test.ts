@@ -23,12 +23,18 @@ const file = join(research, 'reference/triosuite/workflows.json');
 const present = existsSync(file);
 
 describe.skipIf(!present)('Triosuite workflow parity', () => {
-  const lib = JSON.parse(readFileSync(file, 'utf8')) as {
-    workflows: LegacyWorkflow[];
-    sla: LegacySla[];
-    notifications: LegacyNotification[];
-    crossWorkflows: LegacyCross[];
-  };
+  // `describe.skipIf` only skips the `it`s below, not this callback's own body — vitest still calls it during test
+  // collection even when skipped, so reading the file eagerly here would throw ENOENT in every environment that
+  // doesn't have the private research repo checked out (real CI included). Reading lazily, only when present, keeps
+  // the skip genuine.
+  const lib = present
+    ? (JSON.parse(readFileSync(file, 'utf8')) as {
+        workflows: LegacyWorkflow[];
+        sla: LegacySla[];
+        notifications: LegacyNotification[];
+        crossWorkflows: LegacyCross[];
+      })
+    : { workflows: [], sla: [], notifications: [], crossWorkflows: [] };
 
   it('has the expected library size', () => {
     expect(lib.workflows).toHaveLength(202);
