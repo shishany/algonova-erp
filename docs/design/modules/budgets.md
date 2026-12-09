@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #35 Budgets and budget control) |
 | **Schema** | `budget` |
 | **Phase** | 05 |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -140,7 +140,7 @@ Upload template: budget lines. The first budget year is loaded from the current 
 6. A variance cell drills to the ledger entries behind it.
 7. RLS: company B cannot read company A's budgets.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Control mode: warn for expenses, none for income.** *Recommended:* start with warnings on expense accounts and no control on income, and move individual account classes to block as the budgets prove reliable. The alternative is block from the start, which stops payments whenever a budget is wrong.
 2. **Budgets by cost centre and business line.** *Recommended:* lines carry both dimensions, with cost centres coming from departments (`organisation.md` §3.4), so a department head budgets their own cost centre and the owner sees each business line. The alternative is account-only budgets, which cannot show who is responsible.

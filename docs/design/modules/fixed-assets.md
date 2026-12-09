@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #36 Fixed assets) |
 | **Schema** | `assets` |
 | **Phase** | 05 (leases #41 in phase 09) |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -152,7 +152,7 @@ Upload templates: categories, assets with opening balances, locations. Reconcili
 7. A count marks a missing asset into the worklist.
 8. RLS: company B cannot read company A's assets or runs.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Two methods now: straight line and reducing balance.** *Recommended:* build these two with dated rates and lives per category; add others when a client needs them. The alternative adds units-of-production and other methods now, which Algonova does not use.
 2. **A capitalisation threshold per category, dated.** *Recommended:* a threshold below which a purchase is expensed, set by the finance manager and recorded with its source; Algonova's amount is the owner's to confirm. The alternative capitalises everything, which fills the register with small items.
