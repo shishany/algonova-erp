@@ -5,8 +5,8 @@
 | **Group** | Sales (`docs/module-catalogue.csv` #48) |
 | **Schema** | `crm` |
 | **Phase** | 04 (Master data and Algonova operations); targets 08; campaigns 09 |
-| **Status** | Draft, for owner review (D4) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0008) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0008) |
 
 ## 1. Purpose and scope
 
@@ -288,7 +288,7 @@ All tables are company data with the standard columns (`data-model-conventions.m
 
 **Field restrictions:** the invoiced and paid figures on accounts are visible to managers and finance only. Quotation cost and margin fields (when products have a cost, phase 06) to managers only.
 
-**Row scope:** CRM records are limited to the user's business lines (decision 1, §11) and, within them, by *Own* for sales users.
+**Row scope:** CRM records are limited to the user's business lines (`security-and-roles.md` §3.2, ADR-0008) and, within them, by *Own* for sales users.
 
 ## 9. Data migration and import
 
@@ -320,8 +320,8 @@ The field mapping is in the provenance note. External CRM identifiers on account
 10. A sales user of business line A sees no deal, lead, activity or quotation of business line B, and only their own deals in A.
 11. RLS: company B cannot read company A's leads, deals, activities, quotations or stage configuration.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
-1. **Business-line row scope:** add a typed row scope *Business lines* to `security-and-roles.md` §3.2 (rows whose business line is in the membership's list), used by CRM, agreements, requests and jobs, and Conformity Advisory (recommended). Each team then sees only its own line's clients' deals, agreements and work, as today. The alternative models each line as a department, which mixes reporting lines with lines of business. Accepting this needs a record that adds the scope to the security specification.
-2. **Leads in phase 04:** a light lead record with import from files, and qualification into parties; campaigns and segments come with marketing in phase 09; no live sync with the external CRM (recommended). The alternative builds the full lead base and campaigns now, which delays retiring Algonova's current operations system.
-3. **Quotations in phase 04:** quotations with versions, discount approval and bilingual print are built in phase 04 (recommended), because tax and price determination already exist and won deals need a priced offer; the alternative keeps quotations out until sales orders in phase 06.
+1. **Business-line row scope:** a typed row scope *Business lines* is added to `security-and-roles.md` §3.2 (rows whose business line is in the membership's list), used by CRM, agreements, requests and jobs, and Conformity Advisory (decided, ADR-0008). Each team then sees only its own line's clients' deals, agreements and work, as today. The alternative models each line as a department, which mixes reporting lines with lines of business. ADR-0008 adds the scope to the security specification.
+2. **Leads in phase 04:** a light lead record with import from files, and qualification into parties; campaigns and segments come with marketing in phase 09; no live sync with the external CRM (decided, ADR-0008). The alternative builds the full lead base and campaigns now, which delays retiring Algonova's current operations system.
+3. **Quotations in phase 04:** quotations with versions, discount approval and bilingual print are built in phase 04 (decided, ADR-0008), because tax and price determination already exist and won deals need a priced offer; the alternative keeps quotations out until sales orders in phase 06.

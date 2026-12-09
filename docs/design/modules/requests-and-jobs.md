@@ -5,8 +5,8 @@
 | **Group** | Projects and services (`docs/module-catalogue.csv` #102) |
 | **Schema** | `work` |
 | **Phase** | 04 (requests, review, jobs, dependencies, time, interim billing and receipts, re-charged fees, alerts, portal); invoices and posting 05; project management 08 |
-| **Status** | Draft, for owner review (D4) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0008) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0008) |
 
 ## 1. Purpose and scope
 
@@ -279,7 +279,7 @@ All tables are company data with the standard columns. Extendable tables (reques
 
 **Field restrictions:** money on jobs (fee, billing, receipts, re-charges) is visible to business line admins, managers and finance, and to members only for jobs they own. Request line prices are visible to the business line, like agreement prices.
 
-**Row scope:** business lines (CRM decision 1); *Assigned* for members on jobs; *Party* for portal users.
+**Row scope:** business lines (`security-and-roles.md` §3.2, ADR-0008); *Assigned* for members on jobs; *Party* for portal users.
 
 ## 9. Data migration and import
 
@@ -308,8 +308,8 @@ All tables are company data with the standard columns. Extendable tables (reques
 11. A portal user sees their requests, job statuses and payments, and nothing of another client.
 12. RLS: company B cannot read company A's requests, lines, jobs, time, billing, receipts or re-charges.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
-1. **Interim billing in phase 04:** jobs record what was billed in the external accounting system and the receipts against it until invoicing is built in phase 05; then invoices replace them and the interim records become read-only (recommended). Algonova's current operations system can be retired in phase 04 without losing billed, paid and commission tracking; the alternative waits for phase 05 to move the work data.
-2. **Request scope per business line:** conformity advisory keeps *agreement only* (plus free services); the other business lines allow any active service with the price confirmed at review (recommended), as each line works today.
-3. **One job model:** every business line uses the same request and job tables with its own sub-stages, outcomes and edition details (recommended), rather than a separate job table for conformity advisory. Reports, alerts, time and billing then work the same for every line.
+1. **Interim billing in phase 04:** jobs record what was billed in the external accounting system and the receipts against it until invoicing is built in phase 05; then invoices replace them and the interim records become read-only (decided, ADR-0008). Algonova's current operations system can be retired in phase 04 without losing billed, paid and commission tracking; the alternative waits for phase 05 to move the work data.
+2. **Request scope per business line:** conformity advisory keeps *agreement only* (plus free services); the other business lines allow any active service with the price confirmed at review (decided, ADR-0008), as each line works today.
+3. **One job model:** every business line uses the same request and job tables with its own sub-stages, outcomes and edition details (decided, ADR-0008), rather than a separate job table for conformity advisory. Reports, alerts, time and billing then work the same for every line.

@@ -32,7 +32,7 @@ The material studied and the record of where each capability came from are kept 
 | `core/workflow-engine.md` | 03 | Reviewed; owner decisions taken (pilot) |
 | `core/screen-engine.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
 | `core/data-model-conventions.md` | 02 | Reviewed; owner decisions taken (D1, ADR-0005) |
-| `core/security-and-roles.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005) |
+| `core/security-and-roles.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005); *Business lines* row scope (ADR-0008) |
 | `core/numbering.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
 | `core/audit-and-history.md` | 02–03 | Reviewed; owner decisions taken (D1, ADR-0005) |
 | `core/document-flow.md` | 03 | Reviewed; owner decisions taken (D1, ADR-0005) |
@@ -42,14 +42,17 @@ The material studied and the record of where each capability came from are kept 
 | `core/integration-and-data-exchange.md` | 02–03; connectors per module | Reviewed; owner decisions taken (D2, ADR-0006) |
 | `modules/parties.md` | 04 | Reviewed; owner decisions taken (D3, ADR-0007) |
 | `modules/products-and-services.md` | 04; stock settings 06 | Reviewed; owner decisions taken (D3, ADR-0007) |
-| `modules/organisation.md` | 02 (company basics), 04 | Reviewed; owner decisions taken (D3, ADR-0007) |
+| `modules/organisation.md` | 02 (company basics), 04 | Reviewed; owner decisions taken (D3, ADR-0007); departments drive cost centres (ADR-0008) |
 | `modules/currencies-and-rates.md` | 04; revaluation 05 | Reviewed; owner decisions taken (D3, ADR-0007) |
 | `modules/tax-codes.md` | 04; register and return 05 | Reviewed; owner decisions taken (D3, ADR-0007) |
-| `modules/crm.md` | 04; targets 08; campaigns 09 | Draft, for owner review (D4) |
-| `modules/agreements-and-renewals.md` | 04; scheduled invoices 05 | Draft, for owner review (D4) |
-| `modules/requests-and-jobs.md` | 04; invoices 05; projects 08 | Draft, for owner review (D4) |
-| `modules/commission.md` | 04; posting 05; targets 08 | Draft, for owner review (D4) |
-| `modules/conformity-advisory.md` | 04 | Draft, for owner review (D4) |
-| Company legal documents, company expenses, personal tasks and the daily overview (the rest of the current operations system) | 04 | To write (needed before the Tracker is retired) |
+| `modules/crm.md` | 04; targets 08; campaigns 09 | Reviewed; owner decisions taken (D4, ADR-0008) |
+| `modules/agreements-and-renewals.md` | 04; scheduled invoices 05 | Reviewed; owner decisions taken (D4, ADR-0008) |
+| `modules/requests-and-jobs.md` | 04; invoices 05; projects 08 | Reviewed; owner decisions taken (D4, ADR-0008) |
+| `modules/commission.md` | 04; posting 05; targets 08 | Reviewed; owner decisions taken (D4, ADR-0008) |
+| `modules/conformity-advisory.md` | 04 | Reviewed; owner decisions taken (D4, ADR-0008) |
+| `modules/company-legal-documents.md` | 04; posting 05 | Draft, for owner review (D5) |
+| `modules/company-expenses.md` | 04 (interim); payables 05 | Draft, for owner review (D5) |
+| `modules/personal-tasks.md` | 04; project tasks 08 | Draft, for owner review (D5) |
+| `modules/daily-overview.md` | 04; KPI alerts 08 | Draft, for owner review (D5) |
 | Ledger and posting, invoicing, VAT, cash and banks, budgets, fixed assets | 05 | To write |
 | Remaining modules | 06+ | In roadmap order |

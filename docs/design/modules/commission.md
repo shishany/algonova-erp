@@ -5,8 +5,8 @@
 | **Group** | Sales (`docs/module-catalogue.csv` #52, the commission part; targets in phase 08) |
 | **Schema** | `commission` |
 | **Phase** | 04 (referrals, rates, commission lines on receipts, statements, salesperson portal); posting and payment 05; targets and tiered plans 08 |
-| **Status** | Draft, for owner review (D4) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0008) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0008) |
 
 ## 1. Purpose and scope
 
@@ -247,8 +247,8 @@ All tables are company data with the standard columns.
 9. No commission percentage is found in code (guard test: deduction and rates come only from `plan_setting` and `salesperson_rate`).
 10. RLS: company B cannot read company A's plans, rates, referrals, lines or statements.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
-1. **Earned on money received:** commission is earned per receipt, on the service amount received before VAT, never on the invoice amount (recommended). A salesperson is paid only for money Algonova has, and partial payments earn partially. This is the rule confirmed for Algonova on 6 Nov 2026.
-2. **Rates and deduction as dated configuration:** the 20% deduction and the 5% / 10% rates are dated rows with a source and approval; a change applies to receipts after its date and never alters past lines (recommended).
-3. **Clawback instead of blocking reversals:** reversing a receipt whose commission was already settled creates a negative line in the salesperson's next statement (recommended), rather than refusing the reversal or editing a paid statement.
+1. **Earned on money received:** commission is earned per receipt, on the service amount received before VAT, never on the invoice amount (decided, ADR-0008). A salesperson is paid only for money Algonova has, and partial payments earn partially. This is the rule confirmed for Algonova on 6 Nov 2026.
+2. **Rates and deduction as dated configuration:** the 20% deduction and the 5% / 10% rates are dated rows with a source and approval; a change applies to receipts after its date and never alters past lines (decided, ADR-0008).
+3. **Clawback instead of blocking reversals:** reversing a receipt whose commission was already settled creates a negative line in the salesperson's next statement (decided, ADR-0008), rather than refusing the reversal or editing a paid statement.
