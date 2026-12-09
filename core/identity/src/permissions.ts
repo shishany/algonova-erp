@@ -49,7 +49,12 @@ const objects = [
   { module: 'masterdata', object: 'party', en: 'parties', ar: 'الأطراف' },
   { module: 'masterdata', object: 'party_group', en: 'party groups', ar: 'مجموعات الأطراف' },
   { module: 'masterdata', object: 'payment_terms', en: 'payment terms', ar: 'شروط الدفع' },
-  { module: 'masterdata', object: 'party_bank_account', en: 'party bank accounts', ar: 'الحسابات البنكية للأطراف' },
+  {
+    module: 'masterdata',
+    object: 'party_bank_account',
+    en: 'party bank accounts',
+    ar: 'الحسابات البنكية للأطراف',
+  },
   { module: 'masterdata', object: 'credit_limit', en: 'credit limits', ar: 'حدود الائتمان' },
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
@@ -72,7 +77,12 @@ const objects = [
   { module: 'conformity', object: 'record', en: 'conformity records', ar: 'سجلات المطابقة' },
   { module: 'conformity', object: 'certificate', en: 'certificates', ar: 'الشهادات' },
   { module: 'conformity', object: 'config', en: 'conformity settings', ar: 'إعدادات المطابقة' },
-  { module: 'conformity', object: 'reference', en: 'conformity reference data', ar: 'بيانات المطابقة المرجعية' },
+  {
+    module: 'conformity',
+    object: 'reference',
+    en: 'conformity reference data',
+    ar: 'بيانات المطابقة المرجعية',
+  },
 ] as const;
 
 const actions = [
@@ -103,12 +113,28 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'workflow.task.act', nameEn: 'Act on approval tasks', nameAr: 'اتخاذ إجراء على مهام الاعتماد' },
   { key: 'meta.change_set.publish', nameEn: 'Publish screen changes', nameAr: 'نشر تغييرات الشاشات' },
   { key: 'masterdata.party.merge', nameEn: 'Merge parties', nameAr: 'دمج الأطراف' },
-  { key: 'masterdata.party.view_sensitive', nameEn: 'View sensitive party data', nameAr: 'عرض بيانات الأطراف الحساسة' },
-  { key: 'masterdata.party_bank_account.confirm', nameEn: 'Confirm party bank accounts', nameAr: 'تأكيد الحسابات البنكية للأطراف' },
+  {
+    key: 'masterdata.party.view_sensitive',
+    nameEn: 'View sensitive party data',
+    nameAr: 'عرض بيانات الأطراف الحساسة',
+  },
+  {
+    key: 'masterdata.party_bank_account.confirm',
+    nameEn: 'Confirm party bank accounts',
+    nameAr: 'تأكيد الحسابات البنكية للأطراف',
+  },
   { key: 'crm.deal.move', nameEn: 'Move deals between stages', nameAr: 'نقل الصفقات بين المراحل' },
   { key: 'agreements.agreement.approve', nameEn: 'Approve agreements', nameAr: 'اعتماد الاتفاقيات' },
-  { key: 'commission.statement.approve', nameEn: 'Approve commission statements', nameAr: 'اعتماد كشوف العمولات' },
-  { key: 'conformity.record.administer', nameEn: 'Administer verified conformity records', nameAr: 'إدارة سجلات المطابقة الموثقة' },
+  {
+    key: 'commission.statement.approve',
+    nameEn: 'Approve commission statements',
+    nameAr: 'اعتماد كشوف العمولات',
+  },
+  {
+    key: 'conformity.record.administer',
+    nameEn: 'Administer verified conformity records',
+    nameAr: 'إدارة سجلات المطابقة الموثقة',
+  },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

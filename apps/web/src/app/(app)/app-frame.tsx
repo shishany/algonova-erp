@@ -15,7 +15,16 @@ import {
   ThemeToggle,
   TopBar,
 } from '@algonova/ui';
-import { Building2, CheckSquare, GitBranch, Handshake, LayoutDashboard, LogOut, ShoppingCart, Users } from 'lucide-react';
+import {
+  Building2,
+  CheckSquare,
+  GitBranch,
+  Handshake,
+  LayoutDashboard,
+  LogOut,
+  ShoppingCart,
+  Users,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -82,11 +91,11 @@ export function AppFrame({
       ? 'parties'
       : pathname.startsWith('/deals')
         ? 'deals'
-    : pathname.startsWith('/approvals')
-      ? 'approvals'
-      : pathname.startsWith('/purchase-requests')
-        ? 'purchasing'
-        : 'home';
+        : pathname.startsWith('/approvals')
+          ? 'approvals'
+          : pathname.startsWith('/purchase-requests')
+            ? 'purchasing'
+            : 'home';
   const displayName =
     (locale === 'ar' ? user.nameAr || user.nameEn : user.nameEn || user.nameAr) || user.email;
 
