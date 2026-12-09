@@ -19,12 +19,11 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 
 The full list of 169 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them. The catalogue's phase numbers count from *1 Foundation* and run one behind this table (catalogue *3 Algonova operations* is phase 04 here).
 
-The catalogue's **Shows as** column says how each module appears to people (ADR-0008):
+The catalogue's **Shows as** column says how each module appears to people (ADR-0008, corrected by ADR-0009):
 
 | Shows as | Meaning |
 | --- | --- |
-| menu | Its own entry in the main menu, with several pages (for example CRM, General ledger) |
-| page | A page inside a menu (for example Quotations, Stock counts) |
+| page | A page in the menu named by its Group column (for example CRM, General ledger, Quotations, Stock counts) |
 | feature | No screen of its own; it works inside other screens (for example Numbering series, Dimensions) |
 | header | Lives in the top bar of every page (for example the company switcher, search, notifications) |
 | record | A tab, panel or badge on records (for example Attachments and comments, Audit trail, Digital employee ID) |
@@ -35,6 +34,7 @@ The catalogue's **Shows as** column says how each module appears to people (ADR-
 ## Log
 
 - **2026-12-09** — Documentation session D5: the owner accepted every recommendation in the D4 operations specifications (ADR-0008; the five specifications now read "Decisions taken"), and the *Business lines* row scope is added to security. Owner change to organisation: departments are created by HR and drive cost centres (one cost centre per department, automatic, by default; changes carry over on the same date; finance confirms the finance side and can add, map or split cost centres; people's costs default to the department's cost centre with optional splits). The module catalogue gains the *Shows as* column, renames #92 to *Performance, goals and ratings*, and adds #168 *Digital employee ID* and #169 *Recognition and achievements*, with rules for ratings. Four specifications drafted for owner review in `docs/design/modules/`: company legal documents, company expenses (interim until payables), personal tasks, and the daily overview. With them every area of Algonova's current operations system has a specification. Each has its provenance note and harvest-matrix rows in `algonova-erp-research` and three owner decisions with recommendations written in. Next: the owner's decisions on D5, then the phase 05 finance specifications.
+- **2026-12-09** — ADR-0009: the owner accepted every recommendation in the four D5 specifications. Private tasks have no bypass (stated in security §4.5); one `tasks.task` replaces `job_task`; the *Shows as* value *menu* is removed (the Group column is the menu), so 20 modules now read *page*.
 
 - **2026-12-09** — Documentation session D4: the owner accepted every recommendation in the D3 master data specifications (ADR-0007; the five specifications now read "Decisions taken"). Tax codes gained real estate: the VAT exemption of real estate supplies and the real estate transaction tax (5%) as its own code, both dated configuration with a source, seeded inactive until the tax adviser confirms them. Five phase 04 operations specifications drafted for owner review in `docs/design/modules/`: CRM (leads, accounts, contacts, deals, activities, quotations), agreements and renewals (one agreement model with terms, client prices, 45-day reminders, renewal register), requests and jobs (review, jobs, dependencies, time, interim billing and receipts until phase 05, re-charged fees), commission (referrals, dated rates and deduction, lines on receipts, statements, clawbacks), and Conformity Advisory (tariff knowledge, product library, assessments, job sheets, certificates and renewals, regulation notices, published-data evidence) as an edition on the core. Each has its provenance note and harvest-matrix rows in `algonova-erp-research` and three owner decisions with recommendations written in. Next: the rest of the Tracker (company legal documents, company expenses, personal tasks and the daily overview), then the phase 05 finance specifications.
 

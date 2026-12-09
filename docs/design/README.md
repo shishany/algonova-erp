@@ -50,9 +50,9 @@ The material studied and the record of where each capability came from are kept 
 | `modules/requests-and-jobs.md` | 04; invoices 05; projects 08 | Reviewed; owner decisions taken (D4, ADR-0008) |
 | `modules/commission.md` | 04; posting 05; targets 08 | Reviewed; owner decisions taken (D4, ADR-0008) |
 | `modules/conformity-advisory.md` | 04 | Reviewed; owner decisions taken (D4, ADR-0008) |
-| `modules/company-legal-documents.md` | 04; posting 05 | Draft, for owner review (D5) |
-| `modules/company-expenses.md` | 04 (interim); payables 05 | Draft, for owner review (D5) |
-| `modules/personal-tasks.md` | 04; project tasks 08 | Draft, for owner review (D5) |
-| `modules/daily-overview.md` | 04; KPI alerts 08 | Draft, for owner review (D5) |
+| `modules/company-legal-documents.md` | 04; posting 05 | Reviewed; owner decisions taken (D5, ADR-0009) |
+| `modules/company-expenses.md` | 04 (interim); payables 05 | Reviewed; owner decisions taken (D5, ADR-0009) |
+| `modules/personal-tasks.md` | 04; project tasks 08 | Reviewed; owner decisions taken (D5, ADR-0009) |
+| `modules/daily-overview.md` | 04; KPI alerts 08 | Reviewed; owner decisions taken (D5, ADR-0009) |
 | Ledger and posting, invoicing, VAT, cash and banks, budgets, fixed assets | 05 | To write |
 | Remaining modules | 06+ | In roadmap order |

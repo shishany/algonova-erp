@@ -195,7 +195,7 @@ All tables are company data with the standard columns. Extendable tables (reques
 | Object | Key fields | Notes |
 | --- | --- | --- |
 | **job_dependency** | job, depends_on_job | Same request; no loops (database rule) |
-| **job_task** | job, title, assignee, due_on, state (open, done, cancelled) | |
+| **job_task** | job, title, assignee, due_on, state (open, done, cancelled) | Replaced by `tasks.task` linked to the job (ADR-0009, `personal-tasks.md`); phase 04 builds no separate job task table |
 | **time_entry** | job, person (user), on (date), minutes, started_at, stopped_at, billable, note | One running entry per person |
 | **job_sub_stage** | business_line, key, name_en/ar, status, order, max_wait_days (dated) | Configuration |
 | **service_outcome** | product or product category, key, name_en/ar, ends_dependants (bool) | Configuration |

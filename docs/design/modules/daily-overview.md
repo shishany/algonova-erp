@@ -5,8 +5,8 @@
 | **Group** | Productivity (`docs/module-catalogue.csv` #125, the daily overview part; tasks are `personal-tasks.md`) |
 | **Schema** | `dayview` (preferences only; the items come from each module) |
 | **Phase** | 04 (the page, the day-item contract, the cards of phases 03–04, the digest); KPI alerts on it 08 |
-| **Status** | Draft, for owner review (D5) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0009) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0009) |
 
 ## 1. Purpose and scope
 
@@ -158,7 +158,7 @@ Nothing is migrated except each person's morning email choice (on or off), which
 7. The company switcher shows overdue counts for other companies without any of their records.
 8. RLS: company B cannot read company A's preferences or role layouts, and no day-item source returns company A's items to a user of company B.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **One day-item contract for the page and the digest:** each module publishes its day items through one contract with its own rights, and both the page and the 07:00 digest read them (recommended). Today the page runs one query per card and the morning email has its own query, so they can disagree; the contract also lets each new module add its card without changing the page.
 2. **My day is everyone's home page:** every staff user lands on My day, with the role overview one click away and a personal choice to swap them (recommended). Today only the owner lands on it.
