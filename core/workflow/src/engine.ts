@@ -523,7 +523,7 @@ async function completeStepIfDone(
     `update workflow.step_run set status = 'done', outcome = 'approved', completed_at = now() where company_id = $1 and id = $2`,
     [ctx.companyId, task.step_run_id],
   );
-  delete instance.position.active[step.key];
+  instance.position.active = Object.fromEntries(Object.entries(instance.position.active).filter(([key]) => key !== step.key));
   instance.position.history.push(step.key);
 
   const g = instance.position.group;
@@ -542,7 +542,7 @@ async function completeStepIfDone(
         `update workflow.step_run set status = 'cancelled', completed_at = now() where company_id = $1 and id = $2`,
         [ctx.companyId, runId],
       );
-      delete instance.position.active[k];
+      instance.position.active = Object.fromEntries(Object.entries(instance.position.active).filter(([key]) => key !== k));
     }
     delete instance.position.group;
     const groupStep = def.steps.find((s) => s.key === g.key)!;

@@ -67,7 +67,7 @@ export function validateDefinition(def: WorkflowDefinition, scenario?: Pick<Scen
   return issues;
 }
 
-export interface EvalCtx extends ConditionContext {}
+export type EvalCtx = ConditionContext;
 
 /** Chooses the workflow for a document: the first active one, in order, within validity, whose start condition matches (§4.1 step 2). */
 export function selectDefinition<T extends { order: number; validFrom?: string | null; validTo?: string | null; start?: Condition; fallback?: boolean }>(
