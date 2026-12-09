@@ -59,7 +59,9 @@
       "projects": "Projects",
       "styleguide": "Style guide",
       "home": "Home",
-      "branches": "Branches"
+      "branches": "Branches",
+      "parties": "Parties",
+      "deals": "Deals"
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",
@@ -396,5 +398,57 @@
     "reason": "Reason",
     "reasonPlaceholder": "Reason (needed to reject)",
     "close": "Close"
+  },
+  "parties": {
+    "title": "Parties",
+    "description": "Every organisation and person we deal with, once. A party can be a customer, a supplier, a contact or an employee at the same time.",
+    "code": "Code",
+    "name": "Name",
+    "kind": "Type",
+    "kinds": {
+      "organisation": "Organisation",
+      "person": "Person"
+    },
+    "roles": "Roles",
+    "role": "Role",
+    "roleNames": {
+      "customer": "Customer",
+      "supplier": "Supplier",
+      "contact": "Contact",
+      "employee": "Employee",
+      "partner": "Partner"
+    },
+    "country": "Country",
+    "status": "Status",
+    "statuses": {
+      "draft": "Draft",
+      "active": "Active",
+      "blocked": "Blocked"
+    },
+    "completeness": "Completeness",
+    "add": "New party",
+    "addText": "The same VAT or commercial register number cannot be entered twice. Similar names show a warning.",
+    "nameEn": "Name (English)",
+    "nameAr": "Name (Arabic)",
+    "vat": "VAT number",
+    "email": "Email",
+    "mobile": "Mobile",
+    "confirmNew": "This is a new party, not one of the similar ones",
+    "created": "Party created",
+    "filterPlaceholder": "Filter parties…",
+    "filterLabel": "Filter",
+    "columns": "Columns",
+    "sortBy": "Sort by {header}",
+    "noResults": "No parties match.",
+    "rowCount": "{shown} of {total}"
+  },
+  "deals": {
+    "title": "Deals",
+    "description": "The sales pipeline. A deal moves from stage to stage only through the move action, and every move is kept in its history.",
+    "totals": "Pipeline totals per currency",
+    "open": "open",
+    "weighted": "weighted",
+    "moved": "Deal moved",
+    "moveTo": "Move to {stage}"
   }
 }

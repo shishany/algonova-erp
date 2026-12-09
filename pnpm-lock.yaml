@@ -60,6 +60,9 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../../core/kernel
+      '@algonova/masterdata':
+        specifier: workspace:*
+        version: link:../../modules/masterdata
       '@algonova/metadata':
         specifier: workspace:*
         version: link:../../core/metadata
@@ -69,6 +72,9 @@ importers:
       '@algonova/numbering':
         specifier: workspace:*
         version: link:../../core/numbering
+      '@algonova/operations':
+        specifier: workspace:*
+        version: link:../../modules/operations
       '@algonova/sample-purchasing':
         specifier: workspace:*
         version: link:../../modules/sample-purchasing
