@@ -15,7 +15,16 @@ import {
   ThemeToggle,
   TopBar,
 } from '@algonova/ui';
-import { Building2, CheckSquare, GitBranch, LayoutDashboard, LogOut, ShoppingCart } from 'lucide-react';
+import {
+  Building2,
+  CheckSquare,
+  GitBranch,
+  Handshake,
+  LayoutDashboard,
+  LogOut,
+  ShoppingCart,
+  Users,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -63,22 +72,30 @@ export function AppFrame({
       label: t('groups.work'),
       items: [
         { id: 'approvals', label: t('items.approvals'), href: '/approvals', icon: CheckSquare },
+        { id: 'deals', label: t('items.deals'), href: '/deals', icon: Handshake },
         { id: 'purchasing', label: t('items.purchasing'), href: '/purchase-requests', icon: ShoppingCart },
       ],
     },
     {
       id: 'organisation',
       label: t('groups.organisation'),
-      items: [{ id: 'branches', label: t('items.branches'), href: '/branches', icon: GitBranch }],
+      items: [
+        { id: 'parties', label: t('items.parties'), href: '/parties', icon: Users },
+        { id: 'branches', label: t('items.branches'), href: '/branches', icon: GitBranch },
+      ],
     },
   ];
   const activeId = pathname.startsWith('/branches')
     ? 'branches'
-    : pathname.startsWith('/approvals')
-      ? 'approvals'
-      : pathname.startsWith('/purchase-requests')
-        ? 'purchasing'
-        : 'home';
+    : pathname.startsWith('/parties')
+      ? 'parties'
+      : pathname.startsWith('/deals')
+        ? 'deals'
+        : pathname.startsWith('/approvals')
+          ? 'approvals'
+          : pathname.startsWith('/purchase-requests')
+            ? 'purchasing'
+            : 'home';
   const displayName =
     (locale === 'ar' ? user.nameAr || user.nameEn : user.nameEn || user.nameAr) || user.email;
 

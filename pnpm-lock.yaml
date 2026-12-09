@@ -60,6 +60,9 @@ importers:
       '@algonova/kernel':
         specifier: workspace:*
         version: link:../../core/kernel
+      '@algonova/masterdata':
+        specifier: workspace:*
+        version: link:../../modules/masterdata
       '@algonova/metadata':
         specifier: workspace:*
         version: link:../../core/metadata
@@ -69,6 +72,9 @@ importers:
       '@algonova/numbering':
         specifier: workspace:*
         version: link:../../core/numbering
+      '@algonova/operations':
+        specifier: workspace:*
+        version: link:../../modules/operations
       '@algonova/sample-purchasing':
         specifier: workspace:*
         version: link:../../modules/sample-purchasing
@@ -366,6 +372,113 @@ importers:
       '@algonova/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  modules/masterdata:
+    dependencies:
+      '@algonova/collaboration':
+        specifier: workspace:*
+        version: link:../../core/collaboration
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../../core/expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../../core/kernel
+      '@algonova/metadata':
+        specifier: workspace:*
+        version: link:../../core/metadata
+      '@algonova/notify':
+        specifier: workspace:*
+        version: link:../../core/notify
+      '@algonova/numbering':
+        specifier: workspace:*
+        version: link:../../core/numbering
+      '@algonova/workflow':
+        specifier: workspace:*
+        version: link:../../core/workflow
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@algonova/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  modules/operations:
+    dependencies:
+      '@algonova/collaboration':
+        specifier: workspace:*
+        version: link:../../core/collaboration
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../../core/expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../../core/kernel
+      '@algonova/masterdata':
+        specifier: workspace:*
+        version: link:../masterdata
+      '@algonova/metadata':
+        specifier: workspace:*
+        version: link:../../core/metadata
+      '@algonova/notify':
+        specifier: workspace:*
+        version: link:../../core/notify
+      '@algonova/numbering':
+        specifier: workspace:*
+        version: link:../../core/numbering
+      '@algonova/workflow':
+        specifier: workspace:*
+        version: link:../../core/workflow
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@algonova/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1
