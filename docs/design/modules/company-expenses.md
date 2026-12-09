@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #34, the company-expense part; claims and corporate cards in phase 05) |
 | **Schema** | `expenses` |
 | **Phase** | 04 (expenses to pay, recurring expenses, expected expenses, approval, payment record); vendor bills, payments and posting 05 |
-| **Status** | Draft, for owner review (D5) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0009) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0009) |
 
 ## 1. Purpose and scope
 
@@ -193,7 +193,7 @@ All tables are company data with the standard columns; extendable ones carry `cu
 7. A business line admin sees only expenses tagged to their business line.
 8. RLS: company B cannot read company A's expenses, splits, payments, schedules, categories or paid-from accounts.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Interim expenses until payables:** phase 04 records company expenses and their payments here; in phase 05 vendor bills and payments replace them and the interim records become read-only (recommended). This matches interim billing (ADR-0008) and lets the current operations system be retired in phase 04; the alternative waits for phase 05 and keeps expenses in the old system until then.
 2. **Recurring expenses as schedules that create occurrences ahead:** a schedule creates each occurrence a set number of days before it is due, whether or not the previous one was paid (recommended). Today the next occurrence is created only when the previous one is marked paid, so a late payment hides the next one.

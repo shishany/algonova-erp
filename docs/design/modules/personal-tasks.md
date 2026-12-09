@@ -5,8 +5,8 @@
 | **Group** | Productivity (`docs/module-catalogue.csv` #125, the tasks part; the daily overview is `daily-overview.md`) |
 | **Schema** | `tasks` |
 | **Phase** | 04 (tasks for oneself and others, links to any record, repeats, reminders, shared tasks); project tasks extend it in 08 |
-| **Status** | Draft, for owner review (D5) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0009) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0009) |
 
 ## 1. Purpose and scope
 
@@ -175,7 +175,7 @@ No workflow scenario is delivered: tasks are personal work, not documents. A com
 7. A renewal task created by company legal documents is closed when the renewal is recorded.
 8. RLS: company B cannot read company A's tasks, series or reminders.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **One task record for every module:** personal tasks, job tasks, renewal tasks and certificate tasks are all `tasks.task`, linked to their record and created by command (recommended). This replaces the separate job task table in `requests-and-jobs.md` §4 (`job_task`), which a later record would amend; everyone then has one list and one set of reminders. The alternative keeps a task table per module and merges them only on the daily overview.
 2. **Private tasks without any bypass:** a private task is readable only by its owner, with no administrator, auditor or support access; module tasks and tasks given to others can never be private (recommended). This keeps today's rule; if accepted, the next decision record adds it to support access in `security-and-roles.md` §4.5 as a stated exception.

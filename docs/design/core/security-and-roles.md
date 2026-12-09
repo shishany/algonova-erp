@@ -132,6 +132,8 @@ Algonova staff have no standing access to a client company's data.
 2. Every action during the grant is logged with the grant reference.
 3. The grant expires on its own, and the client can revoke it at any time.
 
+**Exception: private tasks (ADR-0009).** A private personal task (`personal-tasks.md`) is readable only by its owner. Support access, the company administrator, auditors and the platform owner cannot read it, whatever the grant says. Private tasks are excluded from support grants, exports and audit reads; changes to them are still logged without their content. Module tasks and tasks given to others can never be private.
+
 The platform owner can still apply migrations and run server-side administration scripts; those are separate, logged and never part of the application.
 
 ### 4.6 AI agents and API clients

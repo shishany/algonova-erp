@@ -19,12 +19,11 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 
 The full list of 169 modules, with their phase, is in `docs/module-catalogue.csv`. Modules marked "On demand" are built when a client needs them. The catalogue's phase numbers count from *1 Foundation* and run one behind this table (catalogue *3 Algonova operations* is phase 04 here).
 
-The catalogue's **Shows as** column says how each module appears to people (ADR-0008):
+The catalogue's **Shows as** column says how each module appears to people (ADR-0008, corrected by ADR-0009):
 
 | Shows as | Meaning |
 | --- | --- |
-| menu | Its own entry in the main menu, with several pages (for example CRM, General ledger) |
-| page | A page inside a menu (for example Quotations, Stock counts) |
+| page | A page in the menu named by its Group column (for example CRM, General ledger, Quotations, Stock counts) |
 | feature | No screen of its own; it works inside other screens (for example Numbering series, Dimensions) |
 | header | Lives in the top bar of every page (for example the company switcher, search, notifications) |
 | record | A tab, panel or badge on records (for example Attachments and comments, Audit trail, Digital employee ID) |

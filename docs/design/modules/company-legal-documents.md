@@ -5,8 +5,8 @@
 | **Group** | Governance and compliance (`docs/module-catalogue.csv` #132) |
 | **Schema** | `legaldocs` |
 | **Phase** | 04 (register, terms, reminders, renewals, expected and actual costs); posting of renewal costs 05 |
-| **Status** | Draft, for owner review (D5) |
-| **Owner decisions needed** | See §11. Each has a recommendation, already written into this specification |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0009) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0009) |
 
 ## 1. Purpose and scope
 
@@ -230,7 +230,7 @@ Typical validity months are seeded per type as configuration and only propose th
 8. A not-renewing closure keeps every term and stops reminders.
 9. RLS: company B cannot read company A's documents, terms, expected costs, reminder schedules or share logs; company additions to the type catalogue are invisible to other companies.
 
-## 11. Decisions needed (recommendations written in)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **One register for company and branch documents, with a seeded type catalogue per country:** Algonova seeds the Saudi types as dated configuration with a source (Jordan and Oman inactive until confirmed), and companies add their own types (recommended). The alternative is a free list per company, as today, which loses per-branch licences and the link to company identifiers.
 2. **Renewal adds a term:** renewing records a new term with its certificate file and keeps the old one, under the same document; a new number is a new document that replaces the old one (recommended). Today the expiry date on the record is moved, which loses the old certificate and dates.
