@@ -19,6 +19,7 @@ import {
 } from '@algonova/ui';
 import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import * as React from 'react';
 import type { PartyRow } from '../../../lib/master';
 import { usePreferences } from '../../providers';
@@ -37,7 +38,11 @@ export function PartiesView({ rows }: { rows: PartyRow[] }) {
     {
       id: 'code',
       header: t('code'),
-      cell: (r) => <bdi className="num">{r.code ?? tc('notAvailable')}</bdi>,
+      cell: (r) => (
+        <Link href={`/parties/${r.id}`} className="text-link hover:text-link-hover hover:underline">
+          <bdi className="num">{r.code ?? tc('notAvailable')}</bdi>
+        </Link>
+      ),
       sortValue: (r) => r.code ?? '',
       filterValue: (r) => r.code ?? '',
       hideable: false,

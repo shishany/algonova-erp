@@ -1693,3 +1693,215 @@ export async function provisionOperations(admin: pg.Pool, companyId: string): Pr
     );
   }
 }
+
+// ===============================================================================================================
+// Import from the old system (Phase 04 gate). One command per kind of history record, idempotent through
+// `source` + `external_id`: running an import again finds what it created and changes nothing.
+
+/** An agreement with its first term and price lines as they stood in the old system. Approval stays a separate step. */
+export const importAgreement = defineCommand({
+  name: 'agreements.agreement.import',
+  permission: 'agreements.agreement.create',
+  schema: z.object({
+    source: z.string().min(1),
+    externalId: z.string().min(1),
+    agreementTypeKey: z.string().default('service'),
+    clientPartyId: uuid,
+    businessLineId: uuid,
+    currency: z.string().length(3),
+    ownerId: uuid,
+    reference: z.string().min(1),
+    startsOn: iso,
+    endsOn: iso.optional(),
+    signedOn: iso.optional(),
+    custom: z.record(z.string(), z.unknown()).default({}),
+    lines: z
+      .array(
+        z.object({
+          externalId: z.string().min(1),
+          productId: uuid,
+          unitPrice: money,
+          billingPattern: z.enum(['once', 'monthly', 'quarterly', 'half_yearly', 'yearly', 'per_use']),
+        }),
+      )
+      .default([]),
+  }),
+  async handler(ctx, i) {
+    const again = await rows<{ id: string }>(
+      ctx,
+      'select id from agreements.agreement where company_id=$1 and source=$2 and external_id=$3',
+      [ctx.companyId, i.source, i.externalId],
+    );
+    if (again[0]) {
+      const t = await one<{ id: string; status: string }>(
+        ctx,
+        'select id, status from agreements.term where company_id=$1 and agreement_id=$2 and sequence=1',
+        [ctx.companyId, again[0].id],
+      );
+      return { id: again[0].id, termId: t.id, termStatus: t.status, existing: true };
+    }
+    const type = await one<{ id: string }>(
+      ctx,
+      'select id from agreements.agreement_type where company_id=$1 and key=$2 and active',
+      [ctx.companyId, i.agreementTypeKey],
+    );
+    const a = await one<{ id: string }>(
+      ctx,
+      `insert into agreements.agreement (company_id, agreement_type_id, client_party_id, business_line_id, currency, owner_id, reference, source, external_id, custom)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
+      [
+        ctx.companyId,
+        type.id,
+        i.clientPartyId,
+        i.businessLineId,
+        i.currency,
+        i.ownerId,
+        i.reference,
+        i.source,
+        i.externalId,
+        JSON.stringify(i.custom),
+      ],
+    );
+    const term = await one<{ id: string }>(
+      ctx,
+      'insert into agreements.term (company_id, agreement_id, sequence, starts_on, ends_on, signed_on, source, external_id) values ($1,$2,1,$3,$4,$5,$6,$7) returning id',
+      [ctx.companyId, a.id, i.startsOn, i.endsOn ?? null, i.signedOn ?? null, i.source, i.externalId],
+    );
+    for (const l of i.lines) {
+      const p = await one<{ sales_unit: string | null; base_unit: string }>(
+        ctx,
+        'select sales_unit, base_unit from masterdata.product where company_id=$1 and id=$2',
+        [ctx.companyId, l.productId],
+      );
+      await rows(
+        ctx,
+        `insert into agreements.agreement_line (company_id, term_id, product_id, quantity, unit, unit_price, billing_pattern, starts_on, ends_on, source, external_id)
+         values ($1,$2,$3,1,$4,$5,$6,$7,$8,$9,$10)`,
+        [
+          ctx.companyId,
+          term.id,
+          l.productId,
+          p.sales_unit ?? p.base_unit,
+          l.unitPrice,
+          l.billingPattern,
+          i.startsOn,
+          i.endsOn ?? null,
+          i.source,
+          l.externalId,
+        ],
+      );
+    }
+    return { id: a.id, termId: term.id, termStatus: 'draft', existing: false };
+  },
+});
+
+/**
+ * One job as it stood in the old system, with its request (a request the old system never had is wrapped around the
+ * job, marked as such), and its invoice when it had been invoiced. Numbers come from the normal series.
+ */
+export const importWork = defineCommand({
+  name: 'work.job.import',
+  permission: 'work.request.create',
+  schema: z.object({
+    source: z.string().min(1),
+    jobExternalId: z.string().min(1),
+    requestExternalId: z.string().optional(),
+    clientPartyId: uuid,
+    businessLineId: uuid,
+    currency: z.string().length(3),
+    productId: uuid,
+    subject: z.string().min(1),
+    ownerId: uuid,
+    openedOn: iso,
+    dueOn: iso,
+    fee: money,
+    status: z.enum(['in_progress', 'waiting', 'completed', 'cancelled']),
+    waitingOn: z.enum(['client', 'third_party', 'other_job', 'internal']).optional(),
+    completedOn: iso.optional(),
+    cancelledReason: z.string().optional(),
+    requestCustom: z.record(z.string(), z.unknown()).default({}),
+    jobCustom: z.record(z.string(), z.unknown()).default({}),
+    invoice: z.object({ ref: z.string().min(1), on: iso, amount: money }).optional(),
+  }),
+  async handler(ctx, i) {
+    const again = await rows<{ id: string; request_line_id: string }>(
+      ctx,
+      'select id, request_line_id from work.job where company_id=$1 and source=$2 and external_id=$3',
+      [ctx.companyId, i.source, i.jobExternalId],
+    );
+    if (again[0]) return { jobId: again[0].id, existing: true };
+    const wrapped = !i.requestExternalId;
+    const reqExt = i.requestExternalId ?? `job:${i.jobExternalId}`;
+    const reqStatus =
+      i.status === 'completed' ? 'completed' : i.status === 'cancelled' ? 'cancelled' : 'in_progress';
+    const requestNumber = await draw(ctx, SERIES.request);
+    const req = await one<{ id: string }>(
+      ctx,
+      `insert into work.request (company_id, number, client_party_id, business_line_id, currency, channel, subject, status, cancelled_reason, source, external_id, custom)
+       values ($1,$2,$3,$4,$5,'other',$6,$7,$8,$9,$10,$11) returning id`,
+      [
+        ctx.companyId,
+        requestNumber,
+        i.clientPartyId,
+        i.businessLineId,
+        i.currency,
+        i.subject,
+        reqStatus,
+        reqStatus === 'cancelled' ? (i.cancelledReason ?? 'Cancelled in the old system') : null,
+        i.source,
+        reqExt,
+        JSON.stringify({ ...i.requestCustom, importWrapper: wrapped }),
+      ],
+    );
+    const line = await one<{ id: string }>(
+      ctx,
+      `insert into work.request_line (company_id, request_id, line_no, product_id, quantity, unit_price, price_source, price_change_reason, decision, owner_id, due_on, source, external_id)
+       values ($1,$2,1,$3,1,$4,'manual','Imported from the old system','accepted',$5,$6,$7,$8) returning id`,
+      [ctx.companyId, req.id, i.productId, i.fee, i.ownerId, i.dueOn, i.source, reqExt],
+    );
+    const number = await draw(ctx, SERIES.job);
+    const job = await one<{ id: string }>(
+      ctx,
+      `insert into work.job (company_id, number, request_line_id, client_party_id, business_line_id, currency, product_id, subject, owner_id, status, waiting_on, due_on, fee, completed_on, cancelled_reason, source, external_id, custom)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id`,
+      [
+        ctx.companyId,
+        number,
+        line.id,
+        i.clientPartyId,
+        i.businessLineId,
+        i.currency,
+        i.productId,
+        i.subject,
+        i.ownerId,
+        i.status,
+        i.status === 'waiting' ? (i.waitingOn ?? 'client') : null,
+        i.dueOn,
+        i.fee,
+        i.status === 'completed' ? (i.completedOn ?? i.openedOn) : null,
+        i.status === 'cancelled' ? (i.cancelledReason ?? 'Cancelled in the old system') : null,
+        i.source,
+        i.jobExternalId,
+        JSON.stringify({ ...i.jobCustom, openedOn: i.openedOn }),
+      ],
+    );
+    if (i.invoice)
+      await rows(
+        ctx,
+        'insert into work.job_billing (company_id, job_id, invoice_ref, invoiced_on, amount, currency, source, external_id) values ($1,$2,$3,$4,$5,$6,$7,$8)',
+        [
+          ctx.companyId,
+          job.id,
+          i.invoice.ref,
+          i.invoice.on,
+          i.invoice.amount,
+          i.currency,
+          i.source,
+          i.jobExternalId,
+        ],
+      );
+    return { jobId: job.id, requestId: req.id, number, existing: false };
+  },
+});
+
+export * from './entities';

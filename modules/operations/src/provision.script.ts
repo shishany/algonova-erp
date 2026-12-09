@@ -1,4 +1,5 @@
 import { provisionMasterdataSeries } from '@algonova/masterdata';
+import { syncSystemDefinitions } from '@algonova/metadata';
 import { adminPool, closeAdminPool, COMPANY } from '@algonova/testing';
 import { afterAll, it } from 'vitest';
 import { provisionOperations } from './index';
@@ -11,4 +12,6 @@ it('provisions master data and operations for the seeded companies', async () =>
     await provisionMasterdataSeries(adminPool(), id);
     await provisionOperations(adminPool(), id);
   }
+  // The party, deal, agreement, request and job definitions of the screen engine.
+  await syncSystemDefinitions(adminPool());
 });

@@ -1,6 +1,7 @@
 'use client';
 import { Badge, Button, PageHeader, useToast } from '@algonova/ui';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import * as React from 'react';
 import type { DealsPage } from '../../../lib/master';
 import { usePreferences } from '../../providers';
@@ -54,7 +55,14 @@ export function DealsView({ page }: { page: DealsPage }) {
                   .filter((d) => d.stageKey === s.key)
                   .map((d) => (
                     <li key={d.id} className="rounded-md border border-line p-2 text-sm">
-                      <p className="font-medium">{d.title}</p>
+                      <p className="font-medium">
+                        <Link
+                          href={`/deals/${d.id}`}
+                          className="text-link hover:text-link-hover hover:underline"
+                        >
+                          {d.title}
+                        </Link>
+                      </p>
                       <p className="text-ink-muted">
                         {(locale === 'ar' ? d.accountAr || d.accountEn : d.accountEn || d.accountAr) ?? ''}
                       </p>

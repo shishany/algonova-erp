@@ -303,6 +303,52 @@ export const blockRole = defineCommand({
 });
 
 /** Locked fields change only through a change request (§3.5); the second person decides, both values stay in the history. */
+/**
+ * Import only: sets the status an imported party had in the old system, and keeps what has no field in the new model
+ * under `custom.import` (parties.md §9). Activation through the normal command needs a complete party; an imported
+ * active client is incomplete by definition, so it keeps its status and shows as incomplete until finance completes it.
+ */
+export const setImportedStatus = defineCommand({
+  name: 'masterdata.party.set_imported_status',
+  permission: 'masterdata.party.edit',
+  schema: z.object({
+    partyId: uuid,
+    status: z.enum(['draft', 'active', 'blocked']),
+    blockReason: z.string().optional(),
+    importInfo: z.record(z.string(), z.unknown()).default({}),
+  }),
+  async handler(ctx, i) {
+    const p = await one<{ source: string }>(
+      ctx,
+      'select source from masterdata.party where company_id=$1 and id=$2',
+      [ctx.companyId, i.partyId],
+    );
+    if (p.source === 'manual')
+      throw new CommandError('validation', 'Only an imported party can take an imported status');
+    if (i.status === 'blocked' && !i.blockReason)
+      throw new CommandError('validation', 'A blocked party needs a reason');
+    await rows(
+      ctx,
+      `update masterdata.party set status=$3, block_reason=$4, custom=jsonb_set(custom, '{import}', $5::jsonb, true)
+        where company_id=$1 and id=$2`,
+      [
+        ctx.companyId,
+        i.partyId,
+        i.status,
+        i.status === 'blocked' ? i.blockReason : null,
+        JSON.stringify(i.importInfo),
+      ],
+    );
+    if (i.status === 'active')
+      await rows(
+        ctx,
+        "update masterdata.party_role set status='active' where company_id=$1 and party_id=$2 and role='customer'",
+        [ctx.companyId, i.partyId],
+      );
+    return { ok: true };
+  },
+});
+
 export const requestPartyChange = defineCommand({
   name: 'masterdata.party.request_change',
   permission: 'masterdata.party.edit',
@@ -439,6 +485,13 @@ export const addRelationship = defineCommand({
           'The organisation already has a primary contact for one of these purposes',
         );
     }
+    // The same live link twice returns the first one (an import run again must not duplicate links).
+    const same = await rows<{ id: string }>(
+      ctx,
+      'select id from masterdata.party_relationship where company_id=$1 and from_party_id=$2 and to_party_id=$3 and kind=$4 and active and valid_to is null',
+      [ctx.companyId, i.fromPartyId, i.toPartyId, i.kind],
+    );
+    if (same[0]) return { id: same[0].id };
     const r = await one<{ id: string }>(
       ctx,
       `insert into masterdata.party_relationship (company_id, from_party_id, to_party_id, kind, job_title_en, purposes, is_primary, valid_from)
@@ -745,6 +798,14 @@ export const createProduct = defineCommand({
         'validation',
         'The base unit and the tax category are required (set them or give the category a default)',
       );
+    if (i.externalId) {
+      const again = await rows<{ id: string; code: string }>(
+        ctx,
+        'select id, code from masterdata.product where company_id=$1 and source=$2 and external_id=$3',
+        [ctx.companyId, i.source, i.externalId],
+      );
+      if (again[0]) return { id: again[0].id, code: again[0].code, defaults: def };
+    }
     const isService = i.kind === 'service' || i.kind === 'recurring_service';
     const code =
       i.code ??
@@ -1140,3 +1201,5 @@ export async function callCommand<I, O>(
   if (!ok.ok) throw new CommandError('forbidden', `Missing permission ${perm}`);
   return command.handler(ctx, parsed.data);
 }
+
+export * from './entities';

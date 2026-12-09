@@ -61,7 +61,10 @@
       "home": "الرئيسية",
       "branches": "الفروع",
       "parties": "الأطراف",
-      "deals": "الصفقات"
+      "deals": "الصفقات",
+      "agreements": "الاتفاقيات",
+      "requests": "الطلبات",
+      "jobs": "المهام"
     },
     "companyNames": {
       "sa": "Algonova — السعودية",
@@ -450,5 +453,19 @@
     "weighted": "مرجّحة",
     "moved": "تم نقل الصفقة",
     "moveTo": "نقل إلى {stage}"
+  },
+  "objects": {
+    "breadcrumb": "مسار التنقل",
+    "done": "تم",
+    "nothingHere": "لا يوجد شيء هنا بعد.",
+    "listText": "افتح سجلاً لترى تفاصيله وما يرتبط به.",
+    "statusFilter": "تصفية حسب الحالة",
+    "all": "الكل",
+    "filterPlaceholder": "تصفية…",
+    "filterLabel": "تصفية",
+    "columns": "الأعمدة",
+    "sortBy": "ترتيب حسب {header}",
+    "noResults": "لا توجد سجلات مطابقة.",
+    "rowCount": "{shown} من {total}"
   }
 }
