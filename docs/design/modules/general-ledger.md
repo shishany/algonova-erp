@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #25 General ledger, #26 Dimensions and cost centres, #37 Multi-currency and revaluation, #40 Revenue recognition and deferrals) |
 | **Schema** | `ledger` |
 | **Phase** | 05 |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -169,7 +169,7 @@ Upload templates: chart of accounts, group mapping, opening balances (per accoun
 8. A deferral over 3 months of 1,000.00 releases 333.33, 333.33, 333.34.
 9. RLS: company B cannot read company A's accounts, entries, lines, rules or periods.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **One chart template and a group chart.** Each company starts from one Algonova template, every account maps to a group account, and local statutory presentation (Saudi Arabia, Jordan, Oman) is dated mapping data. *Recommended:* it makes consolidation exact and lets a new country add a mapping, not a chart. The alternative lets each company design its own chart and map later, which delays consolidation.
 2. **Posting is part of the source, with a preview.** A document and its entry are saved together, and a missing rule stops the document with a clear message. *Recommended:* the books can never lag the documents. The alternative posts in batches, which leaves documents without entries.

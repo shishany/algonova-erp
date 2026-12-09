@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #30 Tax management (VAT, withholding)) |
 | **Schema** | `tax` (extends `tax-codes.md`) |
 | **Phase** | 05 |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -150,7 +150,7 @@ If cut-over is mid-period, the opening tax position for the open period is uploa
 7. A line posted without a valid tax code appears in the *without a code* KPI and blocks *prepare*.
 8. RLS: company B cannot read company A's register, periods, adjustments or deductions.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **The return is prepared here and filed by hand on the authority's portal in phase 05.** *Recommended:* build the working paper, lock and print it, record the filing reference; connect filing when e-invoicing is built (ADR-0002). The alternative waits for the filing connection before phase 05 can replace the current books for tax, which delays the parallel run.
 2. **Input tax recovery as a dated factor.** *Recommended:* a factor per company and period, default 1.0, changed only with the finance manager and owner; the tax adviser confirms any real estate or exempt-supply case before the factor changes. The alternative computes it automatically from exempt sales, which cannot be done safely until the adviser confirms the rules.

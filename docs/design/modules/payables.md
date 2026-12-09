@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #28 Accounts payable, #33 Custody and petty cash, #34 Expenses and claims) |
 | **Schema** | `ap` |
 | **Phase** | 05 (purchase order matching in 06) |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -173,7 +173,7 @@ Upload templates: opening bills, suppliers' banks (approved on load by a second 
 8. Interim expenses handed over keep their attachments and split; interim records become read-only.
 9. RLS: company B cannot read company A's bills, payments, runs, claims, custody or supplier banks.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Payment runs with one approval and a bank file.** *Recommended:* build runs in phase 05 with a file for each bank Algonova uses, approval by total, and recording the result at reconciliation. The alternative is single payments only, which is slower and multiplies approvals.
 2. **Custody per employee with settlement to a claim.** *Recommended:* every petty cash holder has a custody account with a limit; spending is settled into a claim. The alternative is a single shared petty cash account, which cannot show who spent what.

@@ -4,8 +4,8 @@
 | --- | --- |
 | **Group** | Finance (workspace of the finance modules; the design rules apply to every module and are recorded here because finance is the first to use them) |
 | **Phase** | 05 (finance pages); the design language is built in a small packages/ui step before the first finance screen, and every later phase follows it |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Four, in §11. Decisions 1 and 2 are the owner's requirement on how Algonova ERP looks and feels |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -166,7 +166,7 @@ None. The first workspaces are delivered with the finance modules. Personal arra
 7. A card action runs the module's command with the person's rights; a person without the right does not see the action.
 8. Keyboard only: every card, peek and action is reachable and operable.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Algonova's own button language.** *The owner's requirement (9 Dec 2026):* screens and dashboards must read as Algonova's own, with distinctive button styling. *Recommended:* adopt the button language of §7.1 (pill primary, tinted soft buttons, one gold next best action, split create) and replace the current rectangular buttons in `packages/ui` in a small step before the first finance screen, with the style guide updated in both languages and directions. The alternative keeps the current buttons and restyles later, after finance screens exist, which means restyling every finance screen once.
 2. **The click budget, enforced by tests.** *Recommended:* any KPI's records in two clicks, the ten common finance tasks in three clicks, checked by browser tests on every role workspace, and the same budget required of every later module's overview. The alternative states it as a guideline only, which fades under delivery pressure.

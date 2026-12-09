@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #31 Cash and banks, #32 Cheques and guarantees) |
 | **Schema** | `bank` |
 | **Phase** | 05 (bank connections and treasury later) |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -165,7 +165,7 @@ Upload templates: accounts with opening balances, cheques in hand, guarantees, b
 8. The forecast includes approved bills, expense schedules, post-dated cheques and legal renewals, per currency, and each item drills to its document.
 9. RLS: company B cannot read company A's accounts, statements, cheques or guarantees.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Reconciliation by ordered rules with a stated reason, accepted in one click.** *Recommended:* rule-based suggestions that always say why, with split and group matching, and no automatic posting without acceptance. The alternative is automatic posting of high-confidence matches, which can be turned on later per rule once the matching has proved itself.
 2. **Post-dated cheques stay off the ledger until deposit.** *Recommended:* keep them in a memo register and the forecast, and post at deposit. The alternative posts them on receipt to a cheques-in-hand account, which overstates cash on hand for cheques that cannot be deposited yet.

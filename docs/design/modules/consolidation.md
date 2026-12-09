@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #38) |
 | **Schema** | `consol` |
 | **Phase** | 05 (group context, intercompany and the management view from the first posted month; the formal run from the second); group dashboards for other areas 08 |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Four, in §11. The first is the owner's requirement, worded as a decision so it is confirmed in writing and cannot be lost |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -206,7 +206,7 @@ At cut-over the finance manager loads the perimeter, the group chart and mapping
 8. RLS: company B cannot read company A's rows; group read models expose no row-level company data to group users.
 9. The Group context works with every group-capable page in both languages and both directions.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **A consolidated multi-company view is mandatory.** *The owner's requirement (9 Dec 2026), written as a decision so that it is confirmed and cannot be lost:* Algonova ERP has a **Group context** that shows all companies together in one reporting currency, with intercompany removed, beside the existing one-company-at-a-time switching. It is a platform feature (§7.1), not only a finance report. *Recommended:* confirm, and build the Group context, perimeter, intercompany and management view in phase 05, with the formal run from the second month. The alternatives are a separate Group application (a second place to sign in and two ways to reach the same pages) or switching with exported spreadsheets (not a view, and it breaks the exactness rules).
 2. **Who sees the group, and how far they can drill.** *Recommended:* the owner grants `consol.group.view` per person; group users see aggregates by company, account and period; entry-level drill needs `consol.group.drill`; documents and party details always need membership in the company. This keeps the existing company separation intact. The alternative gives the group view all detail, which removes the separation between companies that clients and auditors rely on.

@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #39 Financial statements) |
 | **Schema** | `statements` |
 | **Phase** | 05 |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -149,7 +149,7 @@ No data is migrated; definitions are delivered. Opening statements start from th
 7. A business line admin sees statements for their business lines only.
 8. RLS: company B cannot run or read company A's statements or checklists.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Statements are data, not code.** *Recommended:* rows and columns are definitions that finance can adjust through change sets, and Algonova delivers the standard ones. The alternative is fixed statements in code, which need a release for every new row or country.
 2. **Cash flow by the indirect method with a category on each account.** *Recommended:* indirect, with a cash flow category per account set when the chart is created. The alternative is the direct method from bank movements, which needs every bank movement categorised.

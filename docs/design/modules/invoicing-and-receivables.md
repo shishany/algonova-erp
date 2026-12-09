@@ -5,8 +5,8 @@
 | **Group** | Finance (`docs/module-catalogue.csv` #27 Accounts receivable, #29 Invoicing and e-invoicing, #162 Credit management, #163 Collections and disputes) |
 | **Schema** | `ar` |
 | **Phase** | 05 (e-invoice clearance and reporting deferred, ADR-0002) |
-| **Status** | Draft for owner review |
-| **Owner decisions needed** | Three, in §11, each with a recommendation |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0010) |
+| **Owner decisions** | Taken 9 Dec 2026: every recommendation in §11 accepted (ADR-0010) |
 
 ## 1. Purpose and scope
 
@@ -178,7 +178,7 @@ Upload templates: opening invoices, opening receipts and advances, credit limits
 9. A salesperson sees balances of their own customers only.
 10. RLS: company B cannot read company A's invoices, receipts, limits or cases.
 
-## 11. Decisions for the owner (each with a recommendation)
+## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **Interim billing becomes invoices at cut-over.** *Recommended:* convert open interim items into issued invoices with their original reference, and keep paid ones as read-only history. This matches ADR-0008. The alternative starts invoicing only for new work, which leaves two aging lists.
 2. **Allocation suggests oldest first, and the person decides.** *Recommended:* the sheet proposes oldest first, allows any change and partial amounts, and keeps leftovers as advances. The alternative allocates automatically, which is faster but wrong whenever a customer pays a specific invoice.

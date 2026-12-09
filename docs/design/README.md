@@ -54,14 +54,14 @@ The material studied and the record of where each capability came from are kept 
 | `modules/company-expenses.md` | 04 (interim); payables 05 | Reviewed; owner decisions taken (D5, ADR-0009) |
 | `modules/personal-tasks.md` | 04; project tasks 08 | Reviewed; owner decisions taken (D5, ADR-0009) |
 | `modules/daily-overview.md` | 04; KPI alerts 08 | Reviewed; owner decisions taken (D5, ADR-0009) |
-| `modules/general-ledger.md` | 05 | Draft for owner review (D6) |
-| `modules/consolidation.md` | 05 | Draft for owner review (D6); the Group context is a required platform feature (decision 1) |
-| `modules/invoicing-and-receivables.md` | 05 | Draft for owner review (D6) |
-| `modules/payables.md` | 05 | Draft for owner review (D6) |
-| `modules/tax-management.md` | 05 | Draft for owner review (D6) |
-| `modules/cash-and-banks.md` | 05 | Draft for owner review (D6) |
-| `modules/budgets.md` | 05 | Draft for owner review (D6) |
-| `modules/fixed-assets.md` | 05 | Draft for owner review (D6) |
-| `modules/financial-statements.md` | 05 | Draft for owner review (D6) |
-| `modules/finance-workspace.md` | 05; design language before the first finance screen | Draft for owner review (D6); the design language applies to every module |
+| `modules/general-ledger.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/consolidation.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010); the Group context is a required platform feature |
+| `modules/invoicing-and-receivables.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/payables.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/tax-management.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/cash-and-banks.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/budgets.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/fixed-assets.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/financial-statements.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/finance-workspace.md` | 05; design language before the first finance screen | Reviewed; owner decisions taken (D6, ADR-0010); the design language applies to every module |
 | Remaining modules | 06+ | In roadmap order |
