@@ -119,6 +119,53 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  core/collaboration:
+    dependencies:
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  core/expression:
+    dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
   core/identity:
     dependencies:
       '@algonova/kernel':
@@ -162,6 +209,158 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  core/metadata:
+    dependencies:
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  core/notify:
+    dependencies:
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  core/numbering:
+    dependencies:
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  core/workflow:
+    dependencies:
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      eslint:
+        specifier: 9.39.1
+        version: 9.39.1(jiti@1.21.7)
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: 3.2.7
+        version: 3.2.7(@types/node@22.19.1)(jiti@1.21.7)
+
+  modules/sample-purchasing:
+    dependencies:
+      '@algonova/collaboration':
+        specifier: workspace:*
+        version: link:../../core/collaboration
+      '@algonova/expression':
+        specifier: workspace:*
+        version: link:../../core/expression
+      '@algonova/kernel':
+        specifier: workspace:*
+        version: link:../../core/kernel
+      '@algonova/metadata':
+        specifier: workspace:*
+        version: link:../../core/metadata
+      '@algonova/notify':
+        specifier: workspace:*
+        version: link:../../core/notify
+      '@algonova/numbering':
+        specifier: workspace:*
+        version: link:../../core/numbering
+      '@algonova/workflow':
+        specifier: workspace:*
+        version: link:../../core/workflow
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@algonova/eslint-config':
+        specifier: workspace:*
+        version: link:../../packages/eslint-config
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
