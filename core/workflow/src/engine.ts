@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { addBusinessDays } from '@algonova/expression';
-import { CommandError, type CommandContext } from '@algonova/kernel';
+import { canonicalJson, CommandError, type CommandContext } from '@algonova/kernel';
 import { advance, nextOf, selectDefinition, simulatePath } from './interpreter';
 import type { RecipientRule, Step, WorkflowDefinition } from './types';
 
@@ -64,7 +64,7 @@ export function registerWorkflowAction(
 }
 
 export const hashDefinition = (def: WorkflowDefinition): string =>
-  createHash('sha256').update(JSON.stringify(def)).digest('hex');
+  createHash('sha256').update(canonicalJson(def)).digest('hex');
 
 async function businessDate(ctx: CommandContext): Promise<string> {
   const { rows } = await ctx.client.query<{ d: string }>('select core.business_date()::text as d');
@@ -181,22 +181,12 @@ export interface Recipient {
 }
 
 async function roleUsers(ctx: CommandContext, role: string): Promise<string[]> {
-  const { rows } = await ctx.client.query<{ user_id: string }>(
-    `select distinct m.user_id from core.membership m
-       join core.membership_role mr on mr.company_id = m.company_id and mr.membership_id = m.id and mr.active
-       join core.role r on r.company_id = mr.company_id and r.id = mr.role_id and r.code = $2
-      where m.company_id = $1 and m.active and m.status = 'active'`,
-    [ctx.companyId, role],
-  );
-  return rows.map((r) => r.user_id);
+  const { rows } = await ctx.client.query<{ u: string }>('select workflow.role_holders($1) as u', [role]);
+  return rows.map((r) => r.u);
 }
 async function teamUsers(ctx: CommandContext, team: string): Promise<string[]> {
-  const { rows } = await ctx.client.query<{ user_id: string }>(
-    `select tm.user_id from workflow.team_member tm join workflow.team t on t.company_id = tm.company_id and t.id = tm.team_id
-      where tm.company_id = $1 and t.code = $2 and tm.active and t.active`,
-    [ctx.companyId, team],
-  );
-  return rows.map((r) => r.user_id);
+  const { rows } = await ctx.client.query<{ u: string }>('select workflow.team_members_of($1) as u', [team]);
+  return rows.map((r) => r.u);
 }
 
 export async function resolveRecipients(

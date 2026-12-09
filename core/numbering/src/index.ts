@@ -156,7 +156,7 @@ export const adjustCounter = defineCommand({
   schema: z.object({ counterId: z.string().uuid(), newValue: z.number().int().positive(), reason: z.string().trim().min(3) }),
   async handler(ctx, i) {
     const c = await ctx.client.query<{ last_value: string }>(
-      'select last_value from numbering.counter where company_id=$1 and id=$2 for update', [ctx.companyId, i.counterId]);
+      'select last_value from numbering.counter where company_id=$1 and id=$2', [ctx.companyId, i.counterId]);
     if (!c.rows[0]) throw new CommandError('not_found', 'Unknown counter');
     const old = Number(c.rows[0].last_value);
     if (i.newValue <= old) throw new CommandError('validation', 'A counter can only move forward');

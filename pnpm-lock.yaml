@@ -397,6 +397,9 @@ importers:
       '@algonova/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@algonova/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@types/node':
         specifier: 22.19.1
         version: 22.19.1

@@ -16,6 +16,7 @@ create table sample.purchase_request (
   currency char(3) not null references core.currency (code) on delete restrict,
   net_amount numeric(18, 3) not null default 0 check (net_amount >= 0),
   priority text not null default 'normal' check (priority in ('low', 'normal', 'high')),
+  internal_cost_rate numeric(18, 6),
   status text not null default 'draft'
     check (status in ('draft', 'in_approval', 'approved', 'rejected', 'cancelled')),
   branch_id uuid

@@ -192,9 +192,9 @@ async function publishSnapshot(ctx: CommandContext, snapshot: CompanyLayer, chan
       present.add(`${entityKey}.${code}`);
       await ctx.client.query(
         `insert into meta.custom_field (company_id, entity_key, code, type, label_en, label_ar, help_en, help_ar, required, searchable, archived, definition, added_in_version, archived_in_version)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, case when $11 then $13 end)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, case when $11 then $13::integer end)
          on conflict (company_id, entity_key, code) do update set label_en=excluded.label_en, label_ar=excluded.label_ar, required=excluded.required,
-           archived=excluded.archived, archived_in_version = case when excluded.archived and not meta.custom_field.archived then $13 when not excluded.archived then null else meta.custom_field.archived_in_version end,
+           archived=excluded.archived, archived_in_version = case when excluded.archived and not meta.custom_field.archived then $13::integer when not excluded.archived then null else meta.custom_field.archived_in_version end,
            definition=excluded.definition`,
         [ctx.companyId, entityKey, code, f.type, f.label.en, f.label.ar, f.help?.en ?? null, f.help?.ar ?? null, !!f.required, !!f.searchable, !!f.archived, JSON.stringify(f), versionNo],
       );

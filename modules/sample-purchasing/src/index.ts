@@ -166,10 +166,7 @@ const nm = (en: string, ar: string) => ({ en, ar });
 
 const largeRequests: WorkflowDefinition = {
   start: {
-    any: [
-      { all: [{ field: 'netAmount', currency: 'SAR', op: '>', value: '100000' }] },
-      { all: [{ field: 'netAmount', currency: 'USD', op: '>', value: '27000' }] },
-    ],
+    any: [{ all: [{ field: 'netAmount', currency: 'SAR', op: '>', value: '100000' }] }],
   },
   steps: [
     {

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { canonicalJson } from '@algonova/kernel';
 import { checkExpression, type SchemaInfo } from '@algonova/expression';
 import {
   FIELD_TYPES,
@@ -196,7 +197,7 @@ export function applyChanges(entity: EntityDef, current: EntityLayer | undefined
 
 /** The hash an approval is bound to (screen-engine.md §4.3 step 4): any later edit changes it. */
 export function hashChanges(entityKey: string, changes: Change[]): string {
-  return createHash('sha256').update(JSON.stringify({ entityKey, changes })).digest('hex');
+  return createHash('sha256').update(canonicalJson({ entityKey, changes })).digest('hex');
 }
 
 export type { FieldDef, CompanyLayer };
