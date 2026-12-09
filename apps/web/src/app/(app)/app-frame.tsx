@@ -24,6 +24,9 @@ import {
   LogOut,
   ShoppingCart,
   Users,
+  FileSignature,
+  Inbox,
+  ListChecks,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -73,6 +76,9 @@ export function AppFrame({
       items: [
         { id: 'approvals', label: t('items.approvals'), href: '/approvals', icon: CheckSquare },
         { id: 'deals', label: t('items.deals'), href: '/deals', icon: Handshake },
+        { id: 'agreements', label: t('items.agreements'), href: '/agreements', icon: FileSignature },
+        { id: 'requests', label: t('items.requests'), href: '/requests', icon: Inbox },
+        { id: 'jobs', label: t('items.jobs'), href: '/jobs', icon: ListChecks },
         { id: 'purchasing', label: t('items.purchasing'), href: '/purchase-requests', icon: ShoppingCart },
       ],
     },
@@ -85,17 +91,17 @@ export function AppFrame({
       ],
     },
   ];
-  const activeId = pathname.startsWith('/branches')
-    ? 'branches'
-    : pathname.startsWith('/parties')
-      ? 'parties'
-      : pathname.startsWith('/deals')
-        ? 'deals'
-        : pathname.startsWith('/approvals')
-          ? 'approvals'
-          : pathname.startsWith('/purchase-requests')
-            ? 'purchasing'
-            : 'home';
+  const ACTIVE: [string, string][] = [
+    ['/branches', 'branches'],
+    ['/parties', 'parties'],
+    ['/deals', 'deals'],
+    ['/agreements', 'agreements'],
+    ['/requests', 'requests'],
+    ['/jobs', 'jobs'],
+    ['/approvals', 'approvals'],
+    ['/purchase-requests', 'purchasing'],
+  ];
+  const activeId = ACTIVE.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'home';
   const displayName =
     (locale === 'ar' ? user.nameAr || user.nameEn : user.nameEn || user.nameAr) || user.email;
 

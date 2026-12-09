@@ -50,6 +50,15 @@ Covered by tests: parties 1–7, 11, 12 (cross-company check runs over every new
 4. Give the tax adviser the two real-estate rows and the peg list to confirm.
 5. For the gate: provide the Tracker export or database access; the import keys and reconciliation steps are in `parties.md` §9.
 
+## Tracker import and object pages (second session)
+
+**Branch** `phase-04-import-and-pages`. The Conformity Advisory registers were imported and reconciled; the five object pages are built from screen definitions.
+
+- **Import:** `pnpm db:import-tracker`, idempotent through `source` + `external_id`, only through commands, local database only. Counts and problem categories are in [phase-04-tracker-reconciliation.md](phase-04-tracker-reconciliation.md): 100 of 100 clients, 98 of 100 contacts (1 names an unknown client), 3 of 3 agreements, 9 of 9 requests, 20 of 20 jobs, no duplicate VAT or CR. New commands: `masterdata.party.set_imported_status`, `agreements.agreement.import`, `work.job.import`; party relationships and products are now idempotent.
+- **Object pages:** party, deal, agreement, request and job are defined with `defineEntity` and `defineScreen` (`modules/masterdata/src/entities.ts`, `modules/operations/src/entities.ts`); one generic renderer draws every list and object page (`apps/web/src/app/(app)/objects/`), with related tables, status chips, links by name and buttons that call the entity's commands (approve agreement, submit request, start and complete job). Walked through in a browser in English and Arabic, signed in as a local test user. The deal page was checked on an empty pipeline and on a fixture deal.
+- **Tests:** 8 new database tests (idempotent import, imported status, relationship, agreement approval, job with invoice, company isolation, every definition field is a real column, deal through its definition) and 7 fast tests of the export mapping with made-up fixtures. The existing database tests need a clean database (`pnpm db:reset` first), because real client names now trigger duplicate warnings in company SA.
+- **Gate:** import and reconciliation are done for Conformity Advisory. The gate (Tracker retired) stays open until the owner reviews the reconciliation (90 parties *needs review*, country assumed Saudi Arabia, 3 directory records without a client) and the other workstreams, which are empty in the export, are confirmed empty in production.
+
 ## Handover
 
-Next in this phase if continued: (1) the Tracker import and reconciliation (needs the data), (2) object pages and `defineEntity` definitions for party, deal, agreement, request and job, (3) the workflow scenarios, (4) the notification jobs for renewals, overdue work and certificates.
+Next in this phase if continued: (1) the owner's review of the reconciliation, then the same import against the production export of the other workstreams if they have data, (2) the workflow scenarios, (3) the notification jobs for renewals, overdue work and certificates, (4) create and edit forms on the object pages (today they read and run buttons; creation stays in the Parties dialog and the commands), (5) party sharing with group companies, access log on sensitive views and the portal user (parties 8–10).

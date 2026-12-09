@@ -61,7 +61,10 @@
       "home": "Home",
       "branches": "Branches",
       "parties": "Parties",
-      "deals": "Deals"
+      "deals": "Deals",
+      "agreements": "Agreements",
+      "requests": "Requests",
+      "jobs": "Jobs"
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",
@@ -450,5 +453,19 @@
     "weighted": "weighted",
     "moved": "Deal moved",
     "moveTo": "Move to {stage}"
+  },
+  "objects": {
+    "breadcrumb": "Breadcrumb",
+    "done": "Done",
+    "nothingHere": "Nothing here yet.",
+    "listText": "Open a record to see its details and what is linked to it.",
+    "statusFilter": "Filter by status",
+    "all": "All",
+    "filterPlaceholder": "Filter…",
+    "filterLabel": "Filter",
+    "columns": "Columns",
+    "sortBy": "Sort by {header}",
+    "noResults": "No records match.",
+    "rowCount": "{shown} of {total}"
   }
 }

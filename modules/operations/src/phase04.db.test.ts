@@ -480,11 +480,11 @@ describe('currencies, rates and tax', () => {
 describe('products, price lists and organisation', () => {
   it('product takes the nearest category defaults; a customer list beats the standard list (products)', async () => {
     const parent = await q<{ id: string }>(
-      "insert into masterdata.product_category (company_id, code, name_en, name_ar, base_unit, tax_category, is_sold) values ($1,'SVC','Services','خدمات','E48','standard',true) returning id",
+      "insert into masterdata.product_category (company_id, code, name_en, name_ar, base_unit, tax_category, is_sold) values ($1,'SVC','Services','خدمات','E48','standard',true) on conflict (company_id, code) do update set name_en = excluded.name_en returning id",
       [COMPANY.sa],
     );
     const child = await q<{ id: string }>(
-      "insert into masterdata.product_category (company_id, code, name_en, name_ar, parent_id, billing_pattern) values ($1,'SVC-CONF','Conformity','مطابقة',$2,'per_use') returning id",
+      "insert into masterdata.product_category (company_id, code, name_en, name_ar, parent_id, billing_pattern) values ($1,'SVC-CONF','Conformity','مطابقة',$2,'per_use') on conflict (company_id, code) do update set name_en = excluded.name_en returning id",
       [COMPANY.sa, parent[0]!.id],
     );
     const p = await ok<{ id: string; code: string; defaults: Record<string, string> }>(createProduct, admin, {
