@@ -4,7 +4,7 @@
 | --- | --- |
 | **Layer** | Core service (`core/identity`) |
 | **Phase** | 02 (Kernel, identity and shell); field rights and segregation-of-duties checks complete in 03 |
-| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005) |
+| **Status** | Reviewed by the owner; decisions taken (see the last section and ADR-0005); *Business lines* row scope added by ADR-0008 |
 | **Replaces in architecture** | The identity row of §4 and principle 6 point here |
 | **Owner decisions** | Taken 8 Dec 2026: every recommendation in §11 accepted (ADR-0005) |
 
@@ -78,12 +78,15 @@ Every entity has the same set of actions in the catalogue, and modules add their
 | Company | الشركة | All rows of the company |
 | Branches | الفروع | Rows of the listed branches |
 | Departments | الإدارات | Rows owned by the listed departments (and their sub-departments, if chosen) |
+| Business lines | خطوط الأعمال | Rows whose business line is in the membership's list (`organisation.md` §3.5). Rows without a business line are not visible through this scope. Added by ADR-0008 |
 | Team | الفريق | Rows owned by the user or by people who report to them |
 | Own | الخاصة | Rows the user created or is named owner of |
 | Assigned | المسندة | Rows where the user is the assignee (tickets, jobs, tasks) |
 | Party | الطرف | Portal users: rows of their own party only |
 
 A membership has one default scope, and it can be set per entity (for example, *Company* for products but *Own* for opportunities). Scopes are typed. There is no free-form query.
+
+Scopes combine: *Business lines* narrows by line of business and can be joined with *Own*, *Team* or *Assigned* (for example, a sales user sees only their own deals within their business lines). CRM, agreements and renewals, requests and jobs, and Conformity Advisory use it (ADR-0008).
 
 ## 4. Business processes
 
@@ -129,6 +132,8 @@ Algonova staff have no standing access to a client company's data.
 2. Every action during the grant is logged with the grant reference.
 3. The grant expires on its own, and the client can revoke it at any time.
 
+**Exception: private tasks (ADR-0009).** A private personal task (`personal-tasks.md`) is readable only by its owner. Support access, the company administrator, auditors and the platform owner cannot read it, whatever the grant says. Private tasks are excluded from support grants, exports and audit reads; changes to them are still logged without their content. Module tasks and tasks given to others can never be private.
+
 The platform owner can still apply migrations and run server-side administration scripts; those are separate, logged and never part of the application.
 
 ### 4.6 AI agents and API clients
@@ -150,7 +155,7 @@ The platform owner can still apply migrations and run server-side administration
 | **app_user** | auth user id, kind (staff, portal, api, agent), display names (en/ar), email, mobile, language, principal_user (agents), party or employee link (portal), status, valid from/to, allowed hours, mobile_access | One row per identity; not company-owned |
 | **membership** | user, company, status, valid from/to, default_scope, is_default_company | One per user and company |
 | **membership_role** | membership, role | |
-| **membership_scope** | membership, entity (or all), scope kind, values (branch, department or team ids) | Typed scopes from §3.2 |
+| **membership_scope** | membership, entity (or all), scope kind, values (branch, department, business line or team ids) | Typed scopes from §3.2 |
 | **permission** | key, module, object, action, name_en/ar, description_en/ar, sensitive | Global catalogue, declared by modules in code |
 | **role** | company, code, name_en/ar, template (the delivered role it was copied from), is_template, workspace | Templates are global and read-only |
 | **role_permission** | role, permission | |
@@ -215,7 +220,7 @@ Notify subscribes to these to tell company administrators.
 
 1. RLS: a user of company A cannot read or write any row of company B, through the API or directly through the database with their own token.
 2. A user with two memberships sees each company's data only while it is the current company. Writes go to the current company.
-3. Row scopes: *Own*, *Branches* and *Party* each return exactly the expected rows.
+3. Row scopes: *Own*, *Branches*, *Business lines* and *Party* each return exactly the expected rows; *Business lines* joined with *Own* returns only the user's own rows of their lines.
 4. A staff session without two-factor authentication is refused by the data policies.
 5. (03) A hidden field is absent from the record, the list, the export and the search for that role.
 6. (03) A conflicting role assignment shows the conflict. A *block* rule stops it.
