@@ -2,7 +2,7 @@
 
 ## Plan
 
-1. Prompt `prompts/phase-05-finance.md` (written by this session; it did not exist).
+1. Prompt `prompts/phase-05-finance.md` (added by the session that started this one, merged into the branch).
 2. Migration A: `ledger` (accounts, group accounts, journal types, dated settings, posting rules, periods, entries, lines, deferrals) and `ar` (invoices, lines, receipts, allocations) with guards.
 3. Migration B: permissions and the *Accountant* and *Finance manager* role templates.
 4. `@algonova/finance`: posting service, manual journals, reversal, periods, deferrals, invoices, credit notes, receipts, allocation, provisioning of the chart template.
