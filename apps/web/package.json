@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@algonova/collaboration": "workspace:*",
+    "@algonova/finance": "workspace:*",
     "@algonova/i18n": "workspace:*",
     "@algonova/identity": "workspace:*",
     "@algonova/kernel": "workspace:*",

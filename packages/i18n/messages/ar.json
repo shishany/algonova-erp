@@ -64,7 +64,9 @@
       "deals": "الصفقات",
       "agreements": "الاتفاقيات",
       "requests": "الطلبات",
-      "jobs": "المهام"
+      "jobs": "المهام",
+      "invoices": "الفواتير",
+      "journal": "قيود اليومية"
     },
     "companyNames": {
       "sa": "Algonova — السعودية",

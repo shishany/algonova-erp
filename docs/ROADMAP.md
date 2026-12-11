@@ -11,7 +11,7 @@ Every phase follows the build sequence in `docs/architecture.md` §12. Each phas
 | 02 | Kernel, identity and shell | Local Supabase (CLI on Docker) wiring, the `core` schema, companies and branches, users, roles, permissions, audit, command bus, signed-in branded shell | Staff sign in to the branded shell and switch between the three Algonova companies | 🔨 in review |
 | 03 | Engine | Metadata (screens as data), workflow engine, numbering, collaboration, notifications, approvals inbox | One sample screen runs entirely from definitions, with approval and numbering; the 202 Triosuite workflows pass the parity test | ✅ |
 | 04 | Master data and Algonova operations | Parties, products and services, organisation, then the Tracker's CRM, agreements, renewals, jobs, commission and Conformity Advisory | The Tracker is retired with all data moved | 🔨 built; Conformity data imported and reconciled; gate open (owner review) |
-| 05 | Finance | Ledger and posting, invoicing (ZATCA Phase 2 deferred, ADR-0002), VAT, cash and banks, budgets, fixed assets | Algonova's books for one month run on the platform in parallel with Zoho Books | — |
+| 05 | Finance | Ledger and posting, invoicing (ZATCA Phase 2 deferred, ADR-0002), VAT, cash and banks, budgets, fixed assets | Algonova's books for one month run on the platform in parallel with Zoho Books | 🔨 first slice built: ledger, posting, invoicing and receivables; the rest open |
 | 06 | Supply chain | Purchasing, inventory, warehouses | A technology resale deal runs from quote to purchase, receipt, invoice and margin | — |
 | 07 | People | HR, time off, payroll, GOSI, Mudad, end of service, self service | Algonova's payroll runs and posts from the platform | — |
 | 08 | Service and insight | Projects, helpdesk, field service, contact centre, dashboards | Managed-IT tickets and the owner's weekly review run on the platform | — |
@@ -32,6 +32,8 @@ The catalogue's **Shows as** column says how each module appears to people (ADR-
 | solution label | An industry solution that a client solution is labelled with (for example Conformity Advisory, Gym) |
 
 ## Log
+
+- **2026-12-12** — Phase 05, first slice: the `ledger` and `ar` schemas, the posting service (balanced, idempotent, periods per module group, reversal only), manual journals, deferrals, invoices, credit notes, receipts, allocation with realised difference, a 19-account chart template, and invoice and journal entry pages; 18 new database tests. The Group context, the ADR-0010 design refresh and eight of the ten finance specifications are not built (`docs/progress/phase-05.md`).
 
 - **2026-12-09** — Phase 04, Tracker import and object pages: the Conformity Advisory registers (100 clients, 99 linked contacts, 3 agreements, 9 requests, 20 jobs) are imported through the commands and reconciled with no rejected client and no duplicate VAT or CR (`docs/progress/phase-04-tracker-reconciliation.md`, counts only; the export stays outside the repository); party, deal, agreement, request and job have list and object pages drawn from screen definitions, checked in English and Arabic; 82 database tests. The gate stays open until the owner reviews the reconciliation.
 

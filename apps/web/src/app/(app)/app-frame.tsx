@@ -83,6 +83,14 @@ export function AppFrame({
       ],
     },
     {
+      id: 'finance',
+      label: t('groups.finance'),
+      items: [
+        { id: 'invoices', label: t('items.invoices'), href: '/invoices', icon: FileSignature },
+        { id: 'journal', label: t('items.journal'), href: '/journal', icon: ListChecks },
+      ],
+    },
+    {
       id: 'organisation',
       label: t('groups.organisation'),
       items: [
@@ -96,6 +104,8 @@ export function AppFrame({
     ['/parties', 'parties'],
     ['/deals', 'deals'],
     ['/agreements', 'agreements'],
+    ['/invoices', 'invoices'],
+    ['/journal', 'journal'],
     ['/requests', 'requests'],
     ['/jobs', 'jobs'],
     ['/approvals', 'approvals'],

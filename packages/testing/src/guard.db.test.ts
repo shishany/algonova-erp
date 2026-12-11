@@ -11,7 +11,7 @@ const q = async <T extends object>(sql: string, params: unknown[] = []) =>
 const TABLES = `
   select c.oid, n.nspname as schema, c.relname as name, c.relrowsecurity as rls, obj_description(c.oid) as comment
   from pg_class c join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity') and c.relkind in ('r', 'p') and not c.relispartition`;
+  where n.nspname in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity', 'ledger', 'ar') and c.relkind in ('r', 'p') and not c.relispartition`;
 
 describe('guard tests', () => {
   it('1. every company table has the standard columns with the right types', async () => {
@@ -77,7 +77,7 @@ describe('guard tests', () => {
       privilege_type: string;
     }>(
       `select table_schema, table_name, grantee, privilege_type from information_schema.role_table_grants
-       where table_schema in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity') and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
+       where table_schema in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity', 'ledger', 'ar') and grantee in ('anon', 'authenticated', 'service_role', 'PUBLIC')
          and privilege_type in ('DELETE', 'TRUNCATE')`,
     );
     expect(grants).toEqual([]);
@@ -99,7 +99,7 @@ describe('guard tests', () => {
               c.confrelid::regclass::text as frel,
               array(select a.attname::text from unnest(c.confkey) with ordinality u(k, o) join pg_attribute a on a.attrelid = c.confrelid and a.attnum = u.k order by u.o) as fcols
        from pg_constraint c join pg_namespace n on n.oid = c.connamespace
-       where c.contype = 'f' and n.nspname in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity')`,
+       where c.contype = 'f' and n.nspname in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity', 'ledger', 'ar')`,
     );
     expect(fks.length).toBeGreaterThan(10);
     for (const fk of fks) {
@@ -155,7 +155,7 @@ describe('guard tests', () => {
   it('6. no real, double precision or money column exists', async () => {
     const bad = await q(
       `select table_name, column_name, data_type from information_schema.columns
-       where table_schema in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity') and (data_type in ('real', 'double precision', 'money') or udt_name = 'money')`,
+       where table_schema in ('core', 'audit', 'meta', 'numbering', 'workflow', 'collab', 'notify', 'sample', 'masterdata', 'org', 'tax', 'crm', 'agreements', 'work', 'commission', 'conformity', 'ledger', 'ar') and (data_type in ('real', 'double precision', 'money') or udt_name = 'money')`,
     );
     expect(bad).toEqual([]);
   });
