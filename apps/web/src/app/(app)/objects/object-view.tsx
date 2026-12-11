@@ -24,6 +24,8 @@ const LIST_PATH: Record<ObjectKind, string> = {
   agreement: '/agreements',
   request: '/requests',
   job: '/jobs',
+  invoice: '/invoices',
+  entry: '/journal',
 };
 const VARIANT = {
   primary: 'primary',

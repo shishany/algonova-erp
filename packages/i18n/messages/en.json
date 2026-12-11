@@ -64,7 +64,9 @@
       "deals": "Deals",
       "agreements": "Agreements",
       "requests": "Requests",
-      "jobs": "Jobs"
+      "jobs": "Jobs",
+      "invoices": "Invoices",
+      "journal": "Journal entries"
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",

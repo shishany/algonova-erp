@@ -2,6 +2,7 @@ import 'server-only';
 import { getPool, withActor, type Actor } from '@algonova/kernel';
 import '@algonova/masterdata';
 import '@algonova/operations';
+import '@algonova/finance';
 import { queryRecords, registry, resolveForActor, type ResolvedScreen } from '@algonova/metadata';
 import type { Locale } from '@algonova/i18n/config';
 
@@ -9,7 +10,7 @@ import type { Locale } from '@algonova/i18n/config';
 // returns only the fields this person may see; this file adds what a page needs around them: names for links, the
 // value-list labels, and the related tables. Plain data only, so the client component can render it in either language.
 
-export type ObjectKind = 'party' | 'deal' | 'agreement' | 'request' | 'job';
+export type ObjectKind = 'party' | 'deal' | 'agreement' | 'request' | 'job' | 'invoice' | 'entry';
 
 export const OBJECTS: Record<ObjectKind, { entity: string; list: string; object: string; path: string }> = {
   party: {
@@ -32,6 +33,13 @@ export const OBJECTS: Record<ObjectKind, { entity: string; list: string; object:
     path: '/requests',
   },
   job: { entity: 'work.job', list: 'work.job.list', object: 'work.job.object', path: '/jobs' },
+  invoice: { entity: 'ar.invoice', list: 'ar.invoice.list', object: 'ar.invoice.object', path: '/invoices' },
+  entry: {
+    entity: 'ledger.entry',
+    list: 'ledger.entry.list',
+    object: 'ledger.entry.object',
+    path: '/journal',
+  },
 };
 const PATH_OF_ENTITY: Record<string, string> = Object.fromEntries(
   Object.values(OBJECTS).map((o) => [o.entity, o.path]),
@@ -122,6 +130,7 @@ const EXTRA_LISTS = [
   'agreements.agreement.status',
   'work.request.status',
   'work.job.status',
+  'ar.invoice.status',
 ];
 function listsOf(screen: ResolvedScreen, locale: Locale): Record<string, Option[]> {
   const lists: Record<string, Option[]> = {};
@@ -316,6 +325,48 @@ async function relatedOf(c: Client, kind: ObjectKind, id: string, record: Row): 
         subject: r.subject as string,
         fee: money(r.fee, r.currency),
         status: { choice: r.status as string, list: 'work.job.status' },
+      })),
+    });
+  }
+  if (kind === 'invoice') {
+    const lines = await c.query(
+      'select line_no, description, quantity, unit_price, net, tax_code, tax_rate, tax_amount from ar.invoice_line where invoice_id=$1 and active order by line_no',
+      [id],
+    );
+    out.push({
+      key: 'lines',
+      title: t('Lines', 'البنود'),
+      columns: [
+        { key: 'description', label: t('Description', 'الوصف') },
+        { key: 'net', label: t('Net', 'الصافي') },
+        { key: 'tax', label: t('VAT', 'الضريبة') },
+      ],
+      rows: lines.rows.map((r) => ({
+        description: r.description as string,
+        net: money(r.net, record.currency),
+        tax: money(r.tax_amount, record.currency),
+      })),
+    });
+  }
+  if (kind === 'entry') {
+    const lines = await c.query(
+      'select l.line_no, a.code, a.name_en, a.name_ar, l.debit, l.credit from ledger.line l join ledger.account a on a.company_id=l.company_id and a.id=l.account_id where l.entry_id=$1 order by l.line_no',
+      [id],
+    );
+    out.push({
+      key: 'lines',
+      title: t('Lines', 'البنود'),
+      columns: [
+        { key: 'account', label: t('Account', 'الحساب') },
+        { key: 'debit', label: t('Debit', 'مدين') },
+        { key: 'credit', label: t('Credit', 'دائن') },
+      ],
+      rows: lines.rows.map((r) => ({
+        account: {
+          t: t(`${r.code as string} ${r.name_en as string}`, `${r.code as string} ${r.name_ar as string}`),
+        },
+        debit: Number(r.debit) > 0 ? money(r.debit, 'SAR') : null,
+        credit: Number(r.credit) > 0 ? money(r.credit, 'SAR') : null,
       })),
     });
   }

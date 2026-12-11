@@ -25,6 +25,7 @@
     "db:fresh": "pnpm db:reset && node scripts/create-staff.mjs",
     "db:engine": "vitest run --config vitest.engine.config.ts",
     "db:operations": "vitest run --config vitest.operations.config.ts",
+    "db:finance": "vitest run --config vitest.finance.config.ts",
     "db:import-tracker": "vitest run --config vitest.import.config.ts"
   },
   "devDependencies": {

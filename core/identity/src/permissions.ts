@@ -83,6 +83,18 @@ const objects = [
     en: 'conformity reference data',
     ar: 'بيانات المطابقة المرجعية',
   },
+  // Phase 05 finance (migration 20261211100100).
+  { module: 'ledger', object: 'group_account', en: 'group accounts', ar: 'الحسابات المجمعة' },
+  { module: 'ledger', object: 'account', en: 'accounts', ar: 'الحسابات' },
+  { module: 'ledger', object: 'journal_type', en: 'journal types', ar: 'أنواع القيود' },
+  { module: 'ledger', object: 'setting', en: 'ledger settings', ar: 'إعدادات الأستاذ' },
+  { module: 'ledger', object: 'posting_rule', en: 'posting rules', ar: 'قواعد الترحيل' },
+  { module: 'ledger', object: 'period', en: 'periods', ar: 'الفترات' },
+  { module: 'ledger', object: 'entry', en: 'journal entries', ar: 'قيود اليومية' },
+  { module: 'ledger', object: 'deferral', en: 'deferral schedules', ar: 'جداول التأجيل' },
+  { module: 'ar', object: 'invoice', en: 'invoices', ar: 'الفواتير' },
+  { module: 'ar', object: 'receipt', en: 'receipts', ar: 'سندات القبض' },
+  { module: 'ar', object: 'allocation', en: 'receipt allocations', ar: 'تخصيص سندات القبض' },
 ] as const;
 
 const actions = [
@@ -135,6 +147,21 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameEn: 'Administer verified conformity records',
     nameAr: 'إدارة سجلات المطابقة الموثقة',
   },
+  { key: 'ledger.entry.post_manual', nameEn: 'Post manual journals', nameAr: 'ترحيل قيود يدوية' },
+  {
+    key: 'ledger.entry.approve',
+    nameEn: 'Approve large manual journals',
+    nameAr: 'اعتماد القيود اليدوية الكبيرة',
+  },
+  { key: 'ledger.entry.reverse', nameEn: 'Reverse journal entries', nameAr: 'عكس قيود اليومية' },
+  {
+    key: 'ledger.period.post_soft_closed',
+    nameEn: 'Post into soft-closed periods',
+    nameAr: 'الترحيل في الفترات المقفلة مبدئيا',
+  },
+  { key: 'ledger.period.close', nameEn: 'Soft-close and close periods', nameAr: 'إقفال الفترات' },
+  { key: 'ledger.period.reopen', nameEn: 'Reopen closed periods', nameAr: 'إعادة فتح الفترات المقفلة' },
+  { key: 'ar.receipt.reverse', nameEn: 'Reverse receipts', nameAr: 'عكس سندات القبض' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

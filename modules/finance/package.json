@@ -1,0 +1,30 @@
+{
+  "name": "@algonova/finance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@algonova/kernel": "workspace:*",
+    "@algonova/numbering": "workspace:*",
+    "@algonova/masterdata": "workspace:*",
+    "pg": "8.23.1",
+    "zod": "4.6.7",
+    "@algonova/metadata": "workspace:*"
+  },
+  "devDependencies": {
+    "@algonova/eslint-config": "workspace:*",
+    "@types/node": "22.19.1",
+    "eslint": "9.39.1",
+    "@algonova/testing": "workspace:*",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "@types/pg": "8.23.1"
+  }
+}
