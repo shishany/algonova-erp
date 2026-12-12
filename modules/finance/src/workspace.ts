@@ -8,7 +8,12 @@ export interface WorkspaceClient {
 export interface WorkspaceFigures {
   baseCurrency: string;
   computedAt: string;
-  receivables: { outstanding: string; overdue: string; overdueCount: number; top: { label: string; value: string }[] } | null;
+  receivables: {
+    outstanding: string;
+    overdue: string;
+    overdueCount: number;
+    top: { label: string; value: string }[];
+  } | null;
   revenueThisMonth: string | null;
   costThisMonth: string | null;
   periodsOpen: { open: number; total: number } | null;
@@ -19,8 +24,8 @@ export async function workspaceFigures(c: WorkspaceClient, companyId: string): P
   const q = async <T extends Record<string, unknown>>(sql: string, p: unknown[] = []) =>
     (await c.query(sql, p)).rows as T[];
   const can = async (key: string) =>
-    ((await q<{ ok: boolean }>('select core.has_permission($1,$2) as ok', [companyId, key]))[0]?.ok ?? false) ===
-    true;
+    ((await q<{ ok: boolean }>('select core.has_permission($1,$2) as ok', [companyId, key]))[0]?.ok ??
+      false) === true;
   const base = (
     await q<{ c: string; today: string }>(
       `select base_currency::text as c, ((now() at time zone 'Asia/Riyadh')::date)::text as today from core.company where id = $1`,
@@ -149,7 +154,10 @@ export async function groupFigures(c: WorkspaceClient, parentId: string): Promis
     costReporting: (x.cost_reporting as string | null) ?? null,
   }));
   const first = r[0];
-  const dates = rows.map((x) => x.rateDate).filter((d): d is string => d !== null).sort();
+  const dates = rows
+    .map((x) => x.rateDate)
+    .filter((d): d is string => d !== null)
+    .sort();
   return {
     reportingCurrency: rows[0]?.reportingCurrency ?? '',
     rateDate: dates[0] ?? null,

@@ -35,7 +35,9 @@ export function FinanceView(props: Props) {
           description={tg('subtitle', { currency: cur })}
           actions={
             <>
-              <StatusPill tone="info">{tg('rateDate', { date: g.rateDate ? formatDate(g.rateDate, { locale }) : '—' })}</StatusPill>
+              <StatusPill tone="info">
+                {tg('rateDate', { date: g.rateDate ? formatDate(g.rateDate, { locale }) : '—' })}
+              </StatusPill>
               <StatusPill tone="warning">{tg('provisional')}</StatusPill>
             </>
           }
@@ -67,11 +69,19 @@ export function FinanceView(props: Props) {
                 {g.rows.map((r) => (
                   <tr key={r.code}>
                     <td className="py-2 pe-4">{label(r)}</td>
-                    <td className="num py-2 pe-4 text-end">{r.owedReporting ? money(r.owedReporting, cur) : tg('noRate')}</td>
-                    <td className="num py-2 pe-4 text-end">{r.overdueReporting ? money(r.overdueReporting, cur) : tg('noRate')}</td>
-                    <td className="num py-2 pe-4 text-end">{r.revenueReporting ? money(r.revenueReporting, cur) : tg('noRate')}</td>
+                    <td className="num py-2 pe-4 text-end">
+                      {r.owedReporting ? money(r.owedReporting, cur) : tg('noRate')}
+                    </td>
+                    <td className="num py-2 pe-4 text-end">
+                      {r.overdueReporting ? money(r.overdueReporting, cur) : tg('noRate')}
+                    </td>
+                    <td className="num py-2 pe-4 text-end">
+                      {r.revenueReporting ? money(r.revenueReporting, cur) : tg('noRate')}
+                    </td>
                     <td className="num py-2 text-end">
-                      {r.rate ? `1 ${r.baseCurrency} = ${formatNumber(r.rate, { locale })} ${cur}` : tg('noRate')}
+                      {r.rate
+                        ? `1 ${r.baseCurrency} = ${formatNumber(r.rate, { locale })} ${cur}`
+                        : tg('noRate')}
                     </td>
                   </tr>
                 ))}
@@ -89,7 +99,9 @@ export function FinanceView(props: Props) {
   const noRights = (title: string, info?: string) => (
     <WorkCard key={title} title={title} info={info} state="empty" stateText={t('noRights')} />
   );
-  const later = (title: string) => <WorkCard key={title} title={title} state="empty" stateText={t('notBuilt')} />;
+  const later = (title: string) => (
+    <WorkCard key={title} title={title} state="empty" stateText={t('notBuilt')} />
+  );
   const updated = t('updated', { time: time(f.computedAt) });
   return (
     <div className="flex flex-col gap-6">
@@ -114,7 +126,9 @@ export function FinanceView(props: Props) {
             label={t('owed')}
             value={money(recv.outstanding, cur)}
             tone={Number(recv.overdue) > 0 ? 'danger' : 'success'}
-            deltaText={Number(recv.overdue) > 0 ? t('overdue', { amount: money(recv.overdue, cur) }) : t('overdueNone')}
+            deltaText={
+              Number(recv.overdue) > 0 ? t('overdue', { amount: money(recv.overdue, cur) }) : t('overdueNone')
+            }
             action={
               recv.overdueCount > 0
                 ? {
@@ -148,7 +162,11 @@ export function FinanceView(props: Props) {
               open: formatNumber(f.periodsOpen.open, { locale }),
               total: formatNumber(f.periodsOpen.total, { locale }),
             })}
-            targetPct={f.periodsOpen.total ? ((f.periodsOpen.total - f.periodsOpen.open) / f.periodsOpen.total) * 100 : 0}
+            targetPct={
+              f.periodsOpen.total
+                ? ((f.periodsOpen.total - f.periodsOpen.open) / f.periodsOpen.total) * 100
+                : 0
+            }
             targetLabel={t('closeInfo')}
           />
         ) : (

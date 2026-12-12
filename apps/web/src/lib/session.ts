@@ -52,9 +52,7 @@ async function groupParent(session: Session, companyIds: string[]): Promise<stri
  * is set when the person holds the group permission; `inGroup` when they chose the Group (consolidation.md §3.1). In
  * the Group context `current` is the parent company, whose currency is the reporting currency.
  */
-export async function getCurrentCompany(
-  session: Session,
-): Promise<{
+export async function getCurrentCompany(session: Session): Promise<{
   companies: MyCompany[];
   current: MyCompany | null;
   group: { parentId: string } | null;
@@ -63,7 +61,10 @@ export async function getCurrentCompany(
   const companies = await listMyCompanies(session.actor);
   const jar = await cookies();
   const wanted = jar.get(COMPANY_COOKIE)?.value;
-  const parentId = await groupParent(session, companies.map((c) => c.id));
+  const parentId = await groupParent(
+    session,
+    companies.map((c) => c.id),
+  );
   const group = parentId ? { parentId } : null;
   const inGroup = wanted === GROUP_CHOICE && group !== null;
   const current =

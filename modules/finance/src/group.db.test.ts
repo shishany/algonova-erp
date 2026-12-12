@@ -15,7 +15,10 @@ let jordanAdmin: TestUser; // administrator of Jordan, no group permission
 let saAdmin: TestUser;
 
 beforeAll(async () => {
-  viewer = await createUser({ label: 'g-viewer', memberships: [{ company: COMPANY.sa, roles: ['group_viewer'] }] });
+  viewer = await createUser({
+    label: 'g-viewer',
+    memberships: [{ company: COMPANY.sa, roles: ['group_viewer'] }],
+  });
   saAdmin = await createUser({
     label: 'g-admin',
     memberships: [{ company: COMPANY.sa, roles: ['company_administrator'] }],
@@ -35,12 +38,13 @@ describe('Group context', () => {
   it('shows the Group to a holder of the group permission, as one row per company in the parent currency', async () => {
     const ids = await as<{ ids: string[] }>(viewer, COMPANY.sa, 'select core.my_group_ids() as ids');
     expect(ids[0]!.ids).toEqual([COMPANY.sa]);
-    const rows = await as<{ code: string; reporting_currency: string; rate: string; revenue_reporting: string | null; provisional: boolean }>(
-      viewer,
-      COMPANY.sa,
-      'select * from consol.group_overview($1)',
-      [COMPANY.sa],
-    );
+    const rows = await as<{
+      code: string;
+      reporting_currency: string;
+      rate: string;
+      revenue_reporting: string | null;
+      provisional: boolean;
+    }>(viewer, COMPANY.sa, 'select * from consol.group_overview($1)', [COMPANY.sa]);
     expect(rows.map((r) => r.code).sort()).toEqual(['ALG-JO', 'ALG-OM', 'ALG-SA']);
     expect(rows.every((r) => r.reporting_currency === 'SAR')).toBe(true);
     const jo = rows.find((r) => r.code === 'ALG-JO')!;
@@ -52,8 +56,12 @@ describe('Group context', () => {
   it('hides the Group from everyone else and refuses the call', async () => {
     const ids = await as<{ ids: string[] }>(saAdmin, COMPANY.sa, 'select core.my_group_ids() as ids');
     expect(ids[0]!.ids).toEqual([]);
-    await expect(as(saAdmin, COMPANY.sa, 'select * from consol.group_overview($1)', [COMPANY.sa])).rejects.toThrow();
-    await expect(as(jordanAdmin, COMPANY.jo, 'select * from consol.group_overview($1)', [COMPANY.sa])).rejects.toThrow();
+    await expect(
+      as(saAdmin, COMPANY.sa, 'select * from consol.group_overview($1)', [COMPANY.sa]),
+    ).rejects.toThrow();
+    await expect(
+      as(jordanAdmin, COMPANY.jo, 'select * from consol.group_overview($1)', [COMPANY.sa]),
+    ).rejects.toThrow();
   });
 
   it('gives a group user no access to a company they do not belong to', async () => {
@@ -76,10 +84,12 @@ describe('Group context', () => {
       ])
     ).rows[0]!.id;
     await expect(
-      as(saAdmin, COMPANY.sa, `insert into core.role_permission (company_id, role_id, permission_key) values ($1,$2,'consol.group.view')`, [
+      as(
+        saAdmin,
         COMPANY.sa,
-        role,
-      ]),
+        `insert into core.role_permission (company_id, role_id, permission_key) values ($1,$2,'consol.group.view')`,
+        [COMPANY.sa, role],
+      ),
     ).rejects.toThrow();
     const n = await adminPool().query<{ n: string }>(
       `select count(*)::text as n from audit.command_log where command = 'consol.group.view' and user_id = $1`,

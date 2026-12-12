@@ -206,7 +206,9 @@ export function AppFrame({
           />
         }
       >
-        {current && inGroup && !GROUP_PAGES.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) ? (
+        {current &&
+        inGroup &&
+        !GROUP_PAGES.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) ? (
           <EmptyState icon={Building2} title={t('groupPickCompany')} text={t('groupPickCompanyText')} />
         ) : current ? (
           children
