@@ -33,6 +33,17 @@ export interface KpiCardProps {
   className?: string;
   /** Optional icon shown in the corner. */
   icon?: React.ReactNode;
+  /** At most one action, e.g. "Chase 12" (ADR-0010). Runs from the card without leaving the page. */
+  action?: { label: string; onClick: () => void };
+  /** Progress toward a target, 0 to 100 (values above 100 fill the bar). Shown with `targetLabel`. */
+  targetPct?: number;
+  targetLabel?: string;
+  /** The top rows behind the card, opened in place. Rows are already formatted by the caller. */
+  peek?: { label: string; value: string }[];
+  /** Words for the peek toggle, already translated. */
+  peekLabel?: string;
+  /** When the figure was computed, already formatted ("Updated 09:15"). */
+  computedAt?: string;
 }
 
 /** KPI card (adapted from executive-intelligence): label, value, comparison pill and sparkline. */
@@ -46,7 +57,14 @@ export function KpiCard({
   loading,
   className,
   icon,
+  action,
+  targetPct,
+  targetLabel,
+  peek,
+  peekLabel,
+  computedAt,
 }: KpiCardProps) {
+  const [open, setOpen] = React.useState(false);
   const TrendIcon = trend === 'down' ? TrendingDown : TrendingUp;
   return (
     <div
@@ -86,6 +104,61 @@ export function KpiCard({
             )}
             {spark ? <Sparkline points={spark} className={stroke[tone]} /> : null}
           </div>
+          {targetPct !== undefined ? (
+            <div className="flex flex-col gap-1">
+              <div
+                className="h-1.5 overflow-hidden rounded-pill bg-neutral-bg"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(100, Math.max(0, Math.round(targetPct)))}
+                aria-label={targetLabel ?? label}
+              >
+                <div
+                  className={cn('h-full rounded-pill', targetPct > 100 ? 'bg-danger' : 'bg-primary')}
+                  style={{ inlineSize: `${Math.min(100, Math.max(0, targetPct))}%` }}
+                />
+              </div>
+              {targetLabel ? <span className="text-xs text-ink-muted">{targetLabel}</span> : null}
+            </div>
+          ) : null}
+          {action || peek?.length || computedAt ? (
+            <div className="flex items-center justify-between gap-2">
+              {peek?.length ? (
+                <button
+                  type="button"
+                  className="rounded-pill px-2 text-xs font-semibold text-primary-strong hover:bg-primary-tint focus-visible:outline-none focus-visible:shadow-focus"
+                  aria-expanded={open}
+                  onClick={() => setOpen((o) => !o)}
+                >
+                  {peekLabel ?? label}
+                </button>
+              ) : computedAt ? (
+                <span className="text-xs text-ink-muted">{computedAt}</span>
+              ) : (
+                <span />
+              )}
+              {action ? (
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center rounded-pill bg-primary-tint px-3 text-sm font-semibold text-primary-strong hover:bg-hover focus-visible:outline-none focus-visible:shadow-focus"
+                  onClick={action.onClick}
+                >
+                  {action.label}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {open && peek?.length ? (
+            <ul className="flex flex-col divide-y divide-line-soft border-t border-line-soft text-sm">
+              {peek.map((r) => (
+                <li key={r.label} className="flex items-center justify-between gap-2 py-1.5">
+                  <span className="min-w-0 truncate text-ink-2">{r.label}</span>
+                  <span className="num shrink-0 text-ink">{r.value}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </>
       )}
     </div>

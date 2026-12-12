@@ -162,6 +162,12 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'ledger.period.close', nameEn: 'Soft-close and close periods', nameAr: 'إقفال الفترات' },
   { key: 'ledger.period.reopen', nameEn: 'Reopen closed periods', nameAr: 'إعادة فتح الفترات المقفلة' },
   { key: 'ar.receipt.reverse', nameEn: 'Reverse receipts', nameAr: 'عكس سندات القبض' },
+  { key: 'consol.group.view', nameEn: 'See the Group context', nameAr: 'عرض سياق المجموعة' },
+  {
+    key: 'consol.group.drill',
+    nameEn: 'Drill from group figures to entries',
+    nameAr: 'التعمق من أرقام المجموعة إلى القيود',
+  },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

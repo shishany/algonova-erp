@@ -35,13 +35,16 @@ export function CompanySwitcher({
   activeId,
   onSelect,
   labels,
+  group,
 }: {
   companies: CompanyOption[];
   activeId: string;
   onSelect: (id: string) => void;
   labels: { switchCompany: string; companies: string };
+  /** The Group choice (consolidation.md §3.1): present only for people who hold the group permission. */
+  group?: CompanyOption;
 }) {
-  const active = companies.find((c) => c.id === activeId);
+  const active = group && activeId === group.id ? group : companies.find((c) => c.id === activeId);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -63,6 +66,12 @@ export function CompanySwitcher({
               {c.name}
             </DropdownMenuRadioItem>
           ))}
+          {group ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioItem value={group.id}>{group.name}</DropdownMenuRadioItem>
+            </>
+          ) : null}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

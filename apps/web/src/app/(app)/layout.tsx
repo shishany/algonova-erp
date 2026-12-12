@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 /** Everything behind sign-in. The middleware already sent users without two-factor away; this checks again. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
-  const [{ companies, current }, profile] = await Promise.all([
+  const [{ companies, current, group, inGroup }, profile] = await Promise.all([
     getCurrentCompany(session),
     getMyProfile(session.actor),
   ]);
@@ -25,6 +25,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppFrame
       companies={companies}
       currentId={current?.id ?? null}
+      hasGroup={group !== null}
+      inGroup={inGroup}
       user={{
         email: session.email ?? '',
         nameEn: profile?.displayNameEn ?? '',

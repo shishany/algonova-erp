@@ -42,6 +42,7 @@ import {
   Field,
   Input,
   KpiCard,
+  SplitCreateButton,
   Label,
   Logo,
   PageHeader,
@@ -520,6 +521,16 @@ export function StyleguideSections() {
             <Button variant="link">{t('buttons.link')}</Button>
             <Button variant="danger">{t('buttons.danger')}</Button>
             <Button variant="accent">{t('buttons.accent')}</Button>
+            <Button variant="soft">{t('buttons.soft')}</Button>
+            <Button variant="next">{t('buttons.next')}</Button>
+            <Button variant="quiet">{t('buttons.quiet')}</Button>
+            <SplitCreateButton
+              menuLabel={t('buttons.splitMore')}
+              options={[
+                { key: 'invoice', label: t('buttons.splitCreate'), onSelect: () => undefined },
+                { key: 'journal', label: t('buttons.splitJournal'), onSelect: () => undefined },
+              ]}
+            />
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="primary" size="sm">
