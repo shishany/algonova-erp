@@ -4,6 +4,10 @@ import { isLocale, type Locale } from '@algonova/i18n/config';
 export const LOCALE_COOKIE = 'ALGONOVA_LOCALE';
 export const THEME_COOKIE = 'ALGONOVA_THEME';
 export const DIR_COOKIE = 'ALGONOVA_DIR';
+/** `collapsed` when the sidebar shows icons only. */
+export const SIDEBAR_COOKIE = 'ALGONOVA_SIDEBAR';
+/** The module last worked in, kept in the sidebar on cross-module screens. */
+export const MODULE_COOKIE = 'ALGONOVA_MODULE';
 
 export type Theme = 'light' | 'dark';
 export type Dir = 'ltr' | 'rtl';
