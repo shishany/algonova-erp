@@ -1,161 +1,29 @@
 import { CommandError, defineCommand, type CommandContext } from '@algonova/kernel';
-import { issueNumber } from '@algonova/numbering';
 import { lookupRate, one, rows, today } from '@algonova/masterdata';
 import type pg from 'pg';
 import { z } from 'zod';
+import { provisionTax } from './tax';
+import {
+  GROUPS,
+  SERIES,
+  baseCurrency,
+  calc,
+  decimalsOf,
+  draw,
+  iso,
+  money,
+  postEntry,
+  posting,
+  resolve,
+  uuid,
+  type PostLine,
+} from './posting';
 
 // Phase 05 finance commands: the general ledger (posting service, manual journals, reversal, periods, deferrals) and
 // invoicing and receivables (invoices, credit notes, receipts, allocation). Every write is a command; finance modules write
 // entries only through `ledger.post`, in the same transaction as their own document (general-ledger.md §3.2).
 
-const uuid = z.string().uuid();
-const iso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const money = z.string().regex(/^\d+(\.\d{1,4})?$/);
-const GROUPS = ['ledger', 'ar', 'ap', 'assets', 'banks'] as const;
-
-export const SERIES = {
-  journal: 'ledger.entry',
-  reversal: 'ledger.reversal',
-  invoice: 'ar.invoice',
-  creditNote: 'ar.credit_note',
-  receipt: 'ar.receipt',
-} as const;
-
-const draw = async (ctx: CommandContext, series: string, docDate: string) =>
-  (await issueNumber(ctx, { series, documentType: series, documentId: null, docDate })).number;
-
-// Exact decimal helpers: amounts travel as strings and are computed in the database (numeric), never as floats.
-const calc = async (ctx: CommandContext, expr: string, params: unknown[]) =>
-  (await one<{ v: string }>(ctx, `select (${expr})::text as v`, params)).v;
-const decimalsOf = async (ctx: CommandContext, currency: string) =>
-  (await one<{ d: number }>(ctx, 'select decimals::int as d from core.currency where code = $1', [currency]))
-    .d;
-const baseCurrency = async (ctx: CommandContext) =>
-  (
-    await one<{ c: string }>(ctx, 'select base_currency::text as c from core.company where id = $1', [
-      ctx.companyId,
-    ])
-  ).c;
-
-export interface PostLine {
-  accountId: string;
-  debit?: string;
-  credit?: string;
-  currency?: string;
-  amountTx?: string;
-  rateToBase?: string;
-  rateDate?: string;
-  rateSource?: string;
-  costCentreId?: string;
-  businessLineId?: string;
-  projectId?: string;
-  partyId?: string;
-  productId?: string;
-  branchId?: string;
-  taxCode?: string;
-  description?: string;
-}
-
-export interface PostRequest {
-  journalType: string;
-  entryDate: string;
-  group: (typeof GROUPS)[number];
-  sourceType: string;
-  sourceId?: string;
-  sourceVersion?: number;
-  memo?: string;
-  lines: PostLine[];
-}
-
-/** The posting service. Idempotent per (source type, id, version); a refusal rolls the whole command back. */
-export async function postEntry(ctx: CommandContext, r: PostRequest): Promise<string> {
-  const version = r.sourceVersion ?? 1;
-  if (r.sourceId) {
-    const ex = await rows<{ id: string }>(
-      ctx,
-      'select id from ledger.entry where company_id=$1 and source_type=$2 and source_id=$3 and source_version=$4',
-      [ctx.companyId, r.sourceType, r.sourceId, version],
-    );
-    if (ex[0]) return ex[0].id;
-  }
-  const jt = await one<{ series_key: string }>(
-    ctx,
-    'select series_key from ledger.journal_type where company_id=$1 and key=$2 and active',
-    [ctx.companyId, r.journalType],
-  );
-  const number = await draw(ctx, jt.series_key, r.entryDate);
-  const lines = r.lines.map((l) => ({
-    account_id: l.accountId,
-    debit: l.debit ?? '0',
-    credit: l.credit ?? '0',
-    currency: l.currency,
-    amount_tx: l.amountTx,
-    rate_to_base: l.rateToBase,
-    rate_date: l.rateDate,
-    rate_source: l.rateSource,
-    cost_centre_id: l.costCentreId,
-    business_line_id: l.businessLineId,
-    project_id: l.projectId,
-    party_id: l.partyId,
-    product_id: l.productId,
-    branch_id: l.branchId,
-    tax_code: l.taxCode,
-    description: l.description,
-  }));
-  try {
-    return (
-      await one<{ id: string }>(ctx, 'select ledger.post($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) as id', [
-        ctx.companyId,
-        r.journalType,
-        number,
-        r.entryDate,
-        r.group,
-        r.sourceType,
-        r.sourceId ?? null,
-        version,
-        r.memo ?? null,
-        JSON.stringify(lines),
-      ])
-    ).id;
-  } catch (e) {
-    throw posting(e);
-  }
-}
-
-/** Posting failures are the document's mistake, not a crash: they come back as a validation message. */
-function posting(e: unknown): unknown {
-  const err = e as { code?: string; message?: string };
-  if (err.code === 'P0001' || err.code === '23514' || err.code === 'P0002' || err.code === '42501')
-    return new CommandError(
-      err.code === '42501' ? 'forbidden' : 'validation',
-      err.message ?? 'Posting refused',
-    );
-  return e;
-}
-
-async function resolve(
-  ctx: CommandContext,
-  event: string,
-  role: string,
-  on: string,
-  taxCode?: string,
-  businessLineId?: string,
-): Promise<string> {
-  try {
-    return (
-      await one<{ id: string }>(ctx, 'select ledger.resolve_account($1,$2,$3,$4,$5,$6) as id', [
-        ctx.companyId,
-        event,
-        role,
-        on,
-        taxCode ?? null,
-        businessLineId ?? null,
-      ])
-    ).id;
-  } catch (e) {
-    throw posting(e);
-  }
-}
+export * from './posting';
 
 // ===============================================================================================================
 // Chart of accounts and periods
@@ -1081,6 +949,7 @@ const CHART: Array<
   ['1500', 'Fixed assets', 'الأصول الثابتة', 'asset'],
   ['2100', 'Accounts payable', 'ذمم الموردين الدائنة', 'liability', 'ap', true],
   ['2200', 'Output VAT', 'ضريبة القيمة المضافة المخرجات', 'liability'],
+  ['2210', 'VAT payable to the authority', 'ضريبة القيمة المضافة المستحقة للهيئة', 'liability'],
   ['2300', 'Deferred revenue', 'إيرادات مؤجلة', 'liability'],
   ['3100', 'Capital', 'رأس المال', 'equity'],
   ['3200', 'Retained earnings', 'الأرباح المبقاة', 'equity'],
@@ -1092,6 +961,8 @@ const CHART: Array<
   ['6200', 'Rent', 'الإيجار', 'expense'],
   ['6900', 'Rounding differences', 'فروق التقريب', 'expense'],
   ['6910', 'Realised exchange loss', 'خسائر فروق عملة محققة', 'expense'],
+  ['6920', 'Tax adjustments', 'تسويات ضريبية', 'expense'],
+  ['6930', 'Unrecovered input VAT', 'ضريبة مدخلات غير قابلة للاسترداد', 'expense'],
 ];
 
 /** Gives a company the chart, journal types, series, posting rules, settings and two fiscal years. Safe to run again. */
@@ -1169,6 +1040,11 @@ export async function provisionFinance(
     ['ar.allocation.settled', 'receivable', '1200'],
     ['ar.allocation.settled', 'fx_realised', '4900'],
     ['ledger.entry', 'rounding', '6900'],
+    ['tax.return.settled', 'tax_output', '2200'],
+    ['tax.return.settled', 'tax_input', '1300'],
+    ['tax.return.settled', 'tax_payable', '2210'],
+    ['tax.return.settled', 'tax_adjustment', '6920'],
+    ['tax.return.settled', 'tax_unrecovered', '6930'],
   ];
   for (const [event, role, code] of rules) {
     const a = await acc(code);
@@ -1195,8 +1071,10 @@ export async function provisionFinance(
          values ($1,$2,$3, make_date($2,$3,1), (make_date($2,$3,1) + interval '1 month - 1 day')::date, 'seed') on conflict (company_id, fiscal_year, no) do nothing`,
         [companyId, y, m],
       );
+  await provisionTax(admin, companyId, fiscalYears);
 }
 
 export { today };
 export * from './entities';
 export * from './workspace';
+export * from './tax';

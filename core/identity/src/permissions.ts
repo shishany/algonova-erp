@@ -95,6 +95,12 @@ const objects = [
   { module: 'ar', object: 'invoice', en: 'invoices', ar: 'الفواتير' },
   { module: 'ar', object: 'receipt', en: 'receipts', ar: 'سندات القبض' },
   { module: 'ar', object: 'allocation', en: 'receipt allocations', ar: 'تخصيص سندات القبض' },
+  { module: 'tax', object: 'filing_profile', en: 'VAT filing profiles', ar: 'ملفات تقديم الإقرار' },
+  { module: 'tax', object: 'return_period', en: 'VAT return periods', ar: 'فترات الإقرار الضريبي' },
+  { module: 'tax', object: 'register_row', en: 'tax register lines', ar: 'سطور سجل الضريبة' },
+  { module: 'tax', object: 'return_box_value', en: 'return box figures', ar: 'أرقام خانات الإقرار' },
+  { module: 'tax', object: 'adjustment', en: 'tax adjustments', ar: 'التسويات الضريبية' },
+  { module: 'tax', object: 'recovery_factor', en: 'recovery factors', ar: 'نسب الاسترداد' },
 ] as const;
 
 const actions = [
@@ -167,6 +173,12 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     key: 'consol.group.drill',
     nameEn: 'Drill from group figures to entries',
     nameAr: 'التعمق من أرقام المجموعة إلى القيود',
+  },
+  { key: 'tax.return_period.prepare', nameEn: 'Prepare the VAT return', nameAr: 'إعداد الإقرار الضريبي' },
+  {
+    key: 'tax.return_period.file',
+    nameEn: 'Record the VAT return as filed and settle it',
+    nameAr: 'تسجيل تقديم الإقرار وتسويته',
   },
 ];
 
