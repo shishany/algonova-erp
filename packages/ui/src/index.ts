@@ -34,5 +34,8 @@ export * from './components/toast';
 export * from './components/workspace-grid';
 
 export * from './shell/app-shell';
+export * from './shell/command-palette';
+export * from './shell/module-switcher';
+export * from './shell/nav-model';
 export * from './shell/sidebar';
 export * from './shell/top-bar';

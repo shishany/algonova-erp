@@ -113,3 +113,37 @@ Edits to the seven existing specifications; consolidation proper (perimeter, int
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
+
+## Part 4 — navigation shell, ADR-0011 (branch `phase-05d-navigation-shell`)
+
+### Plan
+
+1. Specification `core/navigation-shell.md`. 2. `core.favorite` table, command and tests. 3. Switcher, palette, favorites and collapse in `packages/ui`. 4. Module registry and scoped sidebar in the app shell. 5. Screenshots, gates, PR.
+
+### What was built
+
+- A **module switcher** beside the logo (Home and Finance today), and a sidebar of Home, My work, Organisation, Favorites, then the current module. Finance overview, Invoices and Journal entries keep their addresses.
+- **Ctrl/Cmd+K** search over every permitted screen, by English or Arabic name, also on an Arabic keyboard.
+- **Favorites** per person and per company: star on a sidebar item, saved by `core.favorite.set`; other people and other companies cannot see them.
+- **Collapse to icons**, remembered on the device.
+- The switcher, sidebar and palette now show only screens the person's permissions allow (before, everyone saw every item).
+- Gates: `format:check`, `typecheck`, `lint`, `test` (137), `build`, `test:db` (126) pass.
+- Screenshots: [English](phase-05/nav-finance-en.png), [Arabic](phase-05/nav-finance-ar.png), palette [en](phase-05/nav-palette-en.png) / [ar](phase-05/nav-palette-ar.png), switcher [en](phase-05/nav-switcher-en.png) / [ar](phase-05/nav-switcher-ar.png), collapsed [en](phase-05/nav-collapsed-en.png) / [ar](phase-05/nav-collapsed-ar.png).
+
+### Choices to confirm (`core/navigation-shell.md` §11)
+
+1. A cross-module screen (e.g. Approvals) keeps the last module in the sidebar.
+2. Favorites sit below My work and Organisation, above the module.
+3. The palette searches screens only, not records.
+4. Deals, agreements, requests, jobs and purchase requests stay in *My work* until their modules exist.
+
+### Not done
+
+- The provenance note in the research repository (not attached to this session).
+- No automated browser test of the palette and switcher; they were checked with the screenshot run.
+
+### What you must do and test
+
+1. Merge `algonova-erp#23` first if you want ADR-0011 merged on its own; this branch already contains its commit and resolves its `ROADMAP.md` conflict, so merging this pull request alone also works.
+2. Locally: `pnpm db:reset` (or `pnpm exec supabase migration up --local`), then sign in and try the star, Ctrl+K, the switcher and collapse, in both languages.
+3. Hosted database: apply `20261214100000_navigation_favorites.sql`. Read-only check: `select to_regclass('core.favorite') is not null;`
