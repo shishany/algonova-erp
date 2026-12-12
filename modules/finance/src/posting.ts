@@ -1,6 +1,6 @@
 import { CommandError, type CommandContext } from '@algonova/kernel';
 import { issueNumber } from '@algonova/numbering';
-import { one, rows } from '@algonova/masterdata';
+import { lookupRate, one, rows } from '@algonova/masterdata';
 import { z } from 'zod';
 
 // Shared by the finance commands: exact decimal helpers, the posting service and account resolution. Only the posting
@@ -154,3 +154,37 @@ export async function resolve(
     throw posting(e);
   }
 }
+
+/** Reversal of one entry; documents with a source are reversed by their own commands (credit note, receipt reversal). */
+export async function reverseEntry(ctx: CommandContext, entryId: string, reason: string): Promise<string> {
+  const e = await one<{ entry_date: string }>(
+    ctx,
+    'select entry_date::text from ledger.entry where company_id=$1 and id=$2',
+    [ctx.companyId, entryId],
+  );
+  const number = await draw(ctx, SERIES.reversal, e.entry_date);
+  try {
+    const r = await one<{ id: string }>(ctx, 'select ledger.reverse($1,$2,$3,$4) as id', [
+      ctx.companyId,
+      entryId,
+      number,
+      reason,
+    ]);
+    await ctx.emit('ledger.entry.reversed', { entryId, reversalId: r.id });
+    return r.id;
+  } catch (err) {
+    throw posting(err);
+  }
+}
+
+/** The exchange rate of a foreign document, from dated rates only; a base-currency document has rate 1. */
+export async function documentRate(ctx: CommandContext, currency: string, on: string) {
+  const base = await baseCurrency(ctx);
+  if (currency === base) return { rate: '1', date: on, source: 'base', base };
+  const r = await lookupRate(ctx, currency, base, on);
+  if (!r) throw new CommandError('validation', `No dated rate from ${currency} to ${base} on ${on}`);
+  return { rate: r.rate, date: r.rate_date, source: r.kind, base };
+}
+
+export const baseOf = (ctx: CommandContext, amount: string, rate: string, baseDec: number) =>
+  calc(ctx, 'round($1::numeric * $2::numeric, $3::int)', [amount, rate, baseDec]);
