@@ -73,6 +73,43 @@ Edits to the seven existing specifications; consolidation proper (perimeter, int
 2. Open **Finance → Finance overview**, then choose **Group — all companies** in the switcher. Approve or change the look (pill buttons, soft buttons, the card shell) before the rest of the screens are built (finance-workspace.md §11 decision 4).
 3. Hosted database: migration `20261212100000_group_context.sql` is for the owner to apply; read-only check: `select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'consol' and p.proname = 'group_overview');`
 
+## Part 3 — approval screenshots, ADR-0010 spec edits, tax, cash and banks (branch `phase-05c-tax-cash`; PR #21 was merged, CI green)
+
+### Waiting for the owner: approval of the look
+
+**The owner's approval of the finance overview look is pending.** No further screens were built, and none should be until the owner answers. Screenshots (demo figures, light theme): [English](phase-05/finance-en.png), [Arabic](phase-05/finance-ar.png), [Group, English](phase-05/finance-group-en.png), [Group, Arabic](phase-05/finance-group-ar.png). One thing to look at: *Chase 2* appears twice on the company view (the gold button at the top and the button on the card).
+
+### What was built
+
+- **Spec edits (ADR-0010):** `screen-engine.md` and `notifications.md` were already done in phase 03. Now also `security-and-roles.md`, `data-model-conventions.md`, `reporting-and-kpis.md`, `daily-overview.md` and `organisation.md`.
+- **Tax** (`20261213100000_tax_management.sql`, `modules/finance/src/tax.ts`): quarterly filing profile and return periods (Saudi company), dated return boxes, the register built from issued invoices and credit notes, late documents moved to the next open period, adjustments, recovery factor, checklist before *prepare*, filing, settlement entry. Role template *Tax accountant*. 8 database tests (checks 1, 2, 3, 4, 7, 8 of the specification).
+- **Cash and banks** (`20261213100100_cash_banks.sql`, `banking.ts`, `statement-file.ts`): bank and cash accounts with restricted details, CSV import that adds nothing the second time, matching with a stated reason, one action to receive and split over invoices, charges and interest, unmatch, reconciliation and sign-off, transfers (also between currencies), received and post-dated cheques including return, 13-week forecast. 8 database and 2 unit tests (checks 1–5, 9; 8 in part).
+- Receipt functions moved to `receipts.ts` and the posting service to `posting.ts`, so bank matching and cheques reuse them.
+- Gates: `typecheck`, `lint`, `test` (134), `build`, `format:check` pass; `test:db` 120 pass after `db:reset`.
+
+### Not built
+
+- **Screens** for tax and cash (waiting for the look approval); the *Cash position* and *Tax return status* cards still say the part is not set up. No printouts.
+- **Waits for payables:** input tax and reverse charge rows in the register (check 5), payment of the VAT payable and the *paid* status, withholding tax and certificates (check 6), issued cheques, bills in the forecast.
+- **Cash, later:** guarantees (check 7), transfers between group companies (check 6), deposit slips, cash counts, cheque books, *Cashier* role, fuzzy matching, access log for reading bank details.
+- **Workflow approvals** (§6 of both specifications): for now a permission is the approval (finance manager files, sets the recovery factor, signs off, approves transfers above 50,000).
+
+### Decisions I took (tell me if you disagree)
+
+1. The register is filled by a command (on *prepare*), not by listening to events.
+2. Exports and domestic zero-rated sales share box 3: invoices do not yet record the place of supply.
+3. Saudi company files quarterly; bank defaults are 5 days matching window, 30 days unmatched limit, transfer approval above 50,000. All dated configuration.
+4. A chart template of 25 accounts (was 19): VAT payable, tax adjustments, unrecovered VAT, bank charges, interest, currency exchange in transit.
+5. Each bank account needs its own ledger account limited to its currency.
+
+### What you must do and test
+
+1. Look at the four screenshots and approve or change the look.
+2. `pnpm db:reset`, `pnpm db:engine`, `pnpm db:operations`, `pnpm db:finance`, `pnpm db:create-staff`, then `pnpm test:db`.
+3. Confirm with the tax adviser: the return box numbers and names, and quarterly filing.
+4. Hosted database: apply `20261213100000_tax_management.sql` then `20261213100100_cash_banks.sql`. Read-only check: `select to_regclass('tax.return_period') is not null and to_regclass('bank.account') is not null;`
+5. The web server on port 3000 of your laptop runs from `OneDrive\Documents\GitHub\algonova-erp`, an older copy of the repository, not from `C:\dev\algonova-erp`.
+
 ## Handover
 
-Next in this phase, in this order: (1) owner approves the look on the finance overview (part 2); (2) the seven edits to the existing specifications, then consolidation (perimeter, intercompany, elimination, drill); (3) tax management and cash and banks; (4) payables; (5) financial statements and close, budgets, fixed assets; (6) the ledger and receivables gaps above, starting with revaluation and credit limits. Migrations `20261211100000` and `20261211100100` are applied locally only; never run them against a hosted database (give the owner the files and a read-only check).
+Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.

@@ -87,7 +87,12 @@ Each global table is marked with the comment `global: <reason>`, has RLS on with
   - time zone (Riyadh by default)
   - parent company
 - **Branch** (`core.branch`) belongs to one company: address, time zone, and whether it is the main branch. Branch is an optional column on documents and a row-scope option.
-- **Group:** companies can share a parent. A user sees several companies only through memberships. Reports that span companies (group consolidation) need a group permission and never add amounts across currencies without a dated rate.
+- **Group:** companies can share a parent. A user sees several companies only through memberships. A report or figure that spans companies (ADR-0010) follows one mechanism:
+  - It needs the **group permission** (`security-and-roles.md` §3 and §4.4). Table policies are never loosened for it.
+  - Every module that offers group figures publishes a **group read model**: a security-definer function or view in its own schema that returns amounts per company, account or KPI, and period, gated by `core.my_group_ids()`. It never returns documents, line texts or party details.
+  - Amounts are never added across currencies without a dated rate. A read model returns the company amount, its currency, the rate, the rate date and the converted amount; a missing rate leaves the converted amount empty and says so.
+  - It carries a *provisional* flag until intercompany is removed, and each use is logged.
+  - The guard tests prove that a group user gets no row of a company they do not belong to.
 - **Shared masters:** a party or product belongs to one company. It can be **shared** with other companies of the same group through `core.record_share` (record, to company). The owning company edits it; sharing companies read it and keep their own company-specific settings (credit limit, posting group) in their own rows. Documents are never shared.
 
 ## 6. References between tables
@@ -199,3 +204,7 @@ Rates, thresholds and government codes are never constants in code. They live in
 1. **Shared masters across companies:** a party or product belongs to one company and can be shared with group companies through `core.record_share`, with company-specific settings kept per company (recommended). The alternative is one copy per company, linked by a group key.
 2. **Money precision:** store `numeric(19,4)` and round to the currency's decimals on display and posting (recommended), rather than storing at the currency's own precision.
 3. **Table names:** singular (`sales.order`) (recommended, matching the existing typed registry), rather than plural.
+
+## 14. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied in phase 05: the rule for figures that span companies and group read models (§5).

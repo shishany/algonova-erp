@@ -94,7 +94,7 @@ flowchart LR
 ### 4.5 KPIs
 
 1. Each module declares its KPIs in the registry, in code: key, bilingual name and formula text, unit (amount with currency, percent, count, days, hours, ratio, score), direction (higher is better, lower is better, neutral), inputs, allowed breakdowns, a default target and thresholds, and a value and a drill-down function.
-2. A KPI value is always computed for a **filter context**: company, period, comparison and dimension filters. Functions run with the reader's rights, so two people can see different values for the same KPI, each correct for what they may see.
+2. A KPI value is always computed for a **filter context**: scope (`company` or `group`), company, period, comparison and dimension filters. Functions run with the reader's rights, so two people can see different values for the same KPI, each correct for what they may see. In **group scope** (ADR-0010) the value comes from the module's group read model (`data-model-conventions.md` §5), is converted to the group's reporting currency at the dated rate, shows the rate date and the provisional flag, and offers a breakdown by company. A KPI without a group read model is not offered in group scope.
 3. Companies set their own **targets and thresholds** per KPI, as dated configuration, optionally per branch or department.
 4. **Amounts in several currencies** are shown per currency, or converted into the company's reporting currency at the dated rate for the period end. The card shows the rate date. A missing rate shows the amount unconverted with a warning; it is never guessed.
 5. Every value can be **drilled** to the records behind it.
@@ -103,8 +103,9 @@ flowchart LR
 ### 4.6 Dashboards per role
 
 1. Dashboards are **overview pages** of the screen engine. Algonova delivers one per role template (company administrator, finance manager, sales manager, HR manager, owner's weekly review).
-2. A person can rearrange, hide and add cards they have the right to see, and save filter contexts as views. The company can rearrange the delivered pages for a role.
-3. A card is a KPI tile (value, comparison, trend, status colour), a chart, or a short list from a report.
+2. A person can rearrange, hide and add cards they have the right to see, and save filter contexts as views. The company can rearrange the delivered pages for a role. The dashboard configuration stores, per person and page, the arrangement and the choice of **simple** or **full** view.
+3. A card is a KPI tile (value, comparison, trend with a signed delta, status colour), a chart, a short list from a report, or an action card (`finance-workspace.md` §7.1). A card definition may carry **one action** (a command or a screen, with the right it needs) and a **peek** (the columns and row limit of the records behind it).
+4. The owner's overview is **group-capable**: in the Group context its cards show group values.
 
 ### 4.7 Alerts and action items
 
@@ -140,6 +141,8 @@ flowchart LR
 | Object | Key fields | Notes |
 | --- | --- | --- |
 | **kpi** | key, module, name_en/ar, formula_text_en/ar, unit, currency_mode (per_currency, reporting_currency), direction, inputs, grains, default_target, warn_threshold, critical_threshold, value_function, drill_function | Declared in code; global |
+| **card** | key, module, kind (kpi, list, chart, action), kpi, size, primary_action, peek_columns, peek_limit, group_capable, required rights | Declared in code; companies and people arrange cards and never change a formula |
+| **dashboard_config** | company, person or role, page, cards in order, hidden cards, view (simple, full) | Personal or per role |
 | **kpi_target** | company, kpi, scope (branch, department, project…), target, warn, critical, valid_from/to | Dated configuration |
 | **alert_rule** | company, kpi or rule_key, condition (operator, threshold, window), severity, scope, roles, suggested_action_en/ar, active | Delivered per module; companies adjust |
 | **alert** | company, rule, scope_key, value, message_en/ar, status (open, acknowledged, resolved, converted), action_item, fired_at | One open alert per rule and scope |
@@ -211,9 +214,14 @@ flowchart LR
 9. An alert fires once per rule and scope, reaches only people who can see the scope, and converts into an action item with a baseline.
 10. A subscription delivers a report that contains only what the subscriber may see.
 11. RLS: company B cannot read company A's reports, KPI targets, alerts, action items, questions or sign-offs.
+12. In group scope a KPI shows the converted total, the rate date and a breakdown by company; a company with no dated rate is shown unconverted with a warning and left out of the total, which is marked provisional.
 
 ## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Print engine:** HTML templates rendered to PDF by a headless browser in the worker. It is free, handles Arabic shaping and right-to-left layout, and uses the same design tokens as the screens. The alternative is a paid document-generation service.
 2. **KPI registry in code:** KPI definitions live in code with the module that owns them; companies change only targets, thresholds and alert rules. This keeps formulas reviewed and testable.
 3. **Order of delivery:** phase 03 delivers printing, output rules and exports; each module publishes its reporting views as it is built; the report builder, KPI engine, dashboards and alerts come in phase 08, moving the existing KPI engine into the platform.
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied in phase 05: `scope: company | group` in the filter context (§4.5), one action and a peek per card and the stored simple or full choice (§4.6, §5.2), and check 12.
