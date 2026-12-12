@@ -52,6 +52,27 @@
 3. Confirm the chart template, the 0.05 rounding tolerance and the 50,000 manual journal threshold with finance.
 4. For the gate (a month of Algonova's books in parallel with Zoho Books) provide the chart, opening balances and the month's documents.
 
+## Part 2 — design step, Group context and finance workspace (branch `phase-05b-finance-group`, PR #20 was already merged)
+
+### What was built
+
+- **Design language (ADR-0010, `packages/ui`):** `Button` variants `primary` (pill), `soft`, `next` (gold, Navy text; `accent` kept as an alias), `quiet`, plus `SplitCreateButton`; `KpiCard` gained one action, a peek, a target bar and a computed-at line; new `WorkCard` (card shell with loading, empty, stale and error states) and `WorkspaceGrid` (1, 2, 3 or 4 columns). The style guide shows the new buttons in both languages.
+- **Group context:** migration `20261212100000_group_context.sql` adds the permissions `consol.group.view` and `consol.group.drill`, the *Group viewer* role template, `core.my_group_ids()`, a trigger that stops a signed-in company administrator from granting a group permission, and `consol.group_overview(parent)`: one row per company (parent and descendants), aggregates only, converted to the parent's currency at the dated rate of today, every use written to the command log. The company switcher shows **Group — all companies** only to holders of the permission; pages that edit records ask the person to pick a company. The seed now makes Algonova Jordan and Oman subsidiaries of Algonova Saudi Arabia (local data only).
+- **Finance overview page** (`/finance`, new first item of the Finance menu): money owed (with overdue, peek of the five oldest and a *Chase n* action that opens the invoice list), revenue and cost this month, periods open; four cards (bills, cash, budget, tax) show an honest empty state until their modules exist. In the Group context it shows group totals and a by-company table with each rate and the date, marked provisional because intercompany is not removed yet.
+- **Fix:** switching language now refreshes the page, so server-drawn pages change language at once (before, the page stayed in the old language until a reload).
+- **Tests:** 4 new database tests (`group.db.test.ts`): group row per company with dated rates, hidden from everyone else, no company rows visible to a group user, an administrator cannot grant the group permission, use is logged. `pnpm test:db` 104 pass on a fresh `db:reset`.
+- **Browser walk-through** (local stack, English and Arabic, right-to-left): finance overview, invoices list and object page, journal list, Group view and the pick-a-company state all render; Arabic labels, dates and money are correct after a reload.
+
+### Not built in this part (carry over)
+
+Edits to the seven existing specifications; consolidation proper (perimeter, intercompany, elimination, `consol.group.drill` screens); tax management; cash and banks; payables; budgets; fixed assets; statements; the click-budget browser tests; the card arrangement and simple/full choice per person. The test gaps for revaluation, credit limits, promises, disputes, cut-over conversion and salesperson row scope stay open because those features are not built yet (a test needs the feature).
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:engine`, `pnpm db:operations`, `pnpm db:finance`, `pnpm db:create-staff`, then give yourself the Group: run `select core.admin_grant_membership('<your user id>', '00000000-0000-4000-8000-0000000000a1', array['company_administrator','group_viewer'], true);` against the local database (a company administrator cannot grant it, by design).
+2. Open **Finance → Finance overview**, then choose **Group — all companies** in the switcher. Approve or change the look (pill buttons, soft buttons, the card shell) before the rest of the screens are built (finance-workspace.md §11 decision 4).
+3. Hosted database: migration `20261212100000_group_context.sql` is for the owner to apply; read-only check: `select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'consol' and p.proname = 'group_overview');`
+
 ## Handover
 
-Next in this phase, in this order: (1) the ADR-0010 design step: `packages/ui` buttons and `KpiCard`, the card shell and workspace grid, then the finance manager workspace for the owner to approve; (2) Group context (company switcher entry, group permission, consolidation specification), then the seven edits to the existing specifications; (3) tax management and cash and banks; (4) payables; (5) financial statements and close, budgets, fixed assets; (6) the ledger and receivables gaps above, starting with revaluation and credit limits. Migrations `20261211100000` and `20261211100100` are applied locally only; never run them against a hosted database (give the owner the files and a read-only check).
+Next in this phase, in this order: (1) owner approves the look on the finance overview (part 2); (2) the seven edits to the existing specifications, then consolidation (perimeter, intercompany, elimination, drill); (3) tax management and cash and banks; (4) payables; (5) financial statements and close, budgets, fixed assets; (6) the ledger and receivables gaps above, starting with revaluation and credit limits. Migrations `20261211100000` and `20261211100100` are applied locally only; never run them against a hosted database (give the owner the files and a read-only check).

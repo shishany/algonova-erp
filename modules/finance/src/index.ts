@@ -1199,3 +1199,4 @@ export async function provisionFinance(
 
 export { today };
 export * from './entities';
+export * from './workspace';

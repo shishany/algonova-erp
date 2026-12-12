@@ -69,7 +69,7 @@ Logo files to harvest are in `nextcomply/public/brand/`: `algonova-logo.png`, `a
 1. Work on the branch you are given; otherwise create `phase-NN-short-name` from `main`.
 2. Write a plan of 15 lines or fewer as the first section of `docs/progress/phase-NN.md`.
 3. Build in small commits (`feat(core): …`, `feat(ui): …`, `test(db): …`).
-4. Before opening the PR, run `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. All four must pass.
+4. Before opening the PR, run `pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build` (the same order `ci.yml` runs them in). All five must pass; `pnpm format` fixes formatting automatically if `format:check` fails.
 5. Open the PR titled `Phase NN — <name>` with the phase report as its body. Update `docs/ROADMAP.md`.
 6. **Economy:** do not wait for or poll CI; the owner checks it. Keep your final chat message to 10 lines or fewer: the PR link, any decisions needed (each with your recommendation, already implemented), and this block:
 

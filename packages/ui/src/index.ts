@@ -31,6 +31,7 @@ export * from './components/table';
 export * from './components/tabs';
 export * from './components/textarea';
 export * from './components/toast';
+export * from './components/workspace-grid';
 
 export * from './shell/app-shell';
 export * from './shell/sidebar';

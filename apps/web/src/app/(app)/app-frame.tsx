@@ -27,6 +27,7 @@ import {
   FileSignature,
   Inbox,
   ListChecks,
+  Gauge,
 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -34,22 +35,31 @@ import * as React from 'react';
 import { signOutAction, switchCompanyAction } from '../actions';
 import { usePreferences } from '../providers';
 
+/** Pages that can show the Group; every other page asks the person to pick a company (consolidation.md §3.1 rule 2). */
+const GROUP_PAGES = ['/', '/finance'];
+
 export interface CompanyContext {
   current: MyCompany | null;
+  /** True when the person chose the Group (consolidated view) in the switcher. */
+  inGroup: boolean;
 }
-const Ctx = React.createContext<CompanyContext>({ current: null });
+const Ctx = React.createContext<CompanyContext>({ current: null, inGroup: false });
 export const useCompany = () => React.useContext(Ctx);
 
 /** The signed-in shell: Algonova sidebar, company switcher (the user's memberships), language and theme, account. */
 export function AppFrame({
   companies,
   currentId,
+  hasGroup,
+  inGroup,
   user,
   bell,
   children,
 }: {
   companies: MyCompany[];
   currentId: string | null;
+  hasGroup: boolean;
+  inGroup: boolean;
   user: { email: string; nameEn: string; nameAr: string };
   bell: NotificationItem[];
   children: React.ReactNode;
@@ -86,6 +96,7 @@ export function AppFrame({
       id: 'finance',
       label: t('groups.finance'),
       items: [
+        { id: 'workspace', label: t('items.workspace'), href: '/finance', icon: Gauge },
         { id: 'invoices', label: t('items.invoices'), href: '/invoices', icon: FileSignature },
         { id: 'journal', label: t('items.journal'), href: '/journal', icon: ListChecks },
       ],
@@ -104,6 +115,7 @@ export function AppFrame({
     ['/parties', 'parties'],
     ['/deals', 'deals'],
     ['/agreements', 'agreements'],
+    ['/finance', 'workspace'],
     ['/invoices', 'invoices'],
     ['/journal', 'journal'],
     ['/requests', 'requests'],
@@ -116,7 +128,7 @@ export function AppFrame({
     (locale === 'ar' ? user.nameAr || user.nameEn : user.nameEn || user.nameAr) || user.email;
 
   return (
-    <Ctx.Provider value={{ current }}>
+    <Ctx.Provider value={{ current, inGroup }}>
       <AppShell
         labels={{
           skipToContent: t('skipToContent'),
@@ -138,7 +150,8 @@ export function AppFrame({
               current ? (
                 <CompanySwitcher
                   companies={companies.map((c) => ({ id: c.id, name: nameOf(c) }))}
-                  activeId={current.id}
+                  activeId={inGroup ? 'group' : current.id}
+                  group={hasGroup ? { id: 'group', name: t('group') } : undefined}
                   onSelect={(id) =>
                     startTransition(async () => {
                       await switchCompanyAction(id);
@@ -164,7 +177,10 @@ export function AppFrame({
                   otherName={tc(`languages.${other}`)}
                   otherLang={other}
                   label={t('switchLanguage', { language: tc(`languages.${other}`) })}
-                  onToggle={() => setLocale(other)}
+                  onToggle={() => {
+                    setLocale(other);
+                    router.refresh(); // pages drawn on the server read the language cookie again
+                  }}
                 />
                 <ThemeToggle
                   mode={theme}
@@ -190,7 +206,11 @@ export function AppFrame({
           />
         }
       >
-        {current ? (
+        {current &&
+        inGroup &&
+        !GROUP_PAGES.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) ? (
+          <EmptyState icon={Building2} title={t('groupPickCompany')} text={t('groupPickCompanyText')} />
+        ) : current ? (
           children
         ) : (
           <EmptyState icon={Building2} title={t('companies')} text={t('noNotifications')} />
