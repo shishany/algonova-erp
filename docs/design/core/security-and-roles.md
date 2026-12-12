@@ -57,6 +57,7 @@ flowchart LR
 - **Role:** a named set of permissions and field rights within a company. Algonova delivers **role templates** (Accountant, Sales representative, HR officer, Company administrator, and so on). Templates are read-only. A company copies a template and adjusts its copy.
 - **Row scope:** which rows of an entity a membership may see and act on.
 - **Field right:** for a role and a field, *hidden* or *read-only*. With no field right, the field is visible and editable as the screen allows.
+- **Group permission (ADR-0010):** `consol.group.view` opens the Group context (all companies of a group together, `consolidation.md` §3.1); `consol.group.drill` adds drill to entries by account and period. It is held through a membership of the **parent** company, gives no membership in any other company, and is a *security-sensitive* grant: only the owner grants it, never a company administrator, and its grant, each use of the Group context and every export from it are logged.
 
 ### 3.1 Actions per entity
 
@@ -118,6 +119,8 @@ For every command:
 
 Then the database checks again: RLS policies call `core.my_company_ids()`, `core.has_permission(company, permission)` and `core.in_row_scope(company, entity, row)`. These are stable, security-definer functions. Policies never repeat their logic inline.
 
+Figures that span companies use two more functions of the same kind: `core.my_group_ids()` returns the parent companies whose group the person may see, and `core.in_group_scope(company)` answers whether a company belongs to one of those groups. Only **group read models** (`data-model-conventions.md` §5) may use them. They return aggregates by company, account or KPI, and period, never a company's rows, and they never widen `core.my_company_ids()`: a person with the group permission still cannot open a document or a party of a company they are not a member of.
+
 ### 4.4 Reading data
 
 - Lists and records come through views with `security_invoker`, so RLS filters rows for the reader.
@@ -164,6 +167,7 @@ The platform owner can still apply migrations and run server-side administration
 | **sod_exception** | membership, rule, reason, approved_by, valid to | Logged |
 | **support_grant** | company, support user, permissions, from/to, reason, granted_by, revoked_at | |
 | **api_client** | company, name, key hash, permissions (through a role), scope, IP allow-list, expires_at, last_used_at | |
+| **group read model** | Functions of the owning module (for example the group overview) | Aggregates only; gated by `core.my_group_ids()`; every use logged |
 | **sign_in_rule** | company, failed-attempt limit, lockout minutes, two-factor required for portal (yes/no) | Dated configuration |
 
 All company tables carry the standard columns and RLS on `company_id`. The catalogue and role templates are global.
@@ -206,7 +210,8 @@ Notify subscribes to these to tell company administrators.
 | Role | May change |
 | --- | --- |
 | Platform owner (Algonova) | The permission catalogue, role templates, delivered conflict rules |
-| Company administrator | Users, memberships, company roles, scopes, field rights, conflict rules, API clients, support grants for their company |
+| Company administrator | Users, memberships, company roles, scopes, field rights, conflict rules, API clients, support grants for their company. Not the group permission |
+| Owner of the group | Grant and revoke the group permission, per person |
 | Process owner | May propose role changes for their area; the administrator applies them |
 | Any user | Their own password, two-factor methods and language |
 
@@ -228,9 +233,15 @@ Notify subscribes to these to tell company administrators.
 8. A support grant gives read-only access, logs every action and expires on time.
 9. An API key works only within its permissions, scope, IP list and expiry, and every call is logged.
 10. Five failed sign-ins lock the account, and the lock is logged.
+11. (05) A person without the group permission sees no Group choice and is refused by every group read model; a person with it sees aggregates of a company they are not a member of and none of its rows.
+12. (05) A company administrator cannot grant the group permission, through a command or directly in the database.
 
 ## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Two-factor authentication:** required for staff and administrators from phase 02, optional for portal users unless a company requires it (recommended).
 2. **Support access:** no standing Algonova access to client data; time-limited grants approved by the client (recommended). This matters as soon as a client other than Algonova runs on the shared environment.
 3. **Segregation of duties:** deliver a starter set of conflict rules as *warn*. Each company decides which become *block* (recommended).
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied in phase 05: the group permission and its grant rule (§3), `core.my_group_ids()` and `core.in_group_scope` (§4.4), group read models (§5), authority (§8) and checks 11 and 12.

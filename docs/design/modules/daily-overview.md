@@ -102,6 +102,12 @@ Every staff user lands on **My day** after sign-in. The role's overview page (ph
 
 The page shows the current company (security: one company at a time). The company switcher in the header shows a count of overdue items for each of the person's other companies, computed by each company's own sources under that membership. The digest is one message per person, with a section per company.
 
+The **Group context** (ADR-0010) does not change this: My day is not group-capable, so choosing *Group* in the switcher and opening My day asks the person to pick a company. Group figures appear only on the owner's overview page and in the digest's Group section (`notifications.md` §4.3).
+
+### 3.5 Design language (ADR-0010)
+
+My day uses the card shell, buttons and tone of `finance-workspace.md` §7.1: at most one action per card, one gold next-best-action on the page, designed loading, empty, stale and error states. It follows the same **click budget**: any count's records in two clicks, and each frequent task in three or fewer.
+
 ## 4. Data model (`dayview` schema)
 
 | Object | Key fields | Notes |
@@ -157,9 +163,15 @@ Nothing is migrated except each person's morning email choice (on or off), which
 6. Items in SAR and JOD are shown per currency and never summed.
 7. The company switcher shows overdue counts for other companies without any of their records.
 8. RLS: company B cannot read company A's preferences or role layouts, and no day-item source returns company A's items to a user of company B.
+9. With *Group* chosen, My day asks for a company and shows no items.
+10. A browser test walks the page's frequent tasks within the click budget, in both languages and both directions.
 
 ## 11. Decisions taken (owner, 9 Dec 2026)
 
 1. **One day-item contract for the page and the digest:** each module publishes its day items through one contract with its own rights, and both the page and the 07:00 digest read them (recommended). Today the page runs one query per card and the morning email has its own query, so they can disagree; the contract also lets each new module add its card without changing the page.
 2. **My day is everyone's home page:** every staff user lands on My day, with the role overview one click away and a personal choice to swap them (recommended). Today only the owner lands on it.
 3. **One company at a time on the page, all companies in the digest:** the page shows the current company with overdue counts for the others in the switcher, and the digest has a section per company (recommended). A single page across companies would break the rule that a user sees one company's data at a time (`security-and-roles.md` §10 check 2).
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied in phase 05: My day stays one company at a time (§3.4), the card system and click budget (§3.5), and checks 9 and 10.

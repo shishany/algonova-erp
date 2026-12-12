@@ -39,7 +39,7 @@ This module describes how each company is organised and gives every other module
 | Term | Arabic | Meaning |
 | --- | --- | --- |
 | Company | شركة | The legal entity (phase 02). It owns its data and has one base currency |
-| Group | مجموعة | Companies that share a parent company |
+| Group | مجموعة | Companies that share a parent company. Its reporting settings live in consolidation (`consol.group_setting`) |
 | Branch | فرع | A place where a company operates. A row scope and a dimension |
 | Department | إدارة | A unit of the company's structure, in a tree, with a manager. Created by HR |
 | Cost centre | مركز تكلفة | A unit that collects costs and is responsible for them. Dated. Usually created from a department; finance may add others |
@@ -65,6 +65,8 @@ Phase 02 creates the company with its names, base currency, time zone and parent
 4. Fiscal calendar (§3.6) and working calendar (§3.7).
 5. Logo and letterhead references for print templates (reporting service).
 6. The company's own party: each company is also an organisation party in its own data, so that intercompany documents (one group company selling to another) use the normal party commands. The link is created automatically.
+
+**The group (ADR-0010).** The parent link on the company is all this module holds. What the group reports in (the reporting currency, rate types and tolerance, dated) is `consol.group_setting`, and which companies are consolidated is the consolidation perimeter (`consolidation.md` §5); neither is repeated here. The **company switcher** lists the person's companies and, when they hold the group permission (`security-and-roles.md` §3), one more choice: *Group — all companies*. Changing a company's parent changes who is in the group, so it is a structure change that needs approval and is audited.
 
 ### 3.2 Branches
 
@@ -275,9 +277,14 @@ All tables in `org` are company data with the standard columns; extendable ones 
 11. In *map to existing* mode, a new department creates no cost centre and appears on *Departments without a cost centre*; mapping two departments to one cost centre, and splitting one department 70/30, give the expected `org.cost_centres_of` shares.
 12. A person split of 60/40 overrides the department default from its date; shares not totalling 100% are refused.
 13. RLS: company B cannot read company A's branch details, departments, cost centres, cost centre mappings and person splits, business lines, sites, warehouses, projects, calendars or company identifiers.
+14. The switcher offers the Group only to a holder of the group permission; a company added under the parent appears in the group without a code change.
 
 ## 11. Decisions taken (owner, 8 Dec 2026)
 
 1. **Cost centres separate from departments:** cost centres are their own records with their own dated periods (decided, ADR-0007). **Changed by the owner on 9 Dec 2026 (ADR-0008):** departments are created by HR and drive cost centres. By default each department creates its own cost centre automatically, and every change carries over on the same date; finance confirms the finance side, can add cost centres that are not departments, and can map several departments to one or split one. A company may choose *map to existing cost centres* instead (§3.4).
 2. **Business lines as a standard dimension:** Algonova's lines of business become the *business line* dimension on every revenue and cost line (decided, ADR-0007), so margin by line is a report, not a spreadsheet.
 3. **One project record from phase 04:** the light project record is created here, and the operations modules (phase 04) and the project module (phase 08) extend it through commands (decided, ADR-0007), rather than each module keeping its own projects.
+
+## 12. Changes recorded after ADR-0010 (9 Dec 2026)
+
+Applied in phase 05: the group definition and the Group choice in the switcher (§Concepts, §3.1) and check 14.
