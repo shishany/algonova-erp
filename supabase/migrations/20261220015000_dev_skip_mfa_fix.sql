@@ -13,6 +13,8 @@ create table if not exists core.dev_flag (
   key text primary key,
   value boolean not null
 );
+comment on table core.dev_flag is 'system: local dev only, never deployed (ADR-0001); exempt from the standard company-table columns.';
+alter table core.dev_flag enable row level security;
 revoke all on table core.dev_flag from public, anon, authenticated;
 
 create or replace function core.my_company_ids()
