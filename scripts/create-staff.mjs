@@ -84,5 +84,13 @@ for (const c of companies.rows) {
   ]);
   console.log(`Membership: ${c.code} (company administrator)`);
 }
+
+// Mirrors ALGONOVA_DEV_SKIP_MFA (apps/web/.env.local) at the database layer, where core.my_company_ids() enforces a
+// real aal2 session for staff independently of the app (migration 20261220013000). "postgres" is the fixed database
+// name of the local Supabase CLI stack — never a hosted one. A fresh `pnpm db:reset` always reverts this to off.
+const skipMfa = process.env.ALGONOVA_DEV_SKIP_MFA === 'true';
+await db.query(`alter database postgres set app.dev_skip_mfa = '${skipMfa}'`);
+console.log(`Database-level two-factor requirement: ${skipMfa ? 'skipped (dev only)' : 'enforced'}`);
+
 await db.end();
 console.log(`Created ${email}. Two-factor is set up at the first sign-in.`);
