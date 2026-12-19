@@ -11,6 +11,8 @@ export interface PermissionDef {
 
 const objects = [
   { module: 'core', object: 'branch', en: 'branches', ar: 'الفروع' },
+  // Navigation shell (migration 20261214100000): every role manages its holder's own favorites.
+  { module: 'core', object: 'favorite', en: 'favorites', ar: 'المفضلة' },
   { module: 'core', object: 'config', en: 'configuration', ar: 'الإعدادات' },
   { module: 'identity', object: 'membership', en: 'memberships', ar: 'العضويات' },
   { module: 'identity', object: 'role', en: 'roles', ar: 'الأدوار' },
