@@ -3,6 +3,7 @@ import { listMyCompanies, type MyCompany } from '@algonova/identity';
 import { getPool, withActor, type Actor } from '@algonova/kernel';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { devSkipsMfa } from './env';
 import { createSupabase } from './supabase/server';
 
 export const COMPANY_COOKIE = 'ALGONOVA_COMPANY';
@@ -32,7 +33,7 @@ export async function getSession(): Promise<Session | null> {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect('/sign-in');
-  if (session.aal !== 'aal2') redirect('/two-factor');
+  if (session.aal !== 'aal2' && !devSkipsMfa()) redirect('/two-factor');
   return session;
 }
 

@@ -1,11 +1,12 @@
 import { createServerClient } from '@supabase/ssr';
 import { type NextRequest, NextResponse } from 'next/server';
-import { supabaseEnv } from './lib/env';
+import { devSkipsMfa, supabaseEnv } from './lib/env';
 import { DIR_COOKIE, LOCALE_COOKIE, readDir, readLocale, readTheme, THEME_COOKIE } from './lib/preferences';
 
 /**
  * 1. `?lang=ar&dir=rtl&theme=dark` on any URL sets the preview preferences (used for links and screenshots).
- * 2. The Supabase session is refreshed, and pages need a signed-in user: staff must also have passed two-factor.
+ * 2. The Supabase session is refreshed, and pages need a signed-in user: staff must also have passed two-factor,
+ *    unless `ALGONOVA_DEV_SKIP_MFA=true` (local dev only, off by default — see `lib/env.ts`).
  */
 export async function middleware(request: NextRequest) {
   const q = request.nextUrl.searchParams;
@@ -41,12 +42,14 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isAuthPage = path === '/sign-in' || path === '/two-factor';
   const isOpen = path.startsWith('/styleguide');
+  const skipMfa = devSkipsMfa();
+  const aal2 = skipMfa || claims?.aal === 'aal2';
 
   let redirectTo: string | null = null;
   if (!isOpen) {
     if (!claims) redirectTo = isAuthPage && path === '/sign-in' ? null : '/sign-in';
-    else if (claims.aal !== 'aal2' && path !== '/two-factor') redirectTo = '/two-factor';
-    else if (claims.aal === 'aal2' && isAuthPage) redirectTo = '/';
+    else if (!aal2 && path !== '/two-factor') redirectTo = '/two-factor';
+    else if (aal2 && isAuthPage) redirectTo = '/';
   }
   if (redirectTo) {
     const url = request.nextUrl.clone();
