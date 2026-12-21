@@ -110,6 +110,47 @@ Edits to the seven existing specifications; consolidation proper (perimeter, int
 4. Hosted database: apply `20261213100000_tax_management.sql` then `20261213100100_cash_banks.sql`. Read-only check: `select to_regclass('tax.return_period') is not null and to_regclass('bank.account') is not null;`
 5. The web server on port 3000 of your laptop runs from `OneDrive\Documents\GitHub\algonova-erp`, an older copy of the repository, not from `C:\dev\algonova-erp`.
 
+## Part 10 — budgets and fixed assets (branch `phase-05j-budgets-assets`)
+
+### Plan
+
+1. PR #35 was merged first; this branch starts from `main`. Read `budgets.md` and `fixed-assets.md` in full. 2. One additive migration with two new schemas (`budget`, `assets`), every table with RLS and the standard columns. 3. Commands on the existing command bus in `budgets.ts` and `assets.ts`, and the budget check inside the bill command. 4. Database tests in the style of `payables.db.test.ts`, one file per module. 5. Gates, docs, PR. No screens: no acceptance check of either specification needs one.
+
+### What was built
+
+- **`20261226100000_budgets_fixed_assets.sql`** (no earlier table changed):
+  - **Budgets.** `budget.budget`, `budget.version` (original, revised, forecast; an approved version is immutable), `budget.line` (account, cost centre, business line, project, branch, month, base amount, the planned amount, its currency and the stored budget rate), dated `budget.control_setting` (with a source) and `budget.exception`. Row policies on the lines let a cost centre owner read and write only their own cost centres (the centre's responsible party is an employee linked to the person's sign-in). Functions: `budget.check_line` (available = budget − actual − commitments over the month, quarter or year of the setting), `budget.compare`, `budget.variance` (flags an unconfirmed cost centre) and `budget.variance_drill` (the ledger lines behind a cell).
+  - **Fixed assets.** Dated `assets.category` (method, life or rate, residual, the five accounts, capitalisation threshold with its source), `assets.asset`, `assets.schedule_anchor`, `assets.depreciation_run` and `_row`, `assets.revaluation`, `assets.transfer`, `assets.disposal`, `assets.handover`, `assets.count_session` and `_line`. The depreciation schedule is **computed, never stored** (`assets.schedule`) from the anchors, so a revaluation or a life change restarts it from its month and never touches earlier months. `assets.due` is what a month's run would post, `assets.dims_on` gives the cost centre in force at the end of a month, `assets.book` the gross, accumulated and net figures, and `assets.my_offers` / `assets.offer_accept` are how the buying company sees and accepts an offer from the selling one.
+  - Permissions (`budget.*`, `assets.*`, also in `core/identity/src/permissions.ts`) and two role templates, **Cost centre owner** and **Asset accountant**. The owner (company administrator) holds `budget.version.approve`; the finance manager decides exceptions and approves revaluations and disposals.
+- **Commands** (`budgets.ts`, `assets.ts`): create budget, version, revise, save lines (idempotent per key and month; foreign amounts at the version's budget rate, stored), approve version, set control (dated, with a source), request and decide an exception; create category and asset, scan a bill, activate, run depreciation (once per period, rerun does nothing, a closed period waits as a `blocked` run and posts when reopened), reverse a run, revalue, transfer, transfer to another company and accept it in the buying company, dispose (sale or scrap), hand over, open, record, complete and resolve a count.
+- **Budget control in the bill.** `createBillDocument` now checks every bill's lines against the active version: a warn account returns `budgetWarnings` and goes through; a block account refuses unless `budgetExceptionIds` lists an approved exception that covers the key and the overspend, which is spent by that bill and cannot be used again. A finance-approved claim passes the same check and its own amount is not counted twice. Bills post to the ledger when they are entered, so an approved unpaid bill is in the actual before it is paid (§10 #3); a commitment is an expense claim approved by its manager and not yet by finance.
+- **Starting values** follow the owner's decisions of 9 Dec 2026: warn for expense accounts, none for income, dated from 1 Jan 2026 with that source (`provisionBudgets`, called by `provisionFinance`). Capitalisation thresholds are entered per category with their source; **the amount is still the owner's to confirm.**
+- **One small change in receivables:** an invoice line may name its own `incomeAccountId` (used by the sale of an asset, so the account carries the gain or loss next to the disposal entry).
+- 20 new database tests (`budgets.db.test.ts` 9, `assets.db.test.ts` 11): budgets §10 #1 to #7 and fixed assets §10 #1 to #8, plus the immutability of an approved version and a posted run, revaluation never retroactive, reducing balance, count, handover and run reversal. **186 database tests pass** after `pnpm db:reset` and `pnpm db:finance`; `format:check`, `typecheck`, `lint`, `test` (137) and `build` pass.
+
+### Not built
+
+- **Screens** of both modules (budget grid, versions, compare, exceptions worklist, variance; assets list and page, acquisitions worklist, runs, transfers, counts) and the mobile scan. No acceptance check needs one. The owner's approval of the look of the finance screens is still pending; nothing was added to the shell.
+- **Approvals through the workflow engine** (budget approval, revision, exception; asset activation, revaluation, disposal, intercompany transfer): the approving right stands in for each scenario. Upload and copy-with-uplift, phasing (even, seasonal), budget by account group, control by project or branch, purchase-order commitments (phase 06) and the group view of budgets.
+- **Capitalise flag on a bill line:** a line is capitalised by its account (a category's asset account) and the category's dated threshold. Acquisition in a foreign currency other than from a bill; revaluation downward below zero or impairment (a decrease goes to the reserve).
+- **Intercompany asset transfer in the consolidation:** both companies post matching entries through an offer and its acceptance, but the transfer is not registered as a pair in `consol.intercompany_pair`, so the elimination run does not yet remove it (the same open item as consolidation §3.2 step 4).
+- **Employee's view of assets in their custody**, the handover form and the asset-return task when staff leave, print outputs, KPIs, and the opening-asset upload page.
+- Leases (phase 09) and tax depreciation books, as in the specification.
+
+### Decisions I took (tell me if you disagree)
+
+1. **Budget key = account, cost centre and business line.** Budget, actual and commitments are compared at exactly that key; a key with no budget line is not controlled (a bill on an unbudgeted key is not blocked).
+2. **A revision supersedes the version it revises when approved,** but the earlier version is used until the revision's own date (`valid_from`).
+3. **A disposal or a company transfer needs depreciation posted up to its month first,** and depreciation includes the disposal month and stops after it.
+4. **A transfer between companies of different currencies** converts at the daily rate on the effective date: accumulated depreciation and net book value are each converted and the cost is their sum, so the buyer's entry always balances.
+5. **Depreciation of a month follows the cost centre in force on the last day of that month.**
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, then `pnpm test:db` (186 passed here). If you ran `pnpm db:create-staff`, two tests in `rls.db.test.ts` fail until the local database is reset. The new test files expect a freshly reset database (their data accumulates if run twice).
+2. Decide the capitalisation threshold per asset category and give it to finance; enter it as the category's threshold with its source.
+3. Hosted database: apply `20261226100000_budgets_fixed_assets.sql`. Read-only check: `select to_regclass('budget.line') is not null and to_regclass('assets.asset') is not null and exists (select 1 from pg_proc where proname = 'check_line') and exists (select 1 from pg_proc where proname = 'schedule');`
+
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
@@ -334,4 +375,4 @@ The screens follow ADR-0010 (cards, chips that filter, few clicks), but the owne
 
 ## Handover
 
-Next in this phase, in this order: (1) the consolidation leftovers (perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) budgets and fixed assets; (3) financial statements and close; (4) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (5) the open gaps above, starting with revaluation, credit limits, payment runs and withholding tax, then the deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) screens for budgets and fixed assets (the database and command layer is part 10), if the owner wants them before the statements; (3) financial statements and close; (4) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (5) the open gaps above, starting with revaluation, credit limits, payment runs and withholding tax, then the deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.

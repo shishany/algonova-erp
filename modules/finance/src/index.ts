@@ -3,6 +3,7 @@ import { one, rows, today } from '@algonova/masterdata';
 import type pg from 'pg';
 import { z } from 'zod';
 import { provisionBanking } from './banking';
+import { provisionBudgets } from './budgets';
 import { provisionTax } from './tax';
 import {
   GROUPS,
@@ -355,6 +356,8 @@ const invoiceLine = z.object({
   taxCode: z.string().min(1),
   businessLineId: uuid.optional(),
   costCentreId: uuid.optional(),
+  /** A line that is not revenue (e.g. the sale of a fixed asset) names its own account instead of the posting rule's. */
+  incomeAccountId: uuid.optional(),
 });
 
 async function requireCustomer(ctx: CommandContext, partyId: string) {
@@ -429,7 +432,7 @@ async function postInvoice(
   for (const l of lines) {
     const bl = l.businessLineId ?? inv.businessLineId;
     const incomeBase = await baseOf(ctx, l.lineNet, inv.rate, baseDec);
-    const income = await resolve(ctx, event, 'income', inv.issueDate, l.taxCode, bl);
+    const income = l.incomeAccountId ?? (await resolve(ctx, event, 'income', inv.issueDate, l.taxCode, bl));
     ledgerLines.push({
       accountId: income,
       ...(credit ? { debit: incomeBase } : { credit: incomeBase }),
@@ -753,6 +756,7 @@ export async function provisionFinance(
     [SERIES.billCreditNote, 'APCN', 'Vendor credit note', 'إشعار دائن مورد'],
     [SERIES.payment, 'PMT', 'Payment', 'سند دفع'],
     [SERIES.claim, 'CLM', 'Expense claim', 'مطالبة مصروفات'],
+    [SERIES.asset, 'FA', 'Fixed asset', 'أصل ثابت'],
   ] as const;
   for (const [key, prefix, en, ar] of series) {
     const ex = await q('select 1 from numbering.series where company_id=$1 and key=$2', [companyId, key]);
@@ -835,6 +839,7 @@ export async function provisionFinance(
       );
   await provisionTax(admin, companyId, fiscalYears);
   await provisionBanking(admin, companyId);
+  await provisionBudgets(admin, companyId);
 }
 
 export { today };
@@ -845,3 +850,5 @@ export * from './payables';
 export * from './cheques';
 export * from './custody';
 export * from './intercompany';
+export * from './budgets';
+export * from './assets';
