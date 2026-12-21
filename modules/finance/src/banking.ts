@@ -25,13 +25,13 @@ import { csvStatementLines, type FormatMapping } from './statement-file';
 const signed = z.string().regex(/^-?\d+(\.\d{1,4})?$/);
 const currency = z.string().length(3);
 
-interface BankAccount extends Record<string, unknown> {
+export interface BankAccount extends Record<string, unknown> {
   id: string;
   currency: string;
   ledger_account_id: string;
 }
 
-const bankAccount = async (ctx: CommandContext, id: string) => {
+export const bankAccount = async (ctx: CommandContext, id: string) => {
   const a = await one<BankAccount & { state: string }>(
     ctx,
     'select id, currency::text, ledger_account_id, state from bank.account where company_id=$1 and id=$2',
@@ -510,7 +510,7 @@ export const postFromLine = defineCommand({
 });
 
 /** An entry between the bank account and the account a posting rule names, in the bank account's currency. */
-async function postBankAndOther(
+export async function postBankAndOther(
   ctx: CommandContext,
   p: {
     account: BankAccount;

@@ -101,6 +101,12 @@ const objects = [
   { module: 'ap', object: 'bill', en: 'vendor bills', ar: 'فواتير الموردين' },
   { module: 'ap', object: 'payment', en: 'payments', ar: 'المدفوعات' },
   { module: 'ap', object: 'allocation', en: 'payment allocations', ar: 'تخصيص المدفوعات' },
+  // Phase 05 · cheques, custody and claims (migration 20261223100000).
+  { module: 'bank', object: 'cheque_book', en: 'cheque books', ar: 'دفاتر الشيكات' },
+  { module: 'bank', object: 'issued_cheque', en: 'issued cheques', ar: 'الشيكات الصادرة' },
+  { module: 'bank', object: 'guarantee', en: 'letters of guarantee', ar: 'خطابات الضمان' },
+  { module: 'ap', object: 'custody_account', en: 'custody accounts', ar: 'حسابات العهد' },
+  { module: 'ap', object: 'claim', en: 'expense claims', ar: 'مطالبات المصروفات' },
   { module: 'bank', object: 'account', en: 'bank and cash accounts', ar: 'الحسابات البنكية والنقدية' },
   { module: 'bank', object: 'account_detail', en: 'bank account details', ar: 'تفاصيل الحسابات البنكية' },
   { module: 'bank', object: 'format_mapping', en: 'statement formats', ar: 'صيغ كشوف الحساب' },
@@ -225,6 +231,19 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد التسويات البنكية',
   },
   { key: 'bank.transfer.approve', nameEn: 'Approve large transfers', nameAr: 'اعتماد التحويلات الكبيرة' },
+  {
+    key: 'ap.claim.approve_manager',
+    nameEn: 'Approve expense claims as line manager',
+    nameAr: 'اعتماد مطالبات المصروفات كمدير مباشر',
+  },
+  {
+    key: 'ap.claim.approve_finance',
+    nameEn: 'Approve expense claims as finance',
+    nameAr: 'اعتماد مطالبات المصروفات ماليا',
+  },
+  { key: 'ap.custody_account.fund', nameEn: 'Fund custody accounts', nameAr: 'تمويل حسابات العهد' },
+  { key: 'ap.custody_account.spend', nameEn: 'Record custody spending', nameAr: 'تسجيل الصرف من العهدة' },
+  { key: 'ap.custody_account.settle', nameEn: 'Settle custody accounts', nameAr: 'تسوية حسابات العهد' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

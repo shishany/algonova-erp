@@ -82,19 +82,20 @@ ahead of the catalogue's phase numbering because phase-01/02 split Foundation an
 
 Catalogue #25–40, #142 (Saudi pack), #162–163.
 
-- ✅ parts 1–6 built: general ledger, dimensions, AR, invoicing (not yet ZATCA Phase 2 clearance —
-  deferred per ADR-0002), tax management, cash and banks, cheques/guarantees are **not yet built**
-  (see below), Group context, finance overview, consolidation first slice (translation, sign-off;
+- ✅ parts 1–7 built: general ledger, dimensions, AR, invoicing (not yet ZATCA Phase 2 clearance —
+  deferred per ADR-0002), tax management, cash and banks, cheques/guarantees (issued cheques, the guarantee register), custody and petty cash and expense claims
+  (part 7), Group context, finance overview, consolidation first slice (translation, sign-off;
   real intercompany elimination waits on the rest of payables below), and a **payables first slice**
   (#28: vendor bills, credit/debit notes, payments, allocation — posted through the same ledger
-  service as invoicing; payment runs, withholding, claims, custody and cards are not yet built, see
+  service as invoicing; payment runs, withholding and corporate cards are not yet built, see
   `docs/progress/phase-05.md` part 6).
-- ⬜ #28 remainder: payment runs and bank files, withholding tax on payments. ⬜ #32 Cheques and
-  guarantees (cheque books, post-dated cheques, letters of guarantee — specified in
-  `cash-and-banks.md` but confirm the table exists; if not, build with the rest of payables).
-  ⬜ #33 Custody and petty cash. ⬜ #34 Expenses and claims (including the +10% recharge rule already
-  used by Requests and Jobs — reuse, do not duplicate; the bill-line `for_client` link for payables'
-  own recharge is also not yet built). ⬜ #35 Budgets and budget control. ⬜ #36 Fixed assets.
+- ⬜ #28 remainder: payment runs and bank files, withholding tax on payments. 🔨 #32 Cheques and
+  guarantees: issued cheques, cheque books and the guarantee register and lifecycle are built (part 7);
+  ⬜ deposit slips, cash counts, post-dated cheques in the forecast, guarantee ledger entries and expiry
+  reminders. 🔨 #33 Custody and petty cash and #34 Expenses and claims are built as a first slice (part 7);
+  ⬜ counts at close, the dated receipt limit, own-claims scoping, workflow-engine approval, corporate cards,
+  and the +10% recharge rule (reuse the one already used by Requests and Jobs — do not duplicate; the
+  bill-line `for_client` link for payables' own recharge is also not yet built). ⬜ #35 Budgets and budget control. ⬜ #36 Fixed assets.
   ⬜ #37 Multi-currency revaluation (period-end unrealised gain/loss — `core.exchange_rate_lookup`
   already exists; this is the revaluation run and its reversal, same pattern as consolidation's
   translation but posting into the company's own ledger). ⬜ #38 remainder: real intercompany
@@ -112,9 +113,8 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   specification yet** — `docs/design/modules/credit-management.md` and `collections-and-disputes.md`
   do not exist. That is the one documentation session still owed inside this phase; everything else
   in Finance is 📄, ready to build straight from its existing specification.
-- **Build order, once the current PR is merged:** cheques/guarantees + custody/petty cash +
-  expenses/claims together next (they share the cash/banks foundation and the payables groundwork
-  just built), then consolidation's real intercompany elimination (payables now unblocks it), then
+- **Build order, now that cheques/guarantees + custody/petty cash + expenses/claims have landed
+  (part 7):** consolidation's real intercompany elimination (payables now unblocks it), then
   budgets and fixed assets, then financial statements and close, then credit management and
   collections, then multi-currency revaluation, then payment runs and withholding tax to round out
   payables. This matches `docs/progress/phase-05.md`'s own Handover note; keep updating that note as
