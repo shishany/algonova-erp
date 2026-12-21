@@ -100,8 +100,7 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   already exists; this is the revaluation run and its reversal, same pattern as consolidation's
   translation but posting into the company's own ledger). 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
   ⬜ the perimeter and settings page, mapping monitor, auto-accept, partner accounts in posting, investment/equity and margin eliminations (no acceptance check needs them).
-  ⬜ #39 Financial statements (trial balance is already queryable from `ledger`; this is the
-  formatted P&L/balance sheet/cash flow/notes and the close checklist). ⬜ #40 remainder: revenue
+  🔨 #39 Financial statements and close are built at the database and command layer (part 11: definitions as data, company and Group statements, trial balance, ledger report, indirect cash flow, close checklist with live checks, sign-off, soft close and close, the printable pack in both languages). ⬜ the screens, notes and schedules in the pack, the close KPIs beyond progress, and the workflow-engine approvals. ⬜ #40 remainder: revenue
   recognition schedules beyond the deferral posting already built. ⬜ #162 Credit management.
   ⬜ #163 Collections and disputes. ⬜ #142 Saudi pack remainder: GOSI, Mudad/WPS, Qiwa, Muqeem (these
   need Phase 6 People's payroll to exist first — note the cross-phase dependency, do not try to
@@ -113,7 +112,7 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   specification yet** — `docs/design/modules/credit-management.md` and `collections-and-disputes.md`
   do not exist. That is the one documentation session still owed inside this phase; everything else
   in Finance is 📄, ready to build straight from its existing specification.
-- **Build order, now that budgets and fixed assets have landed (part 10):** financial statements and close, then credit management and
+- **Build order, now that statements and close have landed (part 11):** the two consolidation fixes recorded there, then credit management and
   collections, then multi-currency revaluation, then payment runs and withholding tax to round out
   payables. This matches `docs/progress/phase-05.md`'s own Handover note; keep updating that note as
   each part lands.

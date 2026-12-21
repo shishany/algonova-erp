@@ -4,6 +4,7 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { provisionBanking } from './banking';
 import { provisionBudgets } from './budgets';
+import { provisionStatements } from './statements';
 import { provisionTax } from './tax';
 import {
   GROUPS,
@@ -840,6 +841,7 @@ export async function provisionFinance(
   await provisionTax(admin, companyId, fiscalYears);
   await provisionBanking(admin, companyId);
   await provisionBudgets(admin, companyId);
+  await provisionStatements(admin, companyId);
 }
 
 export { today };
@@ -852,3 +854,4 @@ export * from './custody';
 export * from './intercompany';
 export * from './budgets';
 export * from './assets';
+export * from './statements';

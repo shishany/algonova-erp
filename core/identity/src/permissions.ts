@@ -158,6 +158,13 @@ const objects = [
   { module: 'assets', object: 'disposal', en: 'asset disposals', ar: 'استبعاد الأصول' },
   { module: 'assets', object: 'handover', en: 'asset handovers', ar: 'تسليم الأصول' },
   { module: 'assets', object: 'count', en: 'asset counts', ar: 'جرد الأصول' },
+  // Financial statements and the close (migration 20261227100000).
+  { module: 'statements', object: 'definition', en: 'statement definitions', ar: 'تعريفات القوائم' },
+  { module: 'statements', object: 'run_log', en: 'statement runs', ar: 'تشغيلات القوائم' },
+  { module: 'statements', object: 'checklist', en: 'close checklists', ar: 'قوائم الإقفال' },
+  { module: 'statements', object: 'signoff', en: 'close sign-offs', ar: 'اعتمادات الإقفال' },
+  { module: 'statements', object: 'pack', en: 'statement packs', ar: 'حزم القوائم' },
+  { module: 'statements', object: 'scope', en: 'business line scopes', ar: 'نطاقات خطوط الأعمال' },
 ] as const;
 
 const actions = [
@@ -318,6 +325,40 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد إعادة تقييم الأصول',
   },
   { key: 'assets.disposal.approve', nameEn: 'Approve asset disposals', nameAr: 'اعتماد استبعاد الأصول' },
+  { key: 'statements.run.execute', nameEn: 'Run financial statements', nameAr: 'تشغيل القوائم المالية' },
+  {
+    key: 'statements.run.business_line',
+    nameEn: 'Run statements for own business lines',
+    nameAr: 'تشغيل القوائم لخطوط أعمالي',
+  },
+  { key: 'statements.check.accept', nameEn: 'Accept a failing close check', nameAr: 'قبول فحص إقفال فاشل' },
+  {
+    key: 'statements.close.execute',
+    nameEn: 'Soft-close and close the month',
+    nameAr: 'الإقفال المبدئي والنهائي للشهر',
+  },
+  {
+    key: 'statements.signoff.sign_ledger',
+    nameEn: 'Sign off the ledger area',
+    nameAr: 'اعتماد منطقة دفتر الأستاذ',
+  },
+  {
+    key: 'statements.signoff.sign_ar',
+    nameEn: 'Sign off the receivables area',
+    nameAr: 'اعتماد منطقة الذمم المدينة',
+  },
+  {
+    key: 'statements.signoff.sign_ap',
+    nameEn: 'Sign off the payables area',
+    nameAr: 'اعتماد منطقة الذمم الدائنة',
+  },
+  { key: 'statements.signoff.sign_banks', nameEn: 'Sign off the banks area', nameAr: 'اعتماد منطقة البنوك' },
+  {
+    key: 'statements.signoff.sign_assets',
+    nameEn: 'Sign off the assets area',
+    nameAr: 'اعتماد منطقة الأصول',
+  },
+  { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);
