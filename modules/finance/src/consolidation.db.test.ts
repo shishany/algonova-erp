@@ -56,13 +56,15 @@ beforeAll(async () => {
     await provisionMasterdataSeries(adminPool(), c);
     await provisionFinance(adminPool(), c);
   }
+  // No parent_company_id: consol.group_overview walks that column (a simplified, different view, see its own
+  // migration), not consol.perimeter_company, so a child of SA here would also show up as a fourth company in
+  // group.db.test.ts's unrelated assertion. The formal Group perimeter below is the only link this test needs.
   await q(
     `insert into core.company
-       (id, code, name_en, name_ar, legal_name_en, legal_name_ar, country, base_currency, default_language,
-        source, parent_company_id)
+       (id, code, name_en, name_ar, legal_name_en, legal_name_ar, country, base_currency, default_language, source)
      values ($1,'ALG-KW','Algonova — Kuwait (test)','Algonova — الكويت (اختبار)','Algonova Kuwait (test)',
-             'Algonova الكويت (اختبار)','KW','KWD','ar','consolidation test',$2)`,
-    [kwCompany, COMPANY.sa],
+             'Algonova الكويت (اختبار)','KW','KWD','ar','consolidation test')`,
+    [kwCompany],
   );
   await q('select core.copy_role_template($1, t.code) from core.role_template t', [kwCompany]);
   await provisionMasterdataSeries(adminPool(), kwCompany);
