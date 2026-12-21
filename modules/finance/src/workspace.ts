@@ -115,6 +115,8 @@ export interface GroupFigures {
   reportingCurrency: string;
   rateDate: string | null;
   provisional: boolean;
+  /** Intercompany pairs still open (a missing side or an unresolved difference); zero when every pair is matched or accepted. */
+  intercompanyUnresolved: number;
   rows: GroupRow[];
   /** Totals in the reporting currency; a company with no dated rate is left out and the figure stays provisional. */
   totals: { owed: string; overdue: string; revenue: string; cost: string };
@@ -127,7 +129,7 @@ export async function groupFigures(c: WorkspaceClient, parentId: string): Promis
       `with g as (select * from consol.group_overview($1))
        select code, name_en, name_ar, base_currency::text, reporting_currency::text, rate::text, rate_date::text, provisional,
               owed::text, overdue::text, overdue_count, revenue::text, cost::text,
-              owed_reporting::text, overdue_reporting::text, revenue_reporting::text, cost_reporting::text,
+              owed_reporting::text, overdue_reporting::text, revenue_reporting::text, cost_reporting::text, intercompany_unresolved,
               (sum(owed_reporting) over ())::text as t_owed, (sum(overdue_reporting) over ())::text as t_over,
               (sum(revenue_reporting) over ())::text as t_rev, (sum(cost_reporting) over ())::text as t_cost
          from g order by code`,
@@ -161,7 +163,9 @@ export async function groupFigures(c: WorkspaceClient, parentId: string): Promis
   return {
     reportingCurrency: rows[0]?.reportingCurrency ?? '',
     rateDate: dates[0] ?? null,
-    provisional: true, // intercompany is not eliminated until that module is built (consolidation.md §3.2)
+    // Provisional while a rate is missing or any intercompany pair is still open (consolidation.md §3.1 rule 3).
+    provisional: rows.length === 0 || rows.some((x) => x.provisional),
+    intercompanyUnresolved: Number(first?.intercompany_unresolved ?? 0),
     rows,
     totals: {
       owed: String(first?.t_owed ?? '0'),
