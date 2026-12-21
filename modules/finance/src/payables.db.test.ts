@@ -108,15 +108,15 @@ describe('payables', () => {
       [COMPANY.sa, r.entryId],
     );
     expect(lines).toEqual([
-      { account_id: payable, debit: '0.00', credit: '1150.00' },
-      { account_id: rent, debit: '1000.00', credit: '0.00' },
-      { account_id: inputVat, debit: '150.00', credit: '0.00' },
+      { account_id: payable, debit: '0.0000', credit: '1150.0000' },
+      { account_id: rent, debit: '1000.0000', credit: '0.0000' },
+      { account_id: inputVat, debit: '150.0000', credit: '0.0000' },
     ]);
     const open = await q<{ outstanding: string }>(
       `select outstanding::text from ap.bill_open where company_id=$1 and bill_id=$2`,
       [COMPANY.sa, r.id],
     );
-    expect(open[0]!.outstanding).toBe('1150.00');
+    expect(open[0]!.outstanding).toBe('1150.0000');
   });
 
   it('blocks a second bill with the same supplier and invoice number (§10 check 1)', async () => {
@@ -166,7 +166,7 @@ describe('payables', () => {
       `select outstanding::text from ap.bill_open where company_id=$1 and bill_id=$2`,
       [COMPANY.sa, bill.id],
     );
-    expect(open[0]!.outstanding).toBe('690.00'); // 1150 - 460 (400 + 15% VAT)
+    expect(open[0]!.outstanding).toBe('690.0000'); // 1150 - 460 (400 + 15% VAT)
   });
 
   it('records a payment, allocates it to a bill, and a payment never exceeds its own unallocated amount', async () => {
@@ -193,15 +193,15 @@ describe('payables', () => {
       [COMPANY.sa, payment.entryId],
     );
     expect(paymentLines).toEqual([
-      { account_id: payable, debit: '1150.00', credit: '0.00' },
-      { account_id: bank, debit: '0.00', credit: '1150.00' },
+      { account_id: payable, debit: '1150.0000', credit: '0.0000' },
+      { account_id: bank, debit: '0.0000', credit: '1150.0000' },
     ]);
     const suggestion = await ok<{ suggestions: Array<{ billId: string; amount: string }> }>(
       suggestBillAllocationCommand,
       admin,
       { paymentId: payment.id },
     );
-    expect(suggestion.suggestions).toEqual([{ billId: bill.id, amount: '1150.00' }]);
+    expect(suggestion.suggestions).toEqual([{ billId: bill.id, amount: '1150.0000' }]);
     await ok(allocatePayment, admin, {
       paymentId: payment.id,
       allocatedOn: '2027-08-11',
@@ -255,7 +255,7 @@ describe('payables', () => {
       `select outstanding::text from ap.bill_open where company_id=$1 and bill_id=$2`,
       [COMPANY.sa, bill.id],
     );
-    expect(open[0]!.outstanding).toBe('575.00');
+    expect(open[0]!.outstanding).toBe('575.0000');
     const second = await fail(reversePayment, admin, { paymentId: payment.id, reason: 'Again' });
     expect(second.message).toContain('already reversed');
   });
