@@ -38,7 +38,15 @@ export function FinanceView(props: Props) {
               <StatusPill tone="info">
                 {tg('rateDate', { date: g.rateDate ? formatDate(g.rateDate, { locale }) : '—' })}
               </StatusPill>
-              <StatusPill tone="warning">{tg('provisional')}</StatusPill>
+              {g.provisional ? (
+                <StatusPill tone="warning">
+                  {g.intercompanyUnresolved > 0
+                    ? tg('provisionalIntercompany', { count: g.intercompanyUnresolved })
+                    : tg('provisionalRate')}
+                </StatusPill>
+              ) : (
+                <StatusPill tone="success">{tg('intercompanyMatched')}</StatusPill>
+              )}
             </>
           }
         />

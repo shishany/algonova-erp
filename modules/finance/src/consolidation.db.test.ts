@@ -102,12 +102,14 @@ beforeAll(async () => {
   await q(
     `insert into consol.group_setting
        (company_id, reporting_currency, closing_rate_type, average_rate_type, translation_reserve_group_account, valid_from)
-     values ($1,'SAR','month_end','average','9900', date '2026-01-01')`,
+     select $1,'SAR','month_end','average','9900', date '2026-01-01'
+      where not exists (select 1 from consol.group_setting where company_id=$1)`,
     [COMPANY.sa],
   );
   await q(
     `insert into consol.perimeter_company (company_id, member_company_id, method, valid_from)
-     values ($1,$2,'full', date '2026-01-01')`,
+     select $1,$2,'full', date '2026-01-01'
+      where not exists (select 1 from consol.perimeter_company where company_id=$1 and member_company_id=$2)`,
     [COMPANY.sa, COMPANY.jo],
   );
 

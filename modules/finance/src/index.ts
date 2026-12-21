@@ -497,7 +497,7 @@ async function postInvoice(
   return { entryId, baseTotal: receivableBase };
 }
 
-async function createInvoiceDocument(
+export async function createInvoiceDocument(
   ctx: CommandContext,
   i: {
     kind: 'invoice' | 'credit_note';
@@ -844,3 +844,4 @@ export * from './tax';
 export * from './payables';
 export * from './cheques';
 export * from './custody';
+export * from './intercompany';

@@ -84,8 +84,8 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
 
 - ✅ parts 1–7 built: general ledger, dimensions, AR, invoicing (not yet ZATCA Phase 2 clearance —
   deferred per ADR-0002), tax management, cash and banks, cheques/guarantees (issued cheques, the guarantee register), custody and petty cash and expense claims
-  (part 7), Group context, finance overview, consolidation first slice (translation, sign-off;
-  real intercompany elimination waits on the rest of payables below), and a **payables first slice**
+  (part 7), Group context, finance overview, consolidation first slice (translation, sign-off) and **real intercompany mirroring, matching and
+  elimination (part 8)**, and a **payables first slice**
   (#28: vendor bills, credit/debit notes, payments, allocation — posted through the same ledger
   service as invoicing; payment runs, withholding and corporate cards are not yet built, see
   `docs/progress/phase-05.md` part 6).
@@ -98,8 +98,8 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   bill-line `for_client` link for payables' own recharge is also not yet built). ⬜ #35 Budgets and budget control. ⬜ #36 Fixed assets.
   ⬜ #37 Multi-currency revaluation (period-end unrealised gain/loss — `core.exchange_rate_lookup`
   already exists; this is the revaluation run and its reversal, same pattern as consolidation's
-  translation but posting into the company's own ledger). ⬜ #38 remainder: real intercompany
-  mirroring/matching/elimination (payables now exists, so this can be built next for consolidation).
+  translation but posting into the company's own ledger). 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8);
+  ⬜ the consolidation screens, auto-accept, partner accounts in posting, investment/equity and margin eliminations.
   ⬜ #39 Financial statements (trial balance is already queryable from `ledger`; this is the
   formatted P&L/balance sheet/cash flow/notes and the close checklist). ⬜ #40 remainder: revenue
   recognition schedules beyond the deferral posting already built. ⬜ #162 Credit management.
@@ -113,8 +113,8 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   specification yet** — `docs/design/modules/credit-management.md` and `collections-and-disputes.md`
   do not exist. That is the one documentation session still owed inside this phase; everything else
   in Finance is 📄, ready to build straight from its existing specification.
-- **Build order, now that cheques/guarantees + custody/petty cash + expenses/claims have landed
-  (part 7):** consolidation's real intercompany elimination (payables now unblocks it), then
+- **Build order, now that intercompany elimination has landed (part 8):** consolidation screens and the
+  remaining eliminations, then
   budgets and fixed assets, then financial statements and close, then credit management and
   collections, then multi-currency revaluation, then payment runs and withholding tax to round out
   payables. This matches `docs/progress/phase-05.md`'s own Handover note; keep updating that note as

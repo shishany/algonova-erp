@@ -213,6 +213,31 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameEn: 'Drill from group figures to entries',
     nameAr: 'التعمق من أرقام المجموعة إلى القيود',
   },
+  {
+    key: 'consol.intercompany.view',
+    nameEn: 'View intercompany transactions',
+    nameAr: 'عرض المعاملات بين الشركات',
+  },
+  {
+    key: 'consol.intercompany.create',
+    nameEn: 'Offer a mirror of intercompany transactions',
+    nameAr: 'عرض نسخة مقابلة من المعاملات بين الشركات',
+  },
+  {
+    key: 'consol.intercompany.edit',
+    nameEn: 'Accept the mirror of intercompany transactions',
+    nameAr: 'قبول النسخة المقابلة من المعاملات بين الشركات',
+  },
+  {
+    key: 'consol.intercompany.deactivate',
+    nameEn: 'Deactivate intercompany transactions',
+    nameAr: 'إيقاف المعاملات بين الشركات',
+  },
+  {
+    key: 'consol.intercompany.reconcile',
+    nameEn: 'Reconcile intercompany differences',
+    nameAr: 'تسوية فروقات المعاملات بين الشركات',
+  },
   { key: 'consol.run.execute', nameEn: 'Run the consolidation', nameAr: 'تنفيذ التوحيد' },
   {
     key: 'consol.run.signoff',
