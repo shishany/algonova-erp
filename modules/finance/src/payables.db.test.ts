@@ -58,10 +58,11 @@ const uniqueName = () =>
     Array.from({ length: 7 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join(''),
   ).join(' ');
 async function supplier(company: string = COMPANY.sa): Promise<string> {
+  // A Saudi organisation needs an Arabic name too (masterdata.party's own check constraint).
   const p = await ok<{ id: string }>(
     createParty,
     admin,
-    { kind: 'organisation', nameEn: uniqueName(), country: 'SA', roles: ['supplier'] },
+    { kind: 'organisation', nameEn: uniqueName(), nameAr: uniqueName(), country: 'SA', roles: ['supplier'] },
     company,
   );
   await q("update masterdata.party_role set status='active' where company_id=$1 and party_id=$2", [
@@ -263,7 +264,13 @@ describe('payables', () => {
     const c = await ok<{ id: string }>(
       createParty,
       admin,
-      { kind: 'organisation', nameEn: uniqueName(), country: 'SA', roles: ['customer'] },
+      {
+        kind: 'organisation',
+        nameEn: uniqueName(),
+        nameAr: uniqueName(),
+        country: 'SA',
+        roles: ['customer'],
+      },
       COMPANY.sa,
     );
     const rent = await account('6200');
