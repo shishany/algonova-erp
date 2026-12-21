@@ -717,10 +717,14 @@ describe('notifications', () => {
   });
 
   it('a failing email is retried after 1, 5, 30 and 240 minutes and then marked failed, and can be retried by hand', async () => {
+    let now = new Date('2026-12-14T06:00:00Z'); // Monday 09:00 Riyadh
     const m = (
       await q<{ id: string }>(
-        `insert into notify.message (company_id, user_id, channel, language, category, subject, body, status) values ($1,$2,'email','en','assignments','Subject','Body','queued') returning id`,
-        [COMPANY.sa, requester.id],
+        // next_try_at defaults to the real wall clock, which this simulated "now" never reaches on the
+        // first deliverQueued call below (it only selects rows due on or before the "now" it is given) —
+        // set it explicitly to the same simulated time the rest of this test runs on.
+        `insert into notify.message (company_id, user_id, channel, language, category, subject, body, status, next_try_at) values ($1,$2,'email','en','assignments','Subject','Body','queued',$3) returning id`,
+        [COMPANY.sa, requester.id, now.toISOString()],
       )
     )[0]!;
     const broken = {
@@ -728,7 +732,6 @@ describe('notifications', () => {
         throw new Error('mailbox unavailable');
       },
     };
-    let now = new Date('2026-12-14T06:00:00Z'); // Monday 09:00 Riyadh
     const waits = [1, 5, 30, 240];
     for (const w of waits) {
       await deliverQueued(adminPool(), broken as never, now);
