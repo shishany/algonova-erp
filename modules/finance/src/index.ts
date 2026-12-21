@@ -752,6 +752,7 @@ export async function provisionFinance(
     [SERIES.bill, 'BILL', 'Vendor bill', 'فاتورة مورد'],
     [SERIES.billCreditNote, 'APCN', 'Vendor credit note', 'إشعار دائن مورد'],
     [SERIES.payment, 'PMT', 'Payment', 'سند دفع'],
+    [SERIES.claim, 'CLM', 'Expense claim', 'مطالبة مصروفات'],
   ] as const;
   for (const [key, prefix, en, ar] of series) {
     const ex = await q('select 1 from numbering.series where company_id=$1 and key=$2', [companyId, key]);
@@ -841,3 +842,5 @@ export * from './entities';
 export * from './workspace';
 export * from './tax';
 export * from './payables';
+export * from './cheques';
+export * from './custody';

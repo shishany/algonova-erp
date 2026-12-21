@@ -21,7 +21,7 @@ import {
 // and bank files, withholding tax, expense claims, custody and petty cash, corporate cards, the supplier bank-detail
 // second approval, the client re-charge link, and the phase 04 interim-expense handover.
 
-async function requireSupplier(ctx: CommandContext, partyId: string) {
+export async function requireSupplier(ctx: CommandContext, partyId: string) {
   const role = await rows<{ status: string; blocks: string[] }>(
     ctx,
     "select status, blocks from masterdata.party_role where company_id=$1 and party_id=$2 and role='supplier' and active",
@@ -34,7 +34,7 @@ async function requireSupplier(ctx: CommandContext, partyId: string) {
     throw new CommandError('validation', 'The supplier is blocked for posting');
 }
 
-const billLine = z.object({
+export const billLine = z.object({
   description: z.string().min(1),
   accountId: uuid,
   quantity: money.default('1'),
@@ -45,14 +45,14 @@ const billLine = z.object({
   costCentreId: uuid.optional(),
 });
 
-interface Computed {
+export interface Computed {
   lineNet: string;
   taxRate: string;
   taxAmount: string;
 }
 
 /** The purchase side of computeLine (index.ts): rejects a sale-only tax code (§3.1 step 2). */
-async function computePurchaseLine(
+export async function computePurchaseLine(
   ctx: CommandContext,
   l: z.infer<typeof billLine>,
   on: string,
@@ -169,7 +169,7 @@ async function postBill(
   return { entryId, baseTotal: payableBase };
 }
 
-async function createBillDocument(
+export async function createBillDocument(
   ctx: CommandContext,
   i: {
     kind: 'bill' | 'credit_note';

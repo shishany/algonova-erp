@@ -20,6 +20,7 @@ export const SERIES = {
   bill: 'ap.bill',
   billCreditNote: 'ap.credit_note',
   payment: 'ap.payment',
+  claim: 'ap.claim',
 } as const;
 
 export const draw = async (ctx: CommandContext, series: string, docDate: string) =>
@@ -191,3 +192,12 @@ export async function documentRate(ctx: CommandContext, currency: string, on: st
 
 export const baseOf = (ctx: CommandContext, amount: string, rate: string, baseDec: number) =>
   calc(ctx, 'round($1::numeric * $2::numeric, $3::int)', [amount, rate, baseDec]);
+
+/** A second right a command needs beside its own (e.g. a cheque is also a payment). */
+export async function requireRight(ctx: CommandContext, key: string, why: string) {
+  const may = await one<{ ok: boolean }>(ctx, 'select core.has_permission($1,$2) as ok', [
+    ctx.companyId,
+    key,
+  ]);
+  if (!may.ok) throw new CommandError('forbidden', `${why} needs the right ${key}`);
+}
