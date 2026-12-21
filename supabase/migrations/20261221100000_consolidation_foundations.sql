@@ -224,8 +224,12 @@ begin
       -- Asset, liability and equity accounts carry a cumulative balance to the period end; income and expense
       -- accounts carry only this period's movement (§3.4: closing rate for the balance sheet, average for the
       -- income statement is meaningless unless each side sums the right rows).
+      -- Netted to one side per account: a trial balance line is debit XOR credit (the line_check constraint),
+      -- and an account touched by several postings can otherwise sum a nonzero amount on both sides.
       for v_line in
-        select code as group_account_code, type, sum(debit) as debit, sum(credit) as credit from (
+        select code as group_account_code, type,
+               greatest(sum(debit) - sum(credit), 0) as debit, greatest(sum(credit) - sum(debit), 0) as credit
+          from (
           select ga.code, a.type, l.debit, l.credit
             from ledger.line l
             join ledger.entry en on en.id = l.entry_id and en.company_id = v_company.id
@@ -243,6 +247,7 @@ begin
              and en.entry_date between v_period_start and v_period_end
         ) x
         group by code, type
+        having sum(debit) <> sum(credit)
       loop
         if v_base = v_setting.reporting_currency then
           v_rate := 1; v_rdate := v_period_end;
