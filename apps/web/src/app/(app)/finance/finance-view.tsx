@@ -17,6 +17,7 @@ type Props =
 export function FinanceView(props: Props) {
   const t = useTranslations('financeWorkspace');
   const tg = useTranslations('financeGroup');
+  const tc = useTranslations('consolidation');
   const { locale } = usePreferences();
   const router = useRouter();
   const money = (amount: string, currency: string) =>
@@ -51,15 +52,41 @@ export function FinanceView(props: Props) {
           }
         />
         <WorkspaceGrid>
-          <KpiCard label={t('owed')} value={money(g.totals.owed, cur)} tone="neutral" icon={<Gauge />} />
+          <KpiCard
+            label={tc('ovOwedNet')}
+            value={money(g.totals.owed, cur)}
+            tone="neutral"
+            icon={<Gauge />}
+            deltaText={
+              Number(g.eliminated.owed) > 0
+                ? tc('ovEliminated', { amount: money(g.eliminated.owed, cur) })
+                : tc('ovNetNone')
+            }
+          />
           <KpiCard
             label={tg('overdue')}
             value={money(g.totals.overdue, cur)}
             tone={Number(g.totals.overdue) > 0 ? 'danger' : 'success'}
             deltaText={Number(g.totals.overdue) > 0 ? tg('needsChasing') : t('overdueNone')}
           />
-          <KpiCard label={t('revenue')} value={money(g.totals.revenue, cur)} />
-          <KpiCard label={t('cost')} value={money(g.totals.cost, cur)} />
+          <KpiCard
+            label={tc('ovRevenueNet')}
+            value={money(g.totals.revenue, cur)}
+            deltaText={
+              Number(g.eliminated.revenue) > 0
+                ? tc('ovEliminated', { amount: money(g.eliminated.revenue, cur) })
+                : tc('ovNetNone')
+            }
+          />
+          <KpiCard
+            label={tc('ovCostNet')}
+            value={money(g.totals.cost, cur)}
+            deltaText={
+              Number(g.eliminated.cost) > 0
+                ? tc('ovEliminated', { amount: money(g.eliminated.cost, cur) })
+                : tc('ovNetNone')
+            }
+          />
         </WorkspaceGrid>
         <WorkCard title={tg('byCompany')} info={tg('byCompanyInfo')} span={2} className="sm:col-span-2">
           <div className="overflow-x-auto">

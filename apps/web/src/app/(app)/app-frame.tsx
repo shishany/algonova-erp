@@ -42,7 +42,7 @@ import { usePreferences } from '../providers';
 import { setFavoriteAction } from './favorite-actions';
 
 /** Pages that can show the Group; every other page asks the person to pick a company (consolidation.md §3.1 rule 2). */
-const GROUP_PAGES = ['/', '/finance'];
+const GROUP_PAGES = ['/', '/finance', '/consolidation'];
 
 export interface CompanyContext {
   current: MyCompany | null;

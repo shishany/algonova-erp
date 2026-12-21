@@ -294,6 +294,44 @@ Next in this phase, in this order: (1) the owner's answer on the look; (2) conso
 2. Hosted database: apply `20261224100000_intercompany.sql`. Read-only check: `select to_regclass('consol.intercompany_pair') is not null and to_regclass('consol.partner_party') is not null and exists (select 1 from pg_proc where proname = 'mirror_offer');`
 3. Setup for real use: register the partner party of each company through `consol.partner_party.register` (run in the parent), after creating in each company an active customer and an active supplier party that stands for the other.
 
+## Part 9 — consolidation screens, and the Group overview net of intercompany (branch `phase-05i-consolidation-screens`)
+
+### Plan
+
+1. PR #34 was merged first; this branch starts from `main`. Read `consolidation.md` §3.3, §3.6, §7, §10 and the part 8 migration. 2. One small additive migration: group-level read functions (the worklist, company names) and the Group overview net of matched pairs. 3. Two missing commands (run, sign-off). 4. Four screens plus the run page in the navigation shell, in both languages, with the card design of ADR-0010. 5. Database tests, screenshots, gates.
+
+### What was built
+
+- **`20261225100000_consolidation_screens.sql`** (no new tables, so no new RLS surface): `consol.group_pairs` (the parent's worklist: both sides as amounts, never documents), `consol.group_companies` (names of the group's companies for a person who may see intercompany), `consol.matched_intercompany` (what matched pairs take out of one company's live figures), and a replaced `consol.group_overview` that is now **net of matched intercompany**: owed, overdue, revenue and cost no longer include the invoices and bills of matched or accepted pairs, and three new columns report what was removed. Open pairs are not removed; they stay visible and keep the figure provisional (consolidation.md §3.6, "management view: matched pairs only").
+- **Commands:** `consol.run.execute` and `consol.run.signoff` (`runConsolidation`, `signOffConsolidation`), which the screens call; a forced run needs a reason.
+- **Screens** under *Finance* in the shell (`/consolidation/...`, all group-capable): **Intercompany** (the worklist: cards per pair, chips that filter by state and by cause, accept a difference with a reason, compare again, and the buyer's "enter the bill" from an offer; in the Group it shows every pair, in a company only its own side); **Consolidation runs** (blockers first, the run form with force-and-reason, every version as a card with sign-off, and a run page per version with steps, rates used, left-over against the tolerance and the entries); **Eliminations** (every elimination entry with its lines and the pair behind it, filtered by version state); **Intercompany partners** (the registered stand-in parties and a register form). The Group overview's cards now say "net of intercompany" and show the amount removed.
+- **Acceptance:** §10 #1 (the Group overview with the rate date, and the breakdown by company) and #9 (the Group context across group-capable pages in both languages and both directions) are now covered by screens; walked through in a browser in English and Arabic (right-to-left), screenshots in `docs/progress/phase-05/consol-*.png`. #2 (a group user without membership cannot open a company's documents) holds because the new functions return amounts only.
+- 5 new database tests in `modules/finance/src/views-consolidation.db.test.ts`; 166 database tests pass after a reset.
+
+### Not built
+
+- **Investment against equity and unrealised-profit eliminations.** `consolidation.md` §10 has no acceptance check that needs them (they need the opening perimeter entry and phase 06 stock), so they stay listed. `consol.elimination_rule` is still configuration only.
+- **Auto-accept pairs and partner accounts in posting.** No acceptance check needs them: §10 #3 holds with the offer-and-accept flow and the ordinary control accounts. Still open.
+- **The perimeter and settings page and the mapping monitor** of §7 are not built; the run page shows blockers for open pairs only (a missing rate still stops the run with its named pair and date).
+- **Resolving a pair from the Group view.** Accepting a difference or entering a bill is a command of the seller or buyer company, so from the Group a pair offers it only where the parent is itself a party and otherwise says which company to open (consolidation.md §3.1 step 2).
+- The overview nets only the current month's income and cost, matching what it shows; the formal run remains the official figure.
+
+### Decisions I took (tell me if you disagree)
+
+1. **The Group overview is net of matched intercompany now**, because §3.6 says the management view eliminates matched pairs; open pairs are shown, not removed.
+2. **All `/consolidation` pages are group-capable**, since they exist to show the group; actions still run as a command in the company the person is in.
+3. **Native selects and date inputs in the forms** (styled with the design system's control class) until the design system has a select that works inside a `Field`.
+
+### The look is pending the owner's approval
+
+The screens follow ADR-0010 (cards, chips that filter, few clicks), but the owner has **not yet approved the look** of the finance screens, these included. Please judge the screenshots and say what to change.
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, then `pnpm test:db` (166 passed here). If you ran `pnpm db:create-staff`, two tests in `rls.db.test.ts` fail until the local database is reset.
+2. To look at the screens: `pnpm db:create-staff`, give that account the group viewer, finance manager and consolidation sign-off roles in Algonova — Saudi Arabia, then open Finance, Intercompany.
+3. Hosted database: apply `20261225100000_consolidation_screens.sql`. Read-only check: `select exists (select 1 from pg_proc where proname = 'group_pairs') and exists (select 1 from pg_proc where proname = 'matched_intercompany');`
+
 ## Handover
 
-Next in this phase, in this order: (1) consolidation screens (worklist, partner setup, versions and run page, elimination list) and the remaining eliminations (investment against equity, asset-transfer margin), then partner accounts in posting if the owner still wants them; (2) budgets and fixed assets; (3) financial statements and close; (4) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (5) the open gaps above, starting with revaluation, credit limits, payment runs and withholding tax, then the deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) budgets and fixed assets; (3) financial statements and close; (4) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (5) the open gaps above, starting with revaluation, credit limits, payment runs and withholding tax, then the deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.

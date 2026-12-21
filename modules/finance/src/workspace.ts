@@ -118,6 +118,8 @@ export interface GroupFigures {
   /** Intercompany pairs still open (a missing side or an unresolved difference); zero when every pair is matched or accepted. */
   intercompanyUnresolved: number;
   rows: GroupRow[];
+  /** What matched intercompany pairs took out of the totals (consolidation.md §3.6: the management view eliminates matched pairs only). */
+  eliminated: { owed: string; revenue: string; cost: string };
   /** Totals in the reporting currency; a company with no dated rate is left out and the figure stays provisional. */
   totals: { owed: string; overdue: string; revenue: string; cost: string };
 }
@@ -130,6 +132,8 @@ export async function groupFigures(c: WorkspaceClient, parentId: string): Promis
        select code, name_en, name_ar, base_currency::text, reporting_currency::text, rate::text, rate_date::text, provisional,
               owed::text, overdue::text, overdue_count, revenue::text, cost::text,
               owed_reporting::text, overdue_reporting::text, revenue_reporting::text, cost_reporting::text, intercompany_unresolved,
+              (sum(eliminated_owed_reporting) over ())::text as e_owed, (sum(eliminated_revenue_reporting) over ())::text as e_rev,
+              (sum(eliminated_cost_reporting) over ())::text as e_cost,
               (sum(owed_reporting) over ())::text as t_owed, (sum(overdue_reporting) over ())::text as t_over,
               (sum(revenue_reporting) over ())::text as t_rev, (sum(cost_reporting) over ())::text as t_cost
          from g order by code`,
@@ -167,6 +171,11 @@ export async function groupFigures(c: WorkspaceClient, parentId: string): Promis
     provisional: rows.length === 0 || rows.some((x) => x.provisional),
     intercompanyUnresolved: Number(first?.intercompany_unresolved ?? 0),
     rows,
+    eliminated: {
+      owed: String(first?.e_owed ?? '0'),
+      revenue: String(first?.e_rev ?? '0'),
+      cost: String(first?.e_cost ?? '0'),
+    },
     totals: {
       owed: String(first?.t_owed ?? '0'),
       overdue: String(first?.t_over ?? '0'),
