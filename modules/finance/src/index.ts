@@ -749,6 +749,9 @@ export async function provisionFinance(
     [SERIES.invoice, 'INV', 'Invoice', 'فاتورة'],
     [SERIES.creditNote, 'CN', 'Credit note', 'إشعار دائن'],
     [SERIES.receipt, 'RCT', 'Receipt', 'سند قبض'],
+    [SERIES.bill, 'BILL', 'Vendor bill', 'فاتورة مورد'],
+    [SERIES.billCreditNote, 'APCN', 'Vendor credit note', 'إشعار دائن مورد'],
+    [SERIES.payment, 'PMT', 'Payment', 'سند دفع'],
   ] as const;
   for (const [key, prefix, en, ar] of series) {
     const ex = await q('select 1 from numbering.series where company_id=$1 and key=$2', [companyId, key]);
@@ -767,6 +770,8 @@ export async function provisionFinance(
     ['general', 'General journal', 'يومية عامة', SERIES.journal],
     ['sales', 'Sales journal', 'يومية المبيعات', SERIES.journal],
     ['receipts', 'Receipts journal', 'يومية المقبوضات', SERIES.journal],
+    ['purchases', 'Purchases journal', 'يومية المشتريات', SERIES.journal],
+    ['payments', 'Payments journal', 'يومية المدفوعات', SERIES.journal],
     ['bank', 'Bank journal', 'يومية البنك', SERIES.journal],
   ] as const)
     await q(
@@ -787,6 +792,11 @@ export async function provisionFinance(
     ['ar.receipt.recorded', 'receivable', '1200'],
     ['ar.allocation.settled', 'receivable', '1200'],
     ['ar.allocation.settled', 'fx_realised', '4900'],
+    ['ap.bill.posted', 'payable', '2100'],
+    ['ap.bill.posted', 'tax_input', '1300'],
+    ['ap.payment.recorded', 'payable', '2100'],
+    ['ap.allocation.settled', 'payable', '2100'],
+    ['ap.allocation.settled', 'fx_realised', '4900'],
     ['ledger.entry', 'rounding', '6900'],
     ['bank.line', 'charges', '6940'],
     ['bank.line', 'interest', '4910'],
@@ -830,3 +840,4 @@ export { today };
 export * from './entities';
 export * from './workspace';
 export * from './tax';
+export * from './payables';

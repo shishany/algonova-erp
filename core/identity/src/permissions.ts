@@ -97,6 +97,10 @@ const objects = [
   { module: 'ar', object: 'invoice', en: 'invoices', ar: 'الفواتير' },
   { module: 'ar', object: 'receipt', en: 'receipts', ar: 'سندات القبض' },
   { module: 'ar', object: 'allocation', en: 'receipt allocations', ar: 'تخصيص سندات القبض' },
+  // Phase 05 · payables, first slice (migration 20261222100000).
+  { module: 'ap', object: 'bill', en: 'vendor bills', ar: 'فواتير الموردين' },
+  { module: 'ap', object: 'payment', en: 'payments', ar: 'المدفوعات' },
+  { module: 'ap', object: 'allocation', en: 'payment allocations', ar: 'تخصيص المدفوعات' },
   { module: 'bank', object: 'account', en: 'bank and cash accounts', ar: 'الحسابات البنكية والنقدية' },
   { module: 'bank', object: 'account_detail', en: 'bank account details', ar: 'تفاصيل الحسابات البنكية' },
   { module: 'bank', object: 'format_mapping', en: 'statement formats', ar: 'صيغ كشوف الحساب' },
@@ -196,6 +200,7 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'ledger.period.close', nameEn: 'Soft-close and close periods', nameAr: 'إقفال الفترات' },
   { key: 'ledger.period.reopen', nameEn: 'Reopen closed periods', nameAr: 'إعادة فتح الفترات المقفلة' },
   { key: 'ar.receipt.reverse', nameEn: 'Reverse receipts', nameAr: 'عكس سندات القبض' },
+  { key: 'ap.payment.reverse', nameEn: 'Reverse payments', nameAr: 'عكس المدفوعات' },
   { key: 'consol.group.view', nameEn: 'See the Group context', nameAr: 'عرض سياق المجموعة' },
   {
     key: 'consol.group.drill',

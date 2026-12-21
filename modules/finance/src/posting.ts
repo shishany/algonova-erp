@@ -17,6 +17,9 @@ export const SERIES = {
   invoice: 'ar.invoice',
   creditNote: 'ar.credit_note',
   receipt: 'ar.receipt',
+  bill: 'ap.bill',
+  billCreditNote: 'ap.credit_note',
+  payment: 'ap.payment',
 } as const;
 
 export const draw = async (ctx: CommandContext, series: string, docDate: string) =>
