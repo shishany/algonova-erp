@@ -183,3 +183,37 @@ export const rematchIntercompanyPair = defineCommand({
     return { pairId: i.pairId, state: r.state };
   },
 });
+
+/** The formal run for a period (§3.6): translates, eliminates matched pairs, books the next draft version. */
+export const runConsolidation = defineCommand({
+  name: 'consol.run.execute',
+  permission: 'consol.run.execute',
+  schema: z.object({
+    period: iso,
+    force: z.boolean().default(false),
+    forceReason: z.string().min(3).optional(),
+  }),
+  async handler(ctx, i) {
+    if (i.force && !i.forceReason) throw new CommandError('validation', 'A forced run needs a reason');
+    const v = await one<{ id: string }>(ctx, 'select consol.run($1,$2,$3,$4) as id', [
+      ctx.companyId,
+      i.period,
+      i.force,
+      i.forceReason ?? null,
+    ]);
+    await ctx.emit('consol.run.completed', { versionId: v.id, period: i.period });
+    return v;
+  },
+});
+
+/** Signs a draft version off, making it final (§3.6, §5 rules 4 and 6). */
+export const signOffConsolidation = defineCommand({
+  name: 'consol.run.signoff',
+  permission: 'consol.run.signoff',
+  schema: z.object({ versionId: uuid }),
+  async handler(ctx, i) {
+    await rows(ctx, 'select consol.sign_off($1,$2)', [ctx.companyId, i.versionId]);
+    await ctx.emit('consol.version.signed_off', { versionId: i.versionId });
+    return { versionId: i.versionId };
+  },
+});
