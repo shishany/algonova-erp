@@ -26,10 +26,10 @@ const account = async (code: string, company: string) =>
     await q<{ id: string }>('select id from ledger.account where company_id=$1 and code=$2', [company, code])
   )[0]!.id;
 
-const post = async (company: string, entryDate: string) => {
+const post = async (user: TestUser, company: string, entryDate: string) => {
   const [cash, rent] = [await account('1100', company), await account('6200', company)];
   const r = await executeCommand(pool(), postManualJournal, {
-    actor: actorFor(manager),
+    actor: actorFor(user),
     companyId: company,
     idempotencyKey: randomUUID(),
     channel: 'test',
@@ -96,9 +96,9 @@ beforeAll(async () => {
     );
   }
 
-  await post(COMPANY.sa, '2027-03-15');
-  await post(COMPANY.jo, '2027-03-15');
-  await post(COMPANY.jo, '2027-06-15');
+  await post(manager, COMPANY.sa, '2027-03-15');
+  await post(jordanManager, COMPANY.jo, '2027-03-15');
+  await post(jordanManager, COMPANY.jo, '2027-06-15');
 });
 
 describe('consolidation', () => {
