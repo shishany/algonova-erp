@@ -45,11 +45,41 @@ const post = async (user: TestUser, company: string, entryDate: string) => {
   if (!r.ok) throw new Error(`postManualJournal: ${r.code}: ${r.message}`);
 };
 
+// A third member with a base currency that has no company rate AND no peg path (SAR, JOD and OMR are all
+// pegged to USD, so a JOD/SAR pair never truly runs out of a rate — `core.exchange_rate_lookup`'s own
+// cross-via-USD-peg fallback always resolves it). KWD has no peg seeded, so this is the only honest way to
+// make a rate genuinely missing.
+const kwCompany = randomUUID();
+
 beforeAll(async () => {
   for (const c of [COMPANY.sa, COMPANY.jo]) {
     await provisionMasterdataSeries(adminPool(), c);
     await provisionFinance(adminPool(), c);
   }
+  await q(
+    `insert into core.company
+       (id, code, name_en, name_ar, legal_name_en, legal_name_ar, country, base_currency, default_language,
+        source, parent_company_id)
+     values ($1,'ALG-KW','Algonova — Kuwait (test)','Algonova — الكويت (اختبار)','Algonova Kuwait (test)',
+             'Algonova الكويت (اختبار)','KW','KWD','ar','consolidation test',$2)`,
+    [kwCompany, COMPANY.sa],
+  );
+  await q('select core.copy_role_template($1, t.code) from core.role_template t', [kwCompany]);
+  await provisionMasterdataSeries(adminPool(), kwCompany);
+  await provisionFinance(adminPool(), kwCompany);
+  const kwManager = await createUser({
+    label: 'c5-kw-mgr',
+    memberships: [{ company: kwCompany, roles: ['finance_manager'] }],
+  });
+  await q(
+    `insert into consol.perimeter_company (company_id, member_company_id, method, valid_from)
+     values ($1,$2,'full', date '2026-01-01')`,
+    [COMPANY.sa, kwCompany],
+  );
+  // Dated after every other test's period end (July, not March/May/June), so only the missing-rate test
+  // below sees a nonzero KWD balance; earlier runs see nothing to translate for this member.
+  await post(kwManager, kwCompany, '2027-07-05');
+
   manager = await createUser({
     label: 'c5-mgr',
     memberships: [{ company: COMPANY.sa, roles: ['finance_manager'] }],
