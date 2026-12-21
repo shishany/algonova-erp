@@ -147,3 +147,41 @@ Next in this phase, in this order: (1) the owner's answer on the look; (2) conso
 1. Merge `algonova-erp#23` first if you want ADR-0011 merged on its own; this branch already contains its commit and resolves its `ROADMAP.md` conflict, so merging this pull request alone also works.
 2. Locally: `pnpm db:reset` (or `pnpm exec supabase migration up --local`), then sign in and try the star, Ctrl+K, the switcher and collapse, in both languages.
 3. Hosted database: apply `20261214100000_navigation_favorites.sql`. Read-only check: `select to_regclass('core.favorite') is not null;`
+
+## Part 5 — consolidation, first slice (branch `phase-05e-consolidation-foundations`)
+
+### Plan
+
+1. Read `docs/design/modules/consolidation.md` in full and the existing Group context migration. 2. Formal perimeter and group settings tables. 3. A versioned consolidation ledger with real translation (closing rate for the balance sheet, a new average rate for the income statement) and a single reserve line. 4. Sign-off and immutability. 5. Permissions, database tests, gates.
+
+### What was built
+
+- **`20261221100000_consolidation_foundations.sql`:** `consol.group_setting` (reporting currency, which rate types stand for closing and average, the translation reserve's group account, dated), `consol.perimeter_company` (which companies are in the group and since when; the parent itself is always included), `consol.partner_account` and `consol.elimination_rule` as configuration only (see "Not built"), and the consolidation ledger: `consol.version` (one run per period, draft → final → superseded), `consol.entry`/`consol.line`.
+- **`consol.run(parent, period, force, reason)`:** translates every perimeter company's trial balance for the month — asset, liability and equity accounts as a cumulative balance at the closing (`month_end`) rate, income and expense accounts as that month's movement at a new `average` rate — merged across companies by `ledger.group_account.code`, and books the one difference as a translation reserve line, so the whole version balances by construction. A missing rate stops the run and names the company, rate type and date. A forced run needs a reason and records it.
+- **`consol.sign_off(parent, version)`:** marks a draft version final, superseding any earlier final version of the same period. A final version is immutable even against a raw database write (`version_immutable`, `entry_frozen`, `line_frozen` triggers), checked the same way the project's own ledger tests check an unbalanced entry — against the database itself, not only through a command.
+- **Permissions:** `consol.perimeter.*`, `consol.partner_account.*`, `consol.elimination_rule.*`, `consol.version.*` (finance manager and company administrator of the parent), `consol.run.execute` (same two), `consol.run.signoff` (owner-granted only, like `consol.group.view`; a new `consol_signoff` role template exists for granting it, and the existing grant-refusal trigger was extended to cover it too).
+- 7 new database tests in `modules/finance/src/consolidation.db.test.ts`, following consolidation.md §10: #5 (translation and the single reserve line), #6 (immutable final version, re-run as the next version, superseding), #7 (a forced run's reason), #8 (isolation per company), plus the missing-rate and permission checks.
+- Gates: `format:check`, `typecheck`, `lint`, `test` (137) and `build` pass here. `test:db` needs the local Supabase stack, which this session does not have; GitHub CI runs it.
+
+### Not built
+
+- **Real intercompany mirroring, matching and elimination** (consolidation.md §10 #2, #3, #7's "unresolved difference"). These need a document on each side of an intercompany transaction, and the receiving side is a purchase document — payables (phase 05 item 4) is not built yet, so `consol.partner_account` and `consol.elimination_rule` are configuration only; no function reads `elimination_rule`, and `consol.intercompany_pair` was not created.
+- **Equity at the historical rate of the movement** (§3.4): there is no equity-movement tracking table yet, so this slice translates equity at the closing rate along with assets and liabilities, same as the rest of the balance sheet. Noted here rather than silently assumed.
+- **Screens:** perimeter and settings setup, the versions list, drill-down. This slice is the database layer only, consistent with building in slices; the acceptance checks that need a screen (§10 #1, #9) are not yet checked.
+- The `tolerance` column on `consol.group_setting` is stored but not yet read anywhere (there is no real intercompany difference to compare it against until eliminations exist).
+
+### Decisions I took (tell me if you disagree)
+
+1. `month_end` (already seeded) stands in for the spec's "closing rate"; a new `average` rate type stands in for "monthly average rate". No new rate type for "historical rate" yet, since nothing uses it in this slice.
+2. The group account code, not a group-wide account id, is the consolidation key: each company already maps its own chart to its own `ledger.group_account` rows by the same codes (the existing chart template), so merging by code across companies is the natural fit and needed no change to the ledger.
+3. The parent itself is always in the perimeter; `consol.perimeter_company` only lists the other members.
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, `pnpm db:create-staff`, then `pnpm test:db` (the database tests above were not run here).
+2. Hosted database: apply `20261221100000_consolidation_foundations.sql`. Read-only check: `select to_regclass('consol.version') is not null and to_regclass('consol.group_setting') is not null;`
+3. Grant `consol.run.signoff` to whoever should sign off consolidations the same way you grant `consol.group.view` — it is not included in any ordinary role.
+
+## Handover
+
+Next in this phase, in this order: (1) payables (vendor bills, payment runs, custody, claims, expense reimbursement — this also unblocks real intercompany mirroring and elimination for consolidation, and completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows); (2) consolidation screens and the remaining intercompany/elimination logic once payables exists; (3) tax and cash screens; (4) financial statements and close, budgets, fixed assets; (5) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.

@@ -114,6 +114,21 @@ const objects = [
   { module: 'tax', object: 'return_box_value', en: 'return box figures', ar: 'أرقام خانات الإقرار' },
   { module: 'tax', object: 'adjustment', en: 'tax adjustments', ar: 'التسويات الضريبية' },
   { module: 'tax', object: 'recovery_factor', en: 'recovery factors', ar: 'نسب الاسترداد' },
+  // Consolidation foundations (migration 20261221100000).
+  {
+    module: 'consol',
+    object: 'perimeter',
+    en: 'the group perimeter and settings',
+    ar: 'نطاق التوحيد وإعداداته',
+  },
+  {
+    module: 'consol',
+    object: 'partner_account',
+    en: 'intercompany partner accounts',
+    ar: 'حسابات الأطراف البينية',
+  },
+  { module: 'consol', object: 'elimination_rule', en: 'elimination rules', ar: 'قواعد الاستبعاد' },
+  { module: 'consol', object: 'version', en: 'consolidation versions', ar: 'نسخ التوحيد' },
 ] as const;
 
 const actions = [
@@ -186,6 +201,12 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     key: 'consol.group.drill',
     nameEn: 'Drill from group figures to entries',
     nameAr: 'التعمق من أرقام المجموعة إلى القيود',
+  },
+  { key: 'consol.run.execute', nameEn: 'Run the consolidation', nameAr: 'تنفيذ التوحيد' },
+  {
+    key: 'consol.run.signoff',
+    nameEn: 'Sign off or force a consolidation run',
+    nameAr: 'اعتماد أو فرض تنفيذ التوحيد',
   },
   { key: 'tax.return_period.prepare', nameEn: 'Prepare the VAT return', nameAr: 'إعداد الإقرار الضريبي' },
   {
