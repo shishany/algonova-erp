@@ -1,6 +1,7 @@
 import { CommandError, defineCommand, type CommandContext } from '@algonova/kernel';
 import { one, rows } from '@algonova/masterdata';
 import { z } from 'zod';
+import { controlBudget, spendBudgetExceptions, type BudgetWarning } from './budgets';
 import {
   SERIES,
   baseOf,
@@ -182,6 +183,10 @@ export async function createBillDocument(
     lines: Array<z.infer<typeof billLine>>;
     originalBillId?: string;
     memo?: string;
+    /** Approved budget exceptions that let this bill through a blocking budget (budgets.md §3.3). */
+    budgetExceptionIds?: string[];
+    /** The expense claim this bill settles, so its own amount is not counted twice as a commitment. */
+    claimId?: string;
   },
 ) {
   await requireSupplier(ctx, i.supplierId);
@@ -220,6 +225,24 @@ export async function createBillDocument(
     [ctx.companyId, i.supplierId],
   );
   const due = i.dueDate ?? (await calc(ctx, '($1::date + $2::int)', [i.invoiceDate, terms[0]?.days ?? 30]));
+  // Budget control at approval: warn shows the overspend, block refuses without an approved exception (budgets.md §3.3).
+  let budget: { warnings: BudgetWarning[]; spend: string[] } = { warnings: [], spend: [] };
+  if (i.kind === 'bill') {
+    const controlled = [];
+    for (const l of computed)
+      controlled.push({
+        accountId: l.accountId,
+        costCentreId: l.costCentreId,
+        businessLineId: l.businessLineId ?? i.businessLineId,
+        amount: await baseOf(ctx, l.lineNet, fx.rate, baseDec),
+      });
+    budget = await controlBudget(ctx, {
+      date: i.invoiceDate,
+      lines: controlled,
+      exceptionIds: i.budgetExceptionIds,
+      excludeClaimId: i.claimId,
+    });
+  }
   const series = i.kind === 'credit_note' ? SERIES.billCreditNote : SERIES.bill;
   const number = await draw(ctx, series, i.invoiceDate);
   const bill = await one<{ id: string }>(
@@ -292,7 +315,8 @@ export async function createBillDocument(
     posted.entryId,
     posted.baseTotal,
   ]);
-  return { id: bill.id, number, net, tax, total, entryId: posted.entryId };
+  await spendBudgetExceptions(ctx, budget.spend, bill.id);
+  return { id: bill.id, number, net, tax, total, entryId: posted.entryId, budgetWarnings: budget.warnings };
 }
 
 export const enterBill = defineCommand({
@@ -306,6 +330,7 @@ export const enterBill = defineCommand({
     currency: z.string().length(3),
     businessLineId: uuid.optional(),
     memo: z.string().optional(),
+    budgetExceptionIds: z.array(uuid).optional(),
     lines: z.array(billLine).min(1),
   }),
   async handler(ctx, i) {

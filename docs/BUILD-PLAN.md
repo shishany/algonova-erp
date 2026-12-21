@@ -95,7 +95,7 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   reminders. 🔨 #33 Custody and petty cash and #34 Expenses and claims are built as a first slice (part 7);
   ⬜ counts at close, the dated receipt limit, own-claims scoping, workflow-engine approval, corporate cards,
   and the +10% recharge rule (reuse the one already used by Requests and Jobs — do not duplicate; the
-  bill-line `for_client` link for payables' own recharge is also not yet built). ⬜ #35 Budgets and budget control. ⬜ #36 Fixed assets.
+  bill-line `for_client` link for payables' own recharge is also not yet built). 🔨 #35 Budgets and budget control and #36 Fixed assets are built at the database and command layer (part 10: versions, control inside the bill, exceptions, variance and drill; register, schedules, runs, revaluation, transfers, disposals, counts); ⬜ their screens, workflow-engine approvals, upload, and registering an asset transfer as an intercompany pair.
   ⬜ #37 Multi-currency revaluation (period-end unrealised gain/loss — `core.exchange_rate_lookup`
   already exists; this is the revaluation run and its reversal, same pattern as consolidation's
   translation but posting into the company's own ledger). 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
@@ -113,7 +113,7 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   specification yet** — `docs/design/modules/credit-management.md` and `collections-and-disputes.md`
   do not exist. That is the one documentation session still owed inside this phase; everything else
   in Finance is 📄, ready to build straight from its existing specification.
-- **Build order, now that the consolidation screens have landed (part 9):** budgets and fixed assets, then financial statements and close, then credit management and
+- **Build order, now that budgets and fixed assets have landed (part 10):** financial statements and close, then credit management and
   collections, then multi-currency revaluation, then payment runs and withholding tax to round out
   payables. This matches `docs/progress/phase-05.md`'s own Handover note; keep updating that note as
   each part lands.

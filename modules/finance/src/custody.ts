@@ -536,7 +536,7 @@ export const cancelClaim = defineCommand({
 export const approveClaimAsFinance = defineCommand({
   name: 'ap.claim.approve_finance',
   permission: 'ap.claim.approve_finance',
-  schema: z.object({ claimId: uuid, approvedOn: iso }),
+  schema: z.object({ claimId: uuid, approvedOn: iso, budgetExceptionIds: z.array(uuid).optional() }),
   async handler(ctx, i) {
     const c = await claimOf(ctx, i.claimId);
     if (c.status !== 'manager_approved')
@@ -566,6 +566,8 @@ export const approveClaimAsFinance = defineCommand({
       supplierInvoiceNo: c.number,
       currency: c.currency,
       memo: `Expense claim ${c.number}`,
+      budgetExceptionIds: i.budgetExceptionIds,
+      claimId: c.id,
       lines: lines.map((l) => ({
         description: l.description,
         accountId: l.account_id,

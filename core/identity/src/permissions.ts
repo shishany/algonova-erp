@@ -139,6 +139,25 @@ const objects = [
   },
   { module: 'consol', object: 'elimination_rule', en: 'elimination rules', ar: 'قواعد الاستبعاد' },
   { module: 'consol', object: 'version', en: 'consolidation versions', ar: 'نسخ التوحيد' },
+  // Budgets and fixed assets (migration 20261226100000).
+  { module: 'budget', object: 'budget', en: 'budgets', ar: 'الموازنات' },
+  { module: 'budget', object: 'version', en: 'budget versions', ar: 'إصدارات الموازنة' },
+  { module: 'budget', object: 'line', en: 'budget lines', ar: 'بنود الموازنة' },
+  {
+    module: 'budget',
+    object: 'control_setting',
+    en: 'budget control settings',
+    ar: 'إعدادات رقابة الموازنة',
+  },
+  { module: 'budget', object: 'exception', en: 'budget exceptions', ar: 'استثناءات الموازنة' },
+  { module: 'assets', object: 'category', en: 'asset categories', ar: 'فئات الأصول' },
+  { module: 'assets', object: 'asset', en: 'fixed assets', ar: 'الأصول الثابتة' },
+  { module: 'assets', object: 'depreciation', en: 'depreciation runs', ar: 'تشغيلات الإهلاك' },
+  { module: 'assets', object: 'revaluation', en: 'asset revaluations', ar: 'إعادة تقييم الأصول' },
+  { module: 'assets', object: 'transfer', en: 'asset transfers', ar: 'تحويلات الأصول' },
+  { module: 'assets', object: 'disposal', en: 'asset disposals', ar: 'استبعاد الأصول' },
+  { module: 'assets', object: 'handover', en: 'asset handovers', ar: 'تسليم الأصول' },
+  { module: 'assets', object: 'count', en: 'asset counts', ar: 'جرد الأصول' },
 ] as const;
 
 const actions = [
@@ -269,6 +288,36 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'ap.custody_account.fund', nameEn: 'Fund custody accounts', nameAr: 'تمويل حسابات العهد' },
   { key: 'ap.custody_account.spend', nameEn: 'Record custody spending', nameAr: 'تسجيل الصرف من العهدة' },
   { key: 'ap.custody_account.settle', nameEn: 'Settle custody accounts', nameAr: 'تسوية حسابات العهد' },
+  {
+    key: 'budget.line.view_own',
+    nameEn: "View own cost centres' budget lines",
+    nameAr: 'عرض بنود موازنة مراكز تكلفتي',
+  },
+  {
+    key: 'budget.line.create_own',
+    nameEn: 'Create budget lines for own cost centres',
+    nameAr: 'إنشاء بنود موازنة لمراكز تكلفتي',
+  },
+  {
+    key: 'budget.line.edit_own',
+    nameEn: 'Edit budget lines of own cost centres',
+    nameAr: 'تعديل بنود موازنة مراكز تكلفتي',
+  },
+  { key: 'budget.version.approve', nameEn: 'Approve budget versions', nameAr: 'اعتماد إصدارات الموازنة' },
+  {
+    key: 'budget.exception.approve',
+    nameEn: 'Approve budget exceptions',
+    nameAr: 'اعتماد استثناءات الموازنة',
+  },
+  { key: 'assets.asset.activate', nameEn: 'Activate fixed assets', nameAr: 'تفعيل الأصول الثابتة' },
+  { key: 'assets.depreciation.run', nameEn: 'Run depreciation', nameAr: 'تشغيل الإهلاك' },
+  { key: 'assets.depreciation.reverse', nameEn: 'Reverse depreciation runs', nameAr: 'عكس تشغيلات الإهلاك' },
+  {
+    key: 'assets.revaluation.approve',
+    nameEn: 'Approve asset revaluations',
+    nameAr: 'اعتماد إعادة تقييم الأصول',
+  },
+  { key: 'assets.disposal.approve', nameEn: 'Approve asset disposals', nameAr: 'اعتماد استبعاد الأصول' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);
