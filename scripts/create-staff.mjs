@@ -4,7 +4,22 @@
 //   pnpm db:create-staff -- --email you@algo-nova.com --password "A-long-Password-1" --name-en "Your Name" --name-ar "اسمك"
 import { createClient } from '@supabase/supabase-js';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
+
+// This script is run from the repo root (`pnpm db:create-staff`), not by Next.js, so it never gets
+// `apps/web/.env.local` loaded automatically the way the web app does. Read just the one flag line this script
+// needs out of that file directly, rather than requiring it to also be exported in the shell. Missing file or
+// missing line both mean "not set" (off), matching the app's own default.
+function devSkipsMfaFromEnvLocal() {
+  try {
+    const text = readFileSync('apps/web/.env.local', 'utf8');
+    const line = text.split('\n').find((l) => l.trim().startsWith('ALGONOVA_DEV_SKIP_MFA='));
+    return line?.split('=')[1]?.trim() === 'true';
+  } catch {
+    return false;
+  }
+}
 
 // `supabase db reset` wipes auth.users along with everything else, so there is no account to keep across a reset.
 // Rather than retype --email/--password every time, running this script with no flags creates the same fixed local
@@ -88,7 +103,7 @@ for (const c of companies.rows) {
 // Mirrors ALGONOVA_DEV_SKIP_MFA (apps/web/.env.local) at the database layer, where core.my_company_ids() enforces a
 // real aal2 session for staff independently of the app (migration 20261220015000). A fresh `pnpm db:reset` always
 // drops this row, reverting to enforced (off).
-const skipMfa = process.env.ALGONOVA_DEV_SKIP_MFA === 'true';
+const skipMfa = process.env.ALGONOVA_DEV_SKIP_MFA === 'true' || devSkipsMfaFromEnvLocal();
 await db.query(
   `insert into core.dev_flag (key, value) values ('skip_mfa', $1)
    on conflict (key) do update set value = excluded.value`,
