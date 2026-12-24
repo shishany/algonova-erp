@@ -33,6 +33,11 @@ export const ROLES = ['customer', 'supplier', 'contact', 'employee', 'partner'] 
 export const createParty = defineCommand({
   name: 'masterdata.party.create',
   permission: 'masterdata.party.create',
+  api: {
+    exposure: 'api',
+    summaryEn: 'Create a party (customer, supplier, contact, employee or partner)',
+    summaryAr: 'إنشاء طرف (عميل أو مورد أو جهة اتصال أو موظف أو شريك)',
+  },
   schema: z.object({
     kind: z.enum(['organisation', 'person']),
     nameEn: z.string().trim().min(1).optional(),
@@ -772,6 +777,11 @@ export async function lookupRate(ctx: CommandContext, from: string, to: string, 
 export const createProduct = defineCommand({
   name: 'masterdata.product.create',
   permission: 'masterdata.product.create',
+  api: {
+    exposure: 'api',
+    summaryEn: 'Create a product or service',
+    summaryAr: 'إنشاء منتج أو خدمة',
+  },
   schema: z.object({
     kind: z.enum(['stock_item', 'non_stock_item', 'service', 'recurring_service']),
     categoryId: uuid,
