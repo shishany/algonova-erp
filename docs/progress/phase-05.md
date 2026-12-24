@@ -197,6 +197,39 @@ These screens copy the look of the finance overview and the consolidation screen
 2. To look at the screens you need data: the screens show an honest empty state on an empty database. In Algonova — Saudi Arabia, give your account the finance manager rights, enter some bills, and open Finance, Supplier bills.
 3. No migration in this part, nothing to apply to the hosted database.
 
+## Part 13 — consolidation fixes (branch `phase-05m-consolidation-fixes`, based on `phase-05l-finance-screens`)
+
+### Plan
+
+1. PR #37 is merged; PR #38 (part 12) was still open, so this branch is stacked on its branch (the consolidation screens and the group note live there). Merge #38 first. 2. One additive migration (`20261228100000_consolidation_run_fixes.sql`) that replaces `consol.run` and the two Group readers of the statements. 3. A new database test file of its own companies (`consolidation-run.db.test.ts`). 4. Align the consolidation action buttons with `requireSession`. 5. Remove the "not final" note once both are tested. 6. Gates, docs, PR.
+
+### What was built
+
+- **Defect 1 fixed: `consol.run` counts every ledger entry.** Both queries counted `status = 'posted'`; they now count `posted` and `reversed`, so an original and its reversal net to zero, exactly as the company statements do.
+- **Defect 2 fixed: the result of earlier months is carried.** Each company's income and expense of every month before the run month is translated at **that month's average rate** and booked as income and expense lines of a new entry kind, `carried` (memo "Result of earlier months carried"), one per company and only when there is something to carry. The group balance sheet's "profit and loss to date" now shows the whole result, and the translation reserve holds only the real rate difference (assets and liabilities at the closing rate, each earlier month's result at its own average rate). A missing average rate for an earlier month stops the run and names the company and month, as before.
+- **The statements read carried lines for balances only.** `statements.group_map` and `statements.group_breakdown` (replaced in the same migration) ignore `carried` lines on the movement basis, so a Group income statement over several months counts each month once.
+- **Action buttons.** `consolidation/actions.ts` now accepts a two-factor session **or the local dev flag**, the same rule as `requireSession` and the finance actions, so the buttons work after `pnpm db:create-staff`.
+- **The "figures are not final" note is removed** from the group statements page (component and its two translations), since both defects are fixed and tested. The version page labels the new entry kind in both languages.
+- **Tests** (`consolidation-run.db.test.ts`, 2, on a SAR parent and a JOD member created by the test, so it can run twice): a sale reversed on the same day nets to nothing (a 1,000 sale and a reversed 700 sale give 1,000 x 5.20 = 5,200 of revenue, not 1,560 as before); and a February-March case at dated rates (average 5.10 and 5.20, month end 5.15 and 5.40): March carries February's sales of both companies (15,200), the reserve is exactly 740 (February alone 100) and every version balances, the group balance sheet balances with profit and loss to date 18,840, and the February-March group income statement shows 20,400 of revenue and March alone 5,200. **204 database tests pass** after `pnpm db:reset` and `pnpm db:finance`; `format:check`, `typecheck`, `lint`, `test` and `build` pass.
+
+### Not built
+
+- **Equity at the historical rate** is still translated at the closing rate (the reserve absorbs the difference); the spec's §3.4 rule 2 for equity is a later item.
+- **Prior-year result:** with no year-end closing entry yet, "earlier months" means every month since the first entry (the same rule as the company balance sheet's "profit and loss to date"). When the closing entry is built, revisit.
+- **Earlier-month intercompany income and cost** is not eliminated in the carried lines (the elimination covers the month's own); it nets inside the profit line, so the balance sheet is unaffected.
+- Other server actions (`branches`, `parties`, `objects`, `favorite-actions`, `purchase-requests`) still check two-factor only; they were outside this task.
+
+### Decisions I took (tell me if you disagree)
+
+1. A separate entry kind `carried`, not extra lines in the `translated` entry, so the movement basis can leave them out and a reader can see them.
+2. Earlier months are translated one month at a time at each month's average rate (the spec's average-rate rule), not the year-to-date total at one rate.
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, `pnpm test:db` (204 passed here).
+2. Re-run any consolidation version you already made (the draft ones are replaced by a new version): the new run carries the earlier months.
+3. Hosted database: apply `20261228100000_consolidation_run_fixes.sql` (never run by me). Read-only check: `select pg_get_functiondef('consol.run(uuid,date,boolean,text)'::regprocedure) like '%''carried''%' and pg_get_constraintdef((select oid from pg_constraint where conname = 'entry_kind_check' and conrelid = 'consol.entry'::regclass)) like '%carried%';`
+
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
@@ -470,4 +503,4 @@ The screens follow ADR-0010 (cards, chips that filter, few clicks), but the owne
 
 ## Handover
 
-Next in this phase, in this order: (1) the consolidation fixes found in part 11 (count reversed entries; carry year-to-date income into the group balance sheet) and the leftovers (perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms the part-12 screens still lack (new bill and approval worklist, payment run, budget grid, asset forms, definition editor and pack builder; the look is still pending his approval); (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms the part-12 screens still lack (new bill and approval worklist, payment run, budget grid, asset forms, definition editor and pack builder; the look is still pending his approval); (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
