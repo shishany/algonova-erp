@@ -734,6 +734,7 @@ const CHART: Array<
   ['4200', 'Technology revenue', 'إيرادات التقنية', 'income'],
   ['4900', 'Realised exchange gain', 'أرباح فروق عملة محققة', 'income'],
   ['4910', 'Bank interest income', 'إيرادات الفوائد البنكية', 'income'],
+  ['4920', 'Unrealised exchange difference', 'فروق عملة غير محققة', 'income'],
   ['5100', 'Cost of services', 'تكلفة الخدمات', 'expense'],
   ['6100', 'Salaries', 'الرواتب', 'expense'],
   ['6200', 'Rent', 'الإيجار', 'expense'],
@@ -834,6 +835,7 @@ export async function provisionFinance(
     ['ledger.entry', 'rounding', '6900'],
     ['bank.line', 'charges', '6940'],
     ['bank.line', 'interest', '4910'],
+    ['ledger.revaluation', 'fx_unrealised', '4920'],
     ['bank.transfer', 'exchange_transit', '1190'],
     ['tax.return.settled', 'tax_output', '2200'],
     ['tax.return.settled', 'tax_input', '1300'],
@@ -887,3 +889,4 @@ export * from './assets';
 export * from './statements';
 export * from './credit';
 export * from './collections';
+export * from './revaluation';
