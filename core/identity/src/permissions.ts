@@ -61,6 +61,8 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
+  // Data import (migration 20261229100000): staged jobs, rows, errors and links share one object.
+  { module: 'integration', object: 'import_job', en: 'data import jobs', ar: 'مهام استيراد البيانات' },
   { module: 'crm', object: 'lead', en: 'leads', ar: 'العملاء المحتملون' },
   { module: 'crm', object: 'deal', en: 'deals', ar: 'الصفقات' },
   { module: 'crm', object: 'activity', en: 'activities', ar: 'الأنشطة' },
@@ -186,6 +188,17 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'audit.log.view', nameEn: 'View the audit log', nameAr: 'عرض سجل التدقيق' },
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
+  { key: 'masterdata.party.import', nameEn: 'Import parties', nameAr: 'استيراد الأطراف' },
+  {
+    key: 'masterdata.product.import',
+    nameEn: 'Import products and services',
+    nameAr: 'استيراد المنتجات والخدمات',
+  },
+  {
+    key: 'integration.opening.load',
+    nameEn: 'Load opening balances',
+    nameAr: 'تحميل الأرصدة الافتتاحية',
+  },
   { key: 'workflow.definition.publish', nameEn: 'Publish workflows', nameAr: 'نشر مسارات العمل' },
   {
     key: 'workflow.instance.administer',
