@@ -10,6 +10,10 @@ export default async function Page() {
   const locale = readLocale((await cookies()).get(LOCALE_COOKIE)?.value) ?? 'en';
   if (!current) return null;
   return (
-    <ListView page={await loadList(session.actor, current.id, locale, 'invoice')} basePath="/invoices" />
+    <ListView
+      page={await loadList(session.actor, current.id, locale, 'invoice')}
+      basePath="/invoices"
+      newHref="/invoices/new"
+    />
   );
 }
