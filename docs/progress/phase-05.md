@@ -272,6 +272,46 @@ These screens copy the look of the finance overview and the consolidation screen
 3. Try: a bill with two lines and 15% VAT, then pay it from the payment run; fill a budget grid and approve it; add, put in service, transfer and scrap an asset; save a new version of the income statement and issue a pack in both languages.
 4. Nothing to apply to the hosted database.
 
+## Part 15 — new invoice form and a small demo dataset (branch `phase-05n-invoice-form-and-demo-data`, from `main` after PRs #41 and #46)
+
+### Plan
+
+1. Read the receivables and payables specifications and the part 14 new-bill form (the direct template). 2. Build the **New invoice** form on the existing command `ar.invoice.issue` (it never had a screen) and add the missing **New invoice** button to the Invoices list. 3. Add a demo dataset that goes through the real commands (`pnpm db:demo`), and make `pnpm db:fresh` run it. 4. Walk the form through in the browser in English and Arabic against the local database. 5. Gates, report, PR. No migration; nothing touches the hosted database.
+
+### What was built
+
+- **New invoice** (`/invoices/new`): customer, business line (optional), currency, issue date, supply date and due date (both optional), note, and any number of lines (description, cost centre, quantity, unit price, discount, tax code). It is the mirror of the new-bill form: no account is chosen, because the ledger's posting rules pick the revenue account. Totals are shown as you type from exact decimal text, and the ledger works out the posted amounts. Saving calls `ar.invoice.issue`, shows "Invoice issued and posted" and opens the new invoice. Same cards, labels and tokens as the bill form (only `packages/ui` components, logical CSS, no colour literals); all text is in both languages (`financeScreens` keys `inv*`, `fCustomer`, `fIssueDate`, `fSupplyDate`, `fBusinessLine`, `fSaveInvoice`).
+- The write goes through the same finance action as the other forms (`fin/actions.ts`, now also revalidating `/invoices`): it needs a signed-in two-factor session (or the local dev flag), runs in the company you are working in with your own rights, and the command checks `ar.invoice.create`. A person without that right gets the command's refusal.
+- The **Invoices** list now has the primary **New invoice** button (the shared list view takes an optional `newHref`).
+- **Checked in the browser** (local database, both languages): English — customer Rawabi Clinics Group (demo), one line of 2,500.00 at 15% gave net 2,500.00, tax 375.00, total 2,875.00, INV-000005, status Issued, and it appeared at the top of the list. Arabic (right-to-left) — Al Wasl Logistics (demo), 1,800.00 gave total 2,070.00, INV-000006, in the list. Screenshots: `docs/progress/phase-05/p15-invoice-form-en.jpg`, `p15-invoice-issued-en.jpg`, `p15-invoices-list-en.jpg` and the same three with `-ar`.
+- **Demo dataset** (`modules/finance/src/demo.script.ts`, run by `pnpm db:demo`): all invented, every name ends in "(demo)", entered by the local dev account through the real commands for Algonova — Saudi Arabia only. **Idempotent**: parties are matched on their external id and every document has a fixed idempotency key, so running it again adds nothing (checked: two runs, same counts). It refuses to run unless the database address is local, and it needs `pnpm db:create-staff` first. It runs `provisionMasterdataSeries` and `provisionFinance` itself (both safe to repeat).
+- `pnpm db:fresh` is now `db:reset`, `db:engine`, `db:operations`, `db:finance`, `db:create-staff`, `db:demo` (before, it stopped after the staff account, so the chart and the screens' definitions were missing until you ran the other steps by hand).
+
+### What `pnpm db:fresh` now produces
+
+| In Algonova — Saudi Arabia | Count | Detail |
+| --- | --- | --- |
+| Customers | 3 | Nakheel Trading Co., Al Wasl Logistics, Rawabi Clinics Group (all "(demo)", Arabic names too) |
+| Suppliers | 3 | Najd Office Supplies, Tower Properties Management, Bridge Cloud Services |
+| Issued invoices | 4 | INV-000001 to 000004, dated 52, 33, 12 and 4 days before the day you run it; 20,700.00, 9,825.00, 27,600.00 and 10,925.00 SAR (one has a zero-rated line) |
+| Supplier bills | 3 | 40, 18 and 6 days old; 13,800.00, 989.00 and 3,910.00 SAR with VAT, numbers DEMO-101 to 103 |
+
+That is 13 records (6 parties, 4 invoices, 3 bills); the invoices, bills and their ledger entries are posted, so the Invoices and Supplier bills screens, the Finance overview and the journal show them. Dates are relative to the day you run it, so some invoices and bills are overdue and some are not. The other two companies stay empty, and the dev account `dev@algonova.local` exists as before. Nothing else is seeded: no payments, no budgets, no assets.
+
+### Not built / found, not fixed
+
+- Credit notes and invoice reversal still have no screen; the invoice cannot be edited after issue (by design: posted documents are reversed, never edited).
+- The new-invoice form offers customers and tax codes only; products, agreement-linked billing and the e-invoice QR are outside this slice.
+- **Database tests assume a clean database.** `pnpm db:fresh` now loads the demo data and creates the dev account, so run `pnpm db:reset` (not `db:fresh`) before `pnpm test:db`, as before (the dev account already made two `rls.db.test.ts` tests fail; the demo data is separate from the tests' own companies' rows but sits in Saudi Arabia's company).
+- I did not run `db:reset` here (it would wipe a database other sessions share); `db:demo` was run twice on the existing local database, and the new form was checked there. The full `db:fresh` chain is therefore untested end to end; each step is an existing command.
+
+### What you must do and test
+
+1. `pnpm db:fresh`, sign in as the dev account, open Invoices (4 invoices) and Supplier bills (3).
+2. Click **New invoice**, choose a customer, add a line, **Issue and post invoice**; do the same in Arabic.
+3. Please judge the look of the form; the approval of the finance screens' look is still pending.
+4. Hosted database: nothing to apply.
+
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
