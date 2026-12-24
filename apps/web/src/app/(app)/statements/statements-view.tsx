@@ -41,14 +41,6 @@ export function StatementsView({ data }: { data: StatementsPage | null }) {
           </Button>
         }
       />
-      {data.scope === 'group' ? (
-        <p role="note" className="rounded-card border border-line bg-card p-3 text-sm text-ink-2">
-          <StatusPill tone="warning" className="me-2">
-            {t('groupNoteTag')}
-          </StatusPill>
-          {t('groupNote')}
-        </p>
-      ) : null}
       <div role="group" aria-label={t('statementsTitle')} className="flex flex-wrap gap-2">
         {data.definitions.map((d) => (
           <Chip

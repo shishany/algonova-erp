@@ -347,7 +347,7 @@ export async function loadPartners(actor: Actor, companyId: string): Promise<Par
 
 export interface VersionEntry {
   id: string;
-  kind: 'translated' | 'reserve' | 'elimination';
+  kind: 'translated' | 'reserve' | 'elimination' | 'carried';
   memberId: string | null;
   memo: string;
   lines: EliminationLine[];
