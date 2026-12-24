@@ -11,7 +11,13 @@ import {
   cancelIssuedCheque,
   clearIssuedCheque,
   closeMonth,
+  createAsset,
+  createBudget,
+  createBudgetVersion,
   decideBudgetException,
+  disposeAsset,
+  enterBill,
+  issuePack,
   fundCustody,
   markCloseTaskDone,
   presentIssuedCheque,
@@ -22,11 +28,14 @@ import {
   reverseDepreciationRun,
   reversePayment,
   runDepreciation,
+  saveBudgetLines,
+  saveStatementDefinition,
   signOffArea,
   softCloseMonth,
   startClose,
   stopCheque,
   submitClaim,
+  transferAsset,
 } from '@algonova/finance';
 import { executeCommand, getPool } from '@algonova/kernel';
 import { revalidatePath } from 'next/cache';
@@ -65,6 +74,15 @@ const COMMANDS = {
   signOffArea,
   softCloseMonth,
   closeMonth,
+  enterBill,
+  createBudget,
+  createBudgetVersion,
+  saveBudgetLines,
+  createAsset,
+  disposeAsset,
+  transferAsset,
+  saveStatementDefinition,
+  issuePack,
 } as const;
 export type FinanceCommand = keyof typeof COMMANDS;
 
@@ -99,6 +117,7 @@ export async function financeAction(
     '/assets',
     '/close',
     '/finance',
+    '/statements',
   ]) {
     revalidatePath(p, 'layout');
   }

@@ -230,6 +230,48 @@ These screens copy the look of the finance overview and the consolidation screen
 2. Re-run any consolidation version you already made (the draft ones are replaced by a new version): the new run carries the earlier months.
 3. Hosted database: apply `20261228100000_consolidation_run_fixes.sql` (never run by me). Read-only check: `select pg_get_functiondef('consol.run(uuid,date,boolean,text)'::regprocedure) like '%''carried''%' and pg_get_constraintdef((select oid from pg_constraint where conname = 'entry_kind_check' and conrelid = 'consol.entry'::regclass)) like '%carried%';`
 
+## Part 14 — finance forms (branch `phase-05l-finance-screens`, continued from parts 12 and 13)
+
+### Plan
+
+1. PRs #38 (part 12) and #42 (part 13) are both merged; `main` has them, so this branch was moved forward to `main` (it already sat inside `main`; nothing was lost). 2. Read-only loaders for what each form offers (`apps/web/src/lib/finance-forms.ts`). 3. One form or screen per missing item, each writing only through an existing command. 4. English and Arabic text for every label. 5. Walk each form through in the browser in both directions and keep the screenshots. 6. Gates, report, PR.
+
+### What was built
+
+- **New bill** (`/bills/new`, from the bills page): supplier, dates, currency, any number of lines with account, cost centre, tax code, quantity, price and discount; the totals are exact decimals as you type. Saves with `ap.bill.enter` and opens the bill. Checked: a 1,250.50 line with 15% VAT posted as 1,438.08.
+- **Payment run** (`/payments/run`, from the bills and payments pages): bills due by a date, grouped per supplier, tick what to pay, choose the bank per currency, method, date and reference. Each supplier and currency becomes one `ap.payment.record` followed by `ap.payment.allocate`; a failure for one supplier is shown and does not stop the others, and the failed bills stay ticked.
+- **Budget grid** (`/budgets/grid`): one row per income or expense account, twelve months, totals; a draft is edited and saved with `budget.line.save`, an approved version is read-only with the actual so far. **New budget** (year and name, makes the budget and its first draft with `budget.budget.create` and `budget.version.create`) and **New forecast** are on the budgets page.
+- **Fixed-asset forms** on the assets page: **Add asset** (`assets.asset.create`), **Transfer** (`assets.asset.transfer`) and **Dispose**, sale or scrap (`assets.asset.dispose`). Checked: a scrap is refused until the month's depreciation is posted, and works after it.
+- **Statement definition editor** (`/statements/definitions`): rows and columns, group account codes or prefixes, formulas, variance columns, checks before saving; saves the next version with `statements.definition.save`. **Pack builder** (`/statements/pack`): template, period, company or Group, language; issues with `statements.pack.issue`, shows the printable pack and lists earlier packs.
+- Screenshots in `docs/progress/phase-05/p14-*.png` (English and Arabic). No database change, so no migration and no database test was added.
+
+### Not built
+
+- **Payables approval worklist**: bills are posted when entered and there is no bill approval command, so there is nothing to list. It needs the bill approval scenario of the workflow engine (payables.md) first.
+- **A payment run record** with its own approval and status: the run is only a way to make payments in bulk; each payment is audited on its own. Cross-currency allocation is still refused by `ap.payment.allocate`, so a run pays in each bill's own currency.
+- **Budget grid**: lines with a cost centre, line, project or branch are counted but not edited; no copy-with-uplift, upload or spreading; no revision form (`budget.version.revise` has no screen yet).
+- **Asset forms**: no revaluation, hand-over, company transfer or count forms; opening-balance assets are not offered in the add form.
+- **Definition editor**: no change set or approval, no preview of the numbers before saving; **pack builder** has no template editor.
+- The bill form has no credit-note or attachment entry.
+
+### Decisions I took (tell me if you disagree)
+
+1. Forms use the existing card, chip and dialog look of the part-12 pages (ADR-0010) and native selects, as the custody funding dialog does. **The owner's approval of the look of the finance screens is still pending**; these forms follow it and change nothing in it.
+2. The payment run reuses `record` and `allocate` instead of a new command, so no migration was needed.
+3. The bill form shows estimated totals; the ledger's own rounding decides the posted amounts.
+4. Saved budget amounts are shown without trailing zeros (display only).
+
+### Found, not fixed
+
+- On this machine the checkout turns line endings to CRLF, so `pnpm format:check` reports about 300 files that were not touched; the files of this part pass Prettier.
+
+### What you must do and test
+
+1. Look at the screenshots (`p14-*`) and tell me whether the look is approved.
+2. Local data: `pnpm db:finance` only gives you the chart; to try the forms you need a supplier, a bank account and an asset category in the Saudi company.
+3. Try: a bill with two lines and 15% VAT, then pay it from the payment run; fill a budget grid and approve it; add, put in service, transfer and scrap an asset; save a new version of the income statement and issue a pack in both languages.
+4. Nothing to apply to the hosted database.
+
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
@@ -503,4 +545,4 @@ The screens follow ADR-0010 (cards, chips that filter, few clicks), but the owne
 
 ## Handover
 
-Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms the part-12 screens still lack (new bill and approval worklist, payment run, budget grid, asset forms, definition editor and pack builder; the look is still pending his approval); (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
