@@ -46,3 +46,33 @@ Merging was blocked by the permission check, so the run stopped after this part 
 - Merged: #35–#47. Open: #48, #49, #50.
 - **Not started, waiting on merges:** Phase 05 part 17 credit screens (needs #48), report-designer slice (b) (needs #49), and everything after in `docs/BUILD-PLAN.md`.
 - **Order for the owner:** merge #49, then #48, then #50 (the three touch different files; the migration stamps differ: print has none, credit is `20261229100000` and `20261229100100`, People is `20261230100000`).
+
+## Part 2 — employees and contracts: the screens (branch `track-b-people`, built on PR #50)
+
+**Plan.** (1) Read-only loaders that run with the caller's rights (`apps/web/src/lib/people.ts`). (2) One action file that can call only the People commands (`app/(app)/hr/actions.ts`). (3) Six screens in the Finance look (ADR-0010): KPI tiles, chips that filter, one card per item, reason dialogs, pill and next-best-action buttons. (4) A People module in the navigation shell. (5) English and Arabic text for every label (`people` in both catalogues). (6) A small invented demo dataset (`pnpm db:demo-hr`). (7) Walk every screen through in both directions with screenshots `docs/progress/p06-*`. No migration, no new command.
+
+### What was built
+- **People overview** (`/people`): headcount, joiners and leavers this month, changes waiting, contracts ending in 90 days, documents expiring in 30 days (with the lapsed count), open vacancies, and package cost per currency (only for people with the pay right); cards for what waits for a decision, papers needing attention, positions with vacancies.
+- **Employees** (`/employees`): chips (Active, On notice, Left, Draft, Contract ending in 90 days, Without documents) that filter, search by name or number, one card per person. **Hire** (`/employees/new`): the person (existing, or a new one created through the party command with the similar-name check), the first assignment and the contract with pay lines, then the draft card.
+- **Employee card** (`/employees/[id]`): tabs Summary, Assignments, Contract and pay, Documents, History. A tab the reader may not see is absent (no pay right, no pay tab and no pay in the loader). A draft shows what it still lacks before activation. Actions, each present only with its right: activate (reasons for headcount, band and bank), add contract, change assignment, request a contract change (increment, promotion, transfer, renewal, terms change, conversion, pay structure), add a document, record a renewal, end employment, rehire. Document numbers are hidden until "Show number" (identity right), which goes through `hr.read_document_number` and so is logged; reading pay is logged through `hr.log_access`.
+- **Contract changes** (`/contract-changes`): waiting, approved, rejected; old and new pay side by side (with the pay right); approve, or reject with a reason.
+- **Employee documents** (`/employee-documents`): by days left; chips Lapsed, Expiring, Valid, Renewal in progress; record a renewal from the row.
+- **Positions and grades** (`/positions`): planned headcount against who is in the post, vacancy chips, the grade ladder with bands only for the pay right.
+- **Demo data** (`pnpm db:demo-hr`, also in `db:fresh`): 7 invented people, 2 departments, 2 grades, 4 positions, two waiting changes, a lapsed passport, an expiring permit, one person on notice, two drafts. The local dev account is given the HR manager role (local only) and a second local account prepares the records, because nobody approves what they prepared.
+- **One fix in part 1:** the contract numbering series now starts in 2000, not 2026, so a person hired before 2026 can be activated (the number follows the contract's own start year). Existing local databases keep the old version until the next reset.
+
+### Decisions needing Moneer (recommendation already implemented)
+1. ⚠️ **Pay rise approval (money).** Until the approval workflow exists, a pay rise needs only one HR manager who did not prepare it (the screen says so under the request form). *Recommendation implemented:* keep; build the finance step and owner threshold with the workflow scenarios.
+2. ⚠️ **Placeholder legal values stay flagged.** Probation 180 days, notice 60/90 days and the document types are the seeded values "to confirm by the legal adviser". The screens read them through the commands and never show them as final. Confirm before any real employee is entered.
+3. ⚠️ **Who sees what.** The employee card hides pay, identity numbers and the pay tab by right; numbers need a click and are logged. A department manager has no party-view right, so a manager's team list would show no names yet (see handover). *Recommendation:* add a names-only view for the team (next part), not a wider right.
+4. **Screen routes** are top level (`/employees`, `/contract-changes`, `/employee-documents`, `/positions`, `/people`), like the Finance screens; the module sits under its own switcher entry *People*.
+5. **New person at hire** is created as an `employee`-role party with country Saudi Arabia (the company's country); changing it is an edit on the party page.
+
+### Not built
+Dependents, contacts, qualifications, benefits, organisation chart and headcount-by-department views, bulk change and upload pages, prints (contract, amendment, card summary), KPIs beyond the overview tiles (turnover, tenure), the reminder job and renewal task, reversal of a change, workflow-engine approvals, and a manager's team list with names (needs the names-only view above).
+
+### Verification
+`pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass. `pnpm test:db` on the shared database in its current (not reset) state: the 12 HR tests pass; the other failures are in parties, currencies, products, isolation, notifications, fixed assets and tax tests and show stale-state causes (duplicate keys, "similar parties exist", closed periods) from earlier runs by other tracks; none is in `hr`. One `pnpm db:reset` (then `pnpm db:finance`, `pnpm db:create-staff`) is needed once every track has finished. Every screen was checked in English and Arabic (left-to-right and right-to-left); screenshots `docs/progress/p06-*-en.png` and `-ar.png`. The activate and approve flows were run through the browser against the local database.
+
+### Handover
+Next ready People item: see `docs/BUILD-PLAN.md` (Phase 6). Open in this module: names-only team view for managers, organisation chart, prints, reminder job, reversal of a change, workflow scenarios.

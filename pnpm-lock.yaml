@@ -54,6 +54,9 @@ importers:
       '@algonova/finance':
         specifier: workspace:*
         version: link:../../modules/finance
+      '@algonova/hr':
+        specifier: workspace:*
+        version: link:../../modules/hr
       '@algonova/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

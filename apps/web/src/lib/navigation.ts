@@ -1,6 +1,10 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
+  Briefcase,
+  IdCard,
+  UserCog,
+  FileClock,
   CalendarCheck,
   CheckSquare,
   ClipboardList,
@@ -248,6 +252,54 @@ export const MODULES: Module[] = [
             href: '/consolidation/partners',
             icon: FileCheck2,
             permissions: ['consol.partner_account.view'],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'people',
+    labelKey: 'people',
+    icon: Users,
+    sections: [
+      {
+        id: 'people',
+        labelKey: 'people',
+        screens: [
+          {
+            id: 'people-overview',
+            labelKey: 'peopleOverview',
+            href: '/people',
+            icon: Gauge,
+            permissions: ['hr.employee.view', 'hr.employee.view_team'],
+          },
+          {
+            id: 'employees',
+            labelKey: 'employees',
+            href: '/employees',
+            icon: UserCog,
+            permissions: ['hr.employee.view', 'hr.employee.view_team'],
+          },
+          {
+            id: 'contract-changes',
+            labelKey: 'contractChanges',
+            href: '/contract-changes',
+            icon: FileClock,
+            permissions: ['hr.contract.view'],
+          },
+          {
+            id: 'employee-documents',
+            labelKey: 'employeeDocuments',
+            href: '/employee-documents',
+            icon: IdCard,
+            permissions: ['hr.document.view'],
+          },
+          {
+            id: 'positions',
+            labelKey: 'positions',
+            href: '/positions',
+            icon: Briefcase,
+            permissions: ['hr.position.view'],
           },
         ],
       },
