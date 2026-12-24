@@ -1,6 +1,7 @@
 'use client';
 import { formatDate } from '@algonova/i18n';
 import {
+  Button,
   EmptyState,
   KpiCard,
   PageHeader,
@@ -9,7 +10,7 @@ import {
   WorkspaceGrid,
   type StatusTone,
 } from '@algonova/ui';
-import { ReceiptText } from 'lucide-react';
+import { Banknote, Plus, ReceiptText } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -68,7 +69,26 @@ export function BillsView({ page }: { page: BillsPage | null }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('billsTitle')} description={t('billsText')} />
+      <PageHeader
+        title={t('billsTitle')}
+        description={t('billsText')}
+        actions={
+          <>
+            <Button variant="soft" asChild>
+              <Link href="/payments/run">
+                <Banknote aria-hidden="true" />
+                {t('payRunOpen')}
+              </Link>
+            </Button>
+            <Button variant="primary" asChild>
+              <Link href="/bills/new">
+                <Plus aria-hidden="true" />
+                {t('billNew')}
+              </Link>
+            </Button>
+          </>
+        }
+      />
       <WorkspaceGrid>
         <KpiCard
           label={t('kpiOverdue')}

@@ -36,9 +36,17 @@ export function StatementsView({ data }: { data: StatementsPage | null }) {
         title={t('statementsTitle')}
         description={data.scope === 'group' ? t('statementsGroupText') : t('statementsText')}
         actions={
-          <Button variant="soft" asChild>
-            <Link href="/statements/trial-balance">{t('trialBalance')}</Link>
-          </Button>
+          <>
+            <Button variant="soft" asChild>
+              <Link href="/statements/definitions">{t('defEditorOpen')}</Link>
+            </Button>
+            <Button variant="soft" asChild>
+              <Link href="/statements/pack">{t('packOpen')}</Link>
+            </Button>
+            <Button variant="soft" asChild>
+              <Link href="/statements/trial-balance">{t('trialBalance')}</Link>
+            </Button>
+          </>
         }
       />
       <div role="group" aria-label={t('statementsTitle')} className="flex flex-wrap gap-2">

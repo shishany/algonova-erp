@@ -12,9 +12,11 @@ import {
 import { Boxes, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
+import type { AssetFormsData } from '../../../lib/finance-forms';
 import type { AssetRow, AssetsPage, DepreciationRunRow } from '../../../lib/finance-screens';
 import { usePreferences } from '../../providers';
 import { Chip, monthLabel, useMoney } from '../consolidation/shared';
+import { AddAssetButton, DisposeAssetDialog, TransferAssetDialog } from './asset-forms';
 import { ReasonDialog, useAct, useLocalName } from '../fin/ui';
 
 const aTone: Record<AssetRow['status'], StatusTone> = {
@@ -31,7 +33,7 @@ const rTone: Record<DepreciationRunRow['status'], StatusTone> = {
 const rKey = { posted: 'drPosted', blocked: 'drBlocked', reversed: 'drReversed' } as const;
 
 /** Fixed assets (fixed-assets.md §3, §7): the register with net book value, and the monthly depreciation run. */
-export function AssetsView({ data }: { data: AssetsPage | null }) {
+export function AssetsView({ data, forms }: { data: AssetsPage | null; forms: AssetFormsData | null }) {
   const t = useTranslations('financeScreens');
   const { locale } = usePreferences();
   const money = useMoney();
@@ -40,6 +42,8 @@ export function AssetsView({ data }: { data: AssetsPage | null }) {
   const [filter, setFilter] = React.useState<AssetRow['status'] | 'nocustodian' | null>(null);
   const [tab, setTab] = React.useState<'register' | 'depreciation'>('register');
   const [reversing, setReversing] = React.useState<DepreciationRunRow | null>(null);
+  const [transferring, setTransferring] = React.useState<AssetRow | null>(null);
+  const [disposing, setDisposing] = React.useState<AssetRow | null>(null);
   if (!data) return <EmptyState title={t('notAllowed')} text={t('notAllowedText')} />;
   const cur = data.currency;
   const live = data.assets.filter((a) => a.status === 'in_service');
@@ -55,7 +59,11 @@ export function AssetsView({ data }: { data: AssetsPage | null }) {
   );
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('assetsTitle')} description={t('assetsText')} />
+      <PageHeader
+        title={t('assetsTitle')}
+        description={t('assetsText')}
+        actions={<AddAssetButton forms={forms} />}
+      />
       <WorkspaceGrid>
         <KpiCard
           label={t('kpiNbv')}
@@ -168,6 +176,16 @@ export function AssetsView({ data }: { data: AssetsPage | null }) {
                           .filter(Boolean)
                           .join(' · ') || t('noCustodianNote')}
                       </p>
+                      {a.status === 'in_service' ? (
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" variant="soft" onClick={() => setTransferring(a)}>
+                            {t('assetTransfer')}
+                          </Button>
+                          <Button size="sm" variant="soft" onClick={() => setDisposing(a)}>
+                            {t('assetDispose')}
+                          </Button>
+                        </div>
+                      ) : null}
                       {a.status === 'draft' ? (
                         <div>
                           <Button
@@ -255,6 +273,18 @@ export function AssetsView({ data }: { data: AssetsPage | null }) {
             (r) => r.ok && setReversing(null),
           )
         }
+      />
+      <TransferAssetDialog
+        forms={forms}
+        asset={
+          transferring ? { id: transferring.id, name: name(transferring.nameEn, transferring.nameAr) } : null
+        }
+        onClose={() => setTransferring(null)}
+      />
+      <DisposeAssetDialog
+        forms={forms}
+        asset={disposing ? { id: disposing.id, name: name(disposing.nameEn, disposing.nameAr) } : null}
+        onClose={() => setDisposing(null)}
       />
     </div>
   );

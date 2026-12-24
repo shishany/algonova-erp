@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import type { BudgetsPage, ExceptionRow } from '../../../lib/finance-screens';
 import { Chip, useMoney } from '../consolidation/shared';
+import { NewBudgetButton, NewForecastButton } from './budget-forms';
 import { ReasonDialog, useAct, useLocalName } from '../fin/ui';
 
 const vTone: Record<string, StatusTone> = { draft: 'warning', approved: 'success', superseded: 'neutral' };
@@ -58,6 +59,16 @@ export function BudgetsView({ data }: { data: BudgetsPage | null }) {
         title={t('budgetsTitle')}
         description={
           sel ? t('budgetsSelected', { year: sel.fiscalYear, number: sel.number }) : t('budgetsText')
+        }
+        actions={
+          <>
+            {sel ? (
+              <Button variant="soft" asChild>
+                <Link href={`/budgets/grid?version=${sel.id}`}>{t('gridOpen')}</Link>
+              </Button>
+            ) : null}
+            <NewBudgetButton />
+          </>
         }
       />
       {data.versions.length === 0 ? (
@@ -168,6 +179,14 @@ export function BudgetsView({ data }: { data: BudgetsPage | null }) {
                         <Button size="sm" variant="soft" asChild>
                           <Link href={`/budgets?version=${v.id}`}>{t('compareActual')}</Link>
                         </Button>
+                        <Button size="sm" variant="soft" asChild>
+                          <Link href={`/budgets/grid?version=${v.id}`}>
+                            {t(v.status === 'draft' ? 'gridEdit' : 'gridView')}
+                          </Link>
+                        </Button>
+                        {v.status === 'approved' ? (
+                          <NewForecastButton budgetId={v.budgetId} fiscalYear={v.fiscalYear} />
+                        ) : null}
                         {v.status === 'draft' ? (
                           <Button
                             size="sm"

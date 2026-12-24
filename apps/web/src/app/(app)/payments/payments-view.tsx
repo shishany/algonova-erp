@@ -1,7 +1,8 @@
 'use client';
 import { formatDate } from '@algonova/i18n';
 import { Button, EmptyState, PageHeader, StatusPill, WorkCard } from '@algonova/ui';
-import { Banknote, Undo2 } from 'lucide-react';
+import Link from 'next/link';
+import { Banknote, Plus, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import type { PaymentRow } from '../../../lib/finance-screens';
@@ -31,7 +32,18 @@ export function PaymentsView({ data }: { data: PaymentRow[] | null }) {
   const shown = data.filter((p) => (filter ? p.status === filter : true));
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={t('paymentsTitle')} description={t('paymentsText')} />
+      <PageHeader
+        title={t('paymentsTitle')}
+        description={t('paymentsText')}
+        actions={
+          <Button variant="primary" asChild>
+            <Link href="/payments/run">
+              <Plus aria-hidden="true" />
+              {t('payRunOpen')}
+            </Link>
+          </Button>
+        }
+      />
       <div role="group" aria-label={t('filterState')} className="flex flex-wrap gap-2">
         <Chip
           label={t('chipAll')}
