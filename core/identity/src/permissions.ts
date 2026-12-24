@@ -155,6 +155,10 @@ const objects = [
   { module: 'reporting', object: 'stored_file', en: 'stored documents', ar: 'المستندات المحفوظة' },
   { module: 'reporting', object: 'snapshot', en: 'document snapshots', ar: 'لقطات المستندات' },
   { module: 'reporting', object: 'print_log', en: 'the print log', ar: 'سجل الطباعة' },
+  // Report and print designer, slice b (migration 20261231100000).
+  { module: 'reporting', object: 'template', en: 'print templates', ar: 'قوالب الطباعة' },
+  { module: 'reporting', object: 'brand_profile', en: 'brand profiles', ar: 'الهويات البصرية' },
+  { module: 'reporting', object: 'brand_asset', en: 'brand images', ar: 'صور الهوية البصرية' },
   { module: 'assets', object: 'asset', en: 'fixed assets', ar: 'الأصول الثابتة' },
   { module: 'assets', object: 'depreciation', en: 'depreciation runs', ar: 'تشغيلات الإهلاك' },
   { module: 'assets', object: 'revaluation', en: 'asset revaluations', ar: 'إعادة تقييم الأصول' },
@@ -371,6 +375,9 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   },
   { key: 'ar.receipt.print', nameEn: 'Print receipts', nameAr: 'طباعة سندات القبض' },
   { key: 'ar.statement.print', nameEn: 'Print statements of account', nameAr: 'طباعة كشوف الحساب' },
+  // Designing and publishing print templates (migration 20261231100000).
+  { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
+  { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

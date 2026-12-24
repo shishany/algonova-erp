@@ -11,8 +11,9 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { fontBundleVersion } from './assets';
 import { compile, type PrintMark } from './compile';
+import { companyTemplateVersion, effectiveCompanyTemplate, isCustomKey, loadBrandImages } from './designer';
 import { type DigitSetting, riyadhStamp } from './format';
-import type { DataContract, Template } from './model';
+import type { Brand, DataContract, Template } from './model';
 import { renderPdf } from './render';
 
 // Print and Send, one path (report-designer.md §6 rule 2): a module registers its document types, and every print goes
@@ -47,6 +48,8 @@ export interface DocumentType {
   /** The current template, and every earlier version still needed to reprint. */
   template: Template;
   history?: Template[];
+  /** Fixed sample data for previews, test renders and the visual difference (§4.3 step 2). */
+  sample?: Record<string, unknown>;
   load(client: pg.PoolClient, companyId: string, p: LoadParams): Promise<LoadedDocument>;
 }
 
@@ -74,6 +77,8 @@ export const printInput = z.object({
   recordId: z.string().uuid(),
   language: z.enum(['en', 'ar', 'both']).default('both'),
   params: z.record(z.string(), z.unknown()).default({}),
+  /** A company template by code; without one, the template in force on the print date for the document type. */
+  templateCode: z.string().optional(),
 });
 
 export interface PrintResult {
@@ -137,7 +142,20 @@ export function createPrintCommand(registry: DocumentRegistry, render: Renderer 
           ).rows[0]
         : undefined;
 
+      const today = first(
+        (await c.query<{ d: string }>("select (now() at time zone 'Asia/Riyadh')::date::text as d")).rows,
+      ).d;
       let template = type.template;
+      let brand: Brand | null = null;
+      if (!snap) {
+        // A company template in force today replaces the delivered one; with none, the delivered template prints.
+        const own = await effectiveCompanyTemplate(c, ctx.companyId, type.key, today, input.templateCode);
+        if (own) {
+          template = own.template;
+          brand = own.brand;
+        } else if (input.templateCode)
+          throw new CommandError('validation', `There is no published template ${input.templateCode}`);
+      }
       let data = live.data;
       let copyNumber: number | null = null;
       let kind: PrintMark['kind'] | null = null;
@@ -148,7 +166,17 @@ export function createPrintCommand(registry: DocumentRegistry, render: Renderer 
       else if (type.legal) {
         if (snap) {
           // Every later print renders from the stored snapshot and its template version (§4.5 step 2).
-          const t = registry.template(type, snap.template_key, snap.template_version);
+          let t = registry.template(type, snap.template_key, snap.template_version);
+          if (!t && isCustomKey(snap.template_key)) {
+            const own = await companyTemplateVersion(
+              c,
+              ctx.companyId,
+              snap.template_key,
+              snap.template_version,
+            );
+            t = own?.template;
+            brand = own?.brand ?? null;
+          }
           if (!t)
             throw new CommandError(
               'failed',
@@ -200,6 +228,8 @@ export function createPrintCommand(registry: DocumentRegistry, render: Renderer 
         hijri,
         bilingualDirection: live.defaultLanguage === 'en' ? 'ltr' : 'rtl',
         mark,
+        brand,
+        brandImages: await loadBrandImages(c, ctx.companyId, brand),
       });
       const started = Date.now();
       const pdf = await render(compiled.html);

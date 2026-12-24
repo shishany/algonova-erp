@@ -368,9 +368,18 @@ importers:
       '@algonova/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@types/pngjs':
+        specifier: 6.0.5
+        version: 6.0.5
       pg:
         specifier: 8.23.1
         version: 8.23.1
+      pixelmatch:
+        specifier: 8.0.0
+        version: 8.0.0
+      pngjs:
+        specifier: 7.0.0
+        version: 7.0.0
       puppeteer-core:
         specifier: 26.3.0
         version: 26.3.0
@@ -390,18 +399,9 @@ importers:
       '@types/pg':
         specifier: 8.23.1
         version: 8.23.1
-      '@types/pngjs':
-        specifier: 6.0.5
-        version: 6.0.5
       eslint:
         specifier: 9.39.1
         version: 9.39.1(jiti@1.21.7)
-      pixelmatch:
-        specifier: 8.0.0
-        version: 8.0.0
-      pngjs:
-        specifier: 7.0.0
-        version: 7.0.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3

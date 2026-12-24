@@ -13,7 +13,10 @@
   "dependencies": {
     "@algonova/kernel": "workspace:*",
     "@algonova/ui": "workspace:*",
+    "@types/pngjs": "6.0.5",
     "pg": "8.23.1",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
     "puppeteer-core": "26.3.0",
     "zod": "4.6.7"
   },
@@ -23,9 +26,6 @@
     "@types/node": "22.19.1",
     "@types/pg": "8.23.1",
     "eslint": "9.39.1",
-    "pixelmatch": "8.0.0",
-    "pngjs": "7.0.0",
-    "@types/pngjs": "6.0.5",
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   }
