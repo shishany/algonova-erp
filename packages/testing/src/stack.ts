@@ -1,5 +1,6 @@
 import type { Actor } from '@algonova/kernel';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { stackEnv } from './env';
 import { totp } from './totp';
@@ -52,6 +53,29 @@ export interface UserSpec {
 /** Creates a user through the auth admin API (sign-up is off) and gives them memberships through the admin helper. */
 export async function createUser(spec: UserSpec): Promise<TestUser> {
   const email = uniqueEmail(spec.label);
+  // TEST_DB_ONLY_AUTH=1: the tests run against a private copy of the database (not the stack's own), so the auth admin API
+  // (which writes to the stack's database) is bypassed and the user is inserted directly. Never set in CI.
+  if (process.env.TEST_DB_ONLY_AUTH === '1') {
+    const id = randomUUID();
+    await adminPool().query(
+      `insert into auth.users (id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+       values ($1, 'authenticated', 'authenticated', $2, $3, $4, now(), now())`,
+      [
+        id,
+        email,
+        JSON.stringify({ kind: spec.kind ?? 'staff', source: 'test' }),
+        JSON.stringify({ display_name_en: spec.label, display_name_ar: spec.label }),
+      ],
+    );
+    for (const m of spec.memberships)
+      await adminPool().query('select core.admin_grant_membership($1, $2, $3, $4)', [
+        id,
+        m.company,
+        m.roles,
+        m.isDefault ?? false,
+      ]);
+    return { id, email, password: TEST_PASSWORD };
+  }
   const { data, error } = await authAdmin().auth.admin.createUser({
     email,
     password: TEST_PASSWORD,

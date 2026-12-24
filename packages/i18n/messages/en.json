@@ -536,6 +536,7 @@
   },
   "objects": {
     "breadcrumb": "Breadcrumb",
+    "print": "Print",
     "done": "Done",
     "nothingHere": "Nothing here yet.",
     "listText": "Open a record to see its details and what is linked to it.",
