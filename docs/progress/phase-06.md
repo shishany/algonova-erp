@@ -76,3 +76,6 @@ Dependents, contacts, qualifications, benefits, organisation chart and headcount
 
 ### Handover
 Next ready People item: see `docs/BUILD-PLAN.md` (Phase 6). Open in this module: names-only team view for managers, organisation chart, prints, reminder job, reversal of a change, workflow scenarios.
+
+### Handover (Track B, night of 25 Dec 2026)
+Part 2 is done (PR for `track-b-people`). The next item, onboarding and offboarding (#86), had no specification, so two documentation PRs were opened instead of code: `docs/design/modules/onboarding-and-offboarding.md` (D9) and ADR-0015 (recommendations applied, pending the owner; the clearance gate and exit-interview privacy are flagged). **Not built:** the #86 migration, commands (`hr.checklist.save`, `hr.case.*`, `hr.clearance.*`, `hr.issued_item.*`) and screens; build it after the owner confirms ADR-0015 (§10 of the specification is the acceptance list). Also open: names-only team view for managers, organisation chart, prints, reminder job.
