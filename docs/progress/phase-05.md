@@ -151,6 +151,85 @@ Edits to the seven existing specifications; consolidation proper (perimeter, int
 2. Decide the capitalisation threshold per asset category and give it to finance; enter it as the category's threshold with its source.
 3. Hosted database: apply `20261226100000_budgets_fixed_assets.sql`. Read-only check: `select to_regclass('budget.line') is not null and to_regclass('assets.asset') is not null and exists (select 1 from pg_proc where proname = 'check_line') and exists (select 1 from pg_proc where proname = 'schedule');`
 
+## Part 12 — screens for payables, cheques, custody and claims, budgets, fixed assets, statements and the close (branch `phase-05l-finance-screens`)
+
+### Plan
+
+1. PRs #33, #36 and #37 are all merged, so this branch starts from `main`; nothing had to be stacked. Folder used: the owner's usual checkout (`C:\Users\m_she\Documents\GitHub\algonova-erp`). 2. Screens only, no new tables, specs or commands: one read file (`apps/web/src/lib/finance-screens.ts`, every read runs with the caller's rights), one action file that can call only the listed existing commands (`app/(app)/fin/actions.ts`), and one page plus view per screen, in the same pattern as the consolidation screens (KPI tiles, chips that filter, one card per item, reason dialogs). 3. Every label in `financeScreens` in both catalogues, logical CSS, tokens only. 4. Walk through in the browser in English and Arabic against the local database, screenshots, gates, docs.
+
+### What was built
+
+New under *Finance* in the shell (permissions as in the specs), all company pages:
+
+- **Supplier bills** (`/bills`): KPI tiles (overdue, due in 7 days, open, per currency, never summed across currencies), chips (all, overdue, approved, partly paid, paid), a card per bill; **bill page** (`/bills/[id]`) with amounts, dates, payments, lines and **Pay** (records the payment and allocates it to the bill, two commands).
+- **Supplier payments** (`/payments`): cards, chips, **Reverse** with a reason.
+- **Issued cheques** (`/cheques`): by state, KPI tiles, **present, clear, stop, cancel** on each card.
+- **Letters of guarantee** (`/guarantees`): expiry first (days left, a chip for those expiring in 60 days), **activate, release, cancel**.
+- **Custody and petty cash** (`/custody`): a card per holder with the balance against the limit, **top up**.
+- **Expense claims** (`/claims`): chips by step, **submit, approve as manager, approve as finance, reject** with a reason.
+- **Budgets** (`/budgets`): KPIs (budget used, over-budget accounts, exceptions waiting), actual against budget by account, versions (approve a draft, compare with actual), the exceptions worklist (**approve, reject**), control settings.
+- **Fixed assets** (`/assets`): KPIs (net book value, depreciation this month with **Run now**, assets without custodian or place, count differences), the register with **put in service**, and the depreciation runs with **run a month** and **reverse**.
+- **Financial statements** (`/statements`): choose the statement and the period; provisional, soft-closed and changed-definition banners and the named blockers. It is **group-capable**: in the Group context it reads the consolidation ledger, and shows a visible **"Open issue" note** because the two consolidation problems of part 11 are still open (`consol.run` counts only posted entries; it carries only the month's income and expense into the group balance sheet). **Trial balance** (`/statements/trial-balance`, company only; in the Group it asks for one company).
+- **Month-end close** (`/close`): progress and blocker tiles, the six areas with **sign off**, every task (live check or manual) with **accept with a reason** and **mark done**, **refresh checks**, **soft close** and **close the month**, **start the close** when the month has none.
+- Walked through against the local database in English and Arabic (right-to-left): `docs/progress/phase-05/p12-*-en.jpg` and `p12-*-ar.jpg` (12 pages, both languages) plus `p12-statements-group-note-en.jpg`. Actions tried in the browser: top up custody, pay a bill (payment recorded and allocated, bill became paid). 202 database tests still pass after `pnpm db:reset` and `pnpm db:finance`; `format:check`, `typecheck`, `lint`, `test` (139) and `build` pass.
+
+### Not built
+
+- **Pages that need a command or a read view that does not exist or is large**: new bill and bill approval worklist, the **payment run** page, supplier account page (aging, history), card statements, recurring templates, aging monitor, upload pages (payables §7); statement import and **reconciliation workspace**, transfers, deposits, cash position and **13-week forecast**, cash count (cash and banks §7); the **budget grid** for entering lines, revision compare and the commitments list, forms for creating a budget, version, exception request or control setting (budgets §7); asset acquisitions worklist, asset page with its schedule and history, transfers, revaluations, disposals, count sessions (fixed assets §7); the **definition editor**, ledger report and account/party statements, the **pack builder** and the notes and schedules, and the KPIs on current ratio, margins and days to close (statements §7). The commands exist for most of these (create a custody account, claim, cheque book, guarantee, asset; revalue, dispose, transfer, count); they need forms, which are the next slice.
+- **Opening a claim's lines**, the custody spend and settle forms, and cheque issue from a payment: the commands exist, no form yet.
+- **Group view of cash flow** and group filters: none, as in part 11.
+- The two consolidation issues are **not fixed** here (a separate job); the group statements page says so.
+
+### Decisions I took (tell me if you disagree)
+
+1. **One action file** (`fin/actions.ts`) with a fixed list of commands, instead of one per page, because the screens only differ in which commands they call.
+2. **Paying a bill is two commands** (record the payment, then allocate it to that bill) because the payables module keeps them apart.
+3. **Statements are group-capable, the trial balance is not**: the trial balance of the parent alone would be misleading in the Group context, so it asks for one company.
+4. **Actions accept a dev session that skips two-factor** exactly as `requireSession` does. The existing consolidation actions check `aal2` only, so under the local two-factor skip their buttons answer "no permission"; I did not change them (outside this scope) but the same one-line fix applies.
+
+### The look is pending the owner's approval
+
+These screens copy the look of the finance overview and the consolidation screens (cards, chips that filter, distinctive buttons, KPI tiles). The owner has **not yet approved the look** of the finance screens; please judge the screenshots and say what to change.
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, then `pnpm test:db` (202 passed here). The local database was reset at the end of this part, so run `pnpm db:create-staff` again to sign in; it makes two `rls.db.test.ts` tests fail until the next reset.
+2. To look at the screens you need data: the screens show an honest empty state on an empty database. In Algonova — Saudi Arabia, give your account the finance manager rights, enter some bills, and open Finance, Supplier bills.
+3. No migration in this part, nothing to apply to the hosted database.
+
+## Part 13 — consolidation fixes (branch `phase-05m-consolidation-fixes`, based on `phase-05l-finance-screens`)
+
+### Plan
+
+1. PR #37 is merged; PR #38 (part 12) was still open, so this branch is stacked on its branch (the consolidation screens and the group note live there). Merge #38 first. 2. One additive migration (`20261228100000_consolidation_run_fixes.sql`) that replaces `consol.run` and the two Group readers of the statements. 3. A new database test file of its own companies (`consolidation-run.db.test.ts`). 4. Align the consolidation action buttons with `requireSession`. 5. Remove the "not final" note once both are tested. 6. Gates, docs, PR.
+
+### What was built
+
+- **Defect 1 fixed: `consol.run` counts every ledger entry.** Both queries counted `status = 'posted'`; they now count `posted` and `reversed`, so an original and its reversal net to zero, exactly as the company statements do.
+- **Defect 2 fixed: the result of earlier months is carried.** Each company's income and expense of every month before the run month is translated at **that month's average rate** and booked as income and expense lines of a new entry kind, `carried` (memo "Result of earlier months carried"), one per company and only when there is something to carry. The group balance sheet's "profit and loss to date" now shows the whole result, and the translation reserve holds only the real rate difference (assets and liabilities at the closing rate, each earlier month's result at its own average rate). A missing average rate for an earlier month stops the run and names the company and month, as before.
+- **The statements read carried lines for balances only.** `statements.group_map` and `statements.group_breakdown` (replaced in the same migration) ignore `carried` lines on the movement basis, so a Group income statement over several months counts each month once.
+- **Action buttons.** `consolidation/actions.ts` now accepts a two-factor session **or the local dev flag**, the same rule as `requireSession` and the finance actions, so the buttons work after `pnpm db:create-staff`.
+- **The "figures are not final" note is removed** from the group statements page (component and its two translations), since both defects are fixed and tested. The version page labels the new entry kind in both languages.
+- **Tests** (`consolidation-run.db.test.ts`, 2, on a SAR parent and a JOD member created by the test, so it can run twice): a sale reversed on the same day nets to nothing (a 1,000 sale and a reversed 700 sale give 1,000 x 5.20 = 5,200 of revenue, not 1,560 as before); and a February-March case at dated rates (average 5.10 and 5.20, month end 5.15 and 5.40): March carries February's sales of both companies (15,200), the reserve is exactly 740 (February alone 100) and every version balances, the group balance sheet balances with profit and loss to date 18,840, and the February-March group income statement shows 20,400 of revenue and March alone 5,200. **204 database tests pass** after `pnpm db:reset` and `pnpm db:finance`; `format:check`, `typecheck`, `lint`, `test` and `build` pass.
+
+### Not built
+
+- **Equity at the historical rate** is still translated at the closing rate (the reserve absorbs the difference); the spec's §3.4 rule 2 for equity is a later item.
+- **Prior-year result:** with no year-end closing entry yet, "earlier months" means every month since the first entry (the same rule as the company balance sheet's "profit and loss to date"). When the closing entry is built, revisit.
+- **Earlier-month intercompany income and cost** is not eliminated in the carried lines (the elimination covers the month's own); it nets inside the profit line, so the balance sheet is unaffected.
+- Other server actions (`branches`, `parties`, `objects`, `favorite-actions`, `purchase-requests`) still check two-factor only; they were outside this task.
+
+### Decisions I took (tell me if you disagree)
+
+1. A separate entry kind `carried`, not extra lines in the `translated` entry, so the movement basis can leave them out and a reader can see them.
+2. Earlier months are translated one month at a time at each month's average rate (the spec's average-rate rule), not the year-to-date total at one rate.
+
+### What you must do and test
+
+1. `pnpm db:reset`, `pnpm db:finance`, `pnpm test:db` (204 passed here).
+2. Re-run any consolidation version you already made (the draft ones are replaced by a new version): the new run carries the earlier months.
+3. Hosted database: apply `20261228100000_consolidation_run_fixes.sql` (never run by me). Read-only check: `select pg_get_functiondef('consol.run(uuid,date,boolean,text)'::regprocedure) like '%''carried''%' and pg_get_constraintdef((select oid from pg_constraint where conname = 'entry_kind_check' and conrelid = 'consol.entry'::regclass)) like '%carried%';`
+
 ## Handover
 
 Next in this phase, in this order: (1) the owner's answer on the look; (2) consolidation (perimeter, intercompany, elimination, drill); (3) payables, which then completes input tax, withholding, VAT payment, issued cheques and the forecast's outflows; (4) tax and cash screens; (5) financial statements and close, budgets, fixed assets; (6) the ledger, receivables, tax and cash gaps above, starting with revaluation and credit limits. All phase 05 migrations are applied locally only; never run them against a hosted database.
@@ -424,4 +503,4 @@ The screens follow ADR-0010 (cards, chips that filter, few clicks), but the owne
 
 ## Handover
 
-Next in this phase, in this order: (1) the consolidation fixes found in part 11 (count reversed entries; carry year-to-date income into the group balance sheet) and the leftovers (perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) screens for statements and the close monitor, budgets and fixed assets, if the owner wants them (the look is still pending his approval); (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms the part-12 screens still lack (new bill and approval worklist, payment run, budget grid, asset forms, definition editor and pack builder; the look is still pending his approval); (3) a documentation session for credit management and collections (payables.md §162/§163 have no specification yet), then build it; (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.

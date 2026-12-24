@@ -30,6 +30,7 @@ export function VersionDetailView({ detail }: { detail: VersionDetail | null }) 
     translated: 'dtKindTranslated',
     elimination: 'dtKindElimination',
     reserve: 'dtKindReserve',
+    carried: 'dtKindCarried',
   } as const;
   const steps = [
     { label: t('dtStepTranslate'), done: detail.entries.some((e) => e.kind === 'translated') },
