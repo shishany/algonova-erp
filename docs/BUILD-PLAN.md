@@ -112,7 +112,7 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   specification yet** — `docs/design/modules/credit-management.md` and `collections-and-disputes.md`
   do not exist. That is the one documentation session still owed inside this phase; everything else
   in Finance is 📄, ready to build straight from its existing specification.
-- **Build order, now that statements and close have landed (part 11):** the two consolidation fixes recorded there, then credit management and
+- **Build order, now that statements and close have landed (part 11):** the two consolidation fixes recorded there (✅ done in part 13: reversed entries counted, earlier months carried, the group "not final" note removed), then credit management and
   collections, then multi-currency revaluation, then payment runs and withholding tax to round out
   payables. This matches `docs/progress/phase-05.md`'s own Handover note; keep updating that note as
   each part lands.
