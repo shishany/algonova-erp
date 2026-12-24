@@ -48,10 +48,7 @@ catalogue's phase column is the target *group*, not always the build order; this
   does not count as this). ⬜ #13 Report and print designer. ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
   already gives every command a programmatic entry point; this is the external-facing layer: keys,
   webhooks, a published SDK). ⬜ #15 Integration hub.
-- **Next documentation session for this phase:** specify #12, #13, #14, #15 together (`docs/design/core/
-  data-import.md`, `report-designer.md`, `api-and-webhooks.md`, `integration-hub.md`). Low urgency —
-  nothing downstream blocks on them yet; do this once Finance (current work) is further along, or
-  sooner if a specific build needs one of them (e.g. payables' vendor documents may want #13).
+- ✅ **Specified** (docs/design/core/data-import.md, report-designer.md, api-and-webhooks.md, integration-hub.md; owner decisions taken, ADR-0014). Not yet built: build each when a build needs it (the print service before the first finance document must print; import and the bank statement file connector for the finance parallel run).
 
 ## Phase 3 — Algonova operations 🔨
 
