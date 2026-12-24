@@ -855,3 +855,7 @@ export * from './intercompany';
 export * from './budgets';
 export * from './assets';
 export * from './statements';
+
+export * from './print/contracts';
+export * from './print/documents';
+export * from './print/templates';

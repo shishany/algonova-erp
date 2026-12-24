@@ -1,0 +1,4 @@
+
+# Golden pages are compared byte for byte; never convert their line endings.
+**/__golden__/*.html text eol=lf
+**/__golden__/*.png binary
