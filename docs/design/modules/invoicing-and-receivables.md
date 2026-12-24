@@ -80,7 +80,7 @@ A credit note references one invoice and cannot exceed its remaining credit. It 
 ### 3.4 Aging, statements and reminders
 - **Aging** buckets (current, 1–30, 31–60, 61–90, over 90) are dated configuration.
 - A **statement** and a **balance confirmation** print per customer, in both languages.
-- **Reminders:** steps by days overdue and customer segment (dated configuration) send through notifications; each is logged on the invoice. A dispute case pauses reminders for its invoices.
+- **Reminders:** steps by days overdue and customer segment (dated configuration) send through notifications; each is logged on the invoice. Reminders, contacts, promises and disputes are owned by the `collections` schema (ADR-0012); a dispute pauses only its disputed amount (`collections-and-disputes.md`).
 
 ### 3.5 Collections and disputes
 *Detailed in `collections-and-disputes.md` (#163), which owns reminders, contacts, promises and disputes from the first build; the summary below stays for context.*
@@ -106,9 +106,8 @@ Interim invoices and receipts become read-only history marked *interim*. Open in
 | **invoice_line** | invoice, line_no, description, qty, unit, price, discount, tax_code, tax_rate, tax_base, tax_amount, einvoice_category, exemption reason, dimensions, deferral schedule | |
 | **receipt** | number, company, customer, date, amount, currency, rate fields, method, bank_account, reference, unallocated, status (recorded, reversed) | |
 | **allocation** | receipt, invoice, amount, realised_difference, date | Sum ≤ receipt and ≤ invoice balance |
-| **credit_limit** | company, customer, limit, currency, valid_from, valid_to, set_by | Dated |
-| **dunning_step** | segment, days_overdue, template, channel, valid_from | Dated configuration |
-| **contact_log**, **promise**, **dispute_case** | customer, date, notes; amount, date, kept; invoice, reason, state, outcome | |
+| **credit_limit** | Not in this schema: the dated limit lives in `masterdata.credit_limit` (`parties.md` §4.9) and is changed only through the parties command; `credit-management.md` reads it | |
+| **dunning_step**, **contact_log**, **promise**, **dispute_case** | Not in this schema: they belong to the `collections` schema (`collections-and-disputes.md` §4; ADR-0012) | |
 | **aging** (read model) | company, customer, bucket, amount, currency | |
 
 ## 5. Rules and calculations
@@ -132,7 +131,7 @@ Interim invoices and receipts become read-only history marked *interim*. Open in
 | Credit limit request | customer, requested limit | Finance manager |
 
 **Segregation of duties (starter rules, *warn*):** the person who issues an invoice does not approve its credit exception; the person who records a receipt does not reverse it.
-**Events published:** `ar.invoice.issued`, `.credited`, `.overdue`, `.paid`, `ar.receipt.recorded`, `.allocated`, `.reversed`, `ar.dispute.opened`, `.closed`, `ar.credit.blocked`.
+**Events published:** `ar.invoice.issued`, `.credited`, `.overdue`, `.paid`, `ar.receipt.recorded`, `.allocated`, `.reversed`, `ar.dispute.opened`, `.closed` (kept as aliases of the `collections` events, ADR-0012) and `ar.credit.blocked` (kept as an alias of the `credit` event).
 **Listens to:** `work.job.billable`, `agreements.invoice.due`, `commission.statement.approved`, `masterdata.party.merged`, `bank.line.matched`.
 
 ## 7. Screens, reports and KPIs
