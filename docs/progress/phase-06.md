@@ -35,3 +35,14 @@ Benefits, dependents, emergency contacts, qualifications, social insurance enrol
 
 ### Handover
 Next in this module: contract-change reversal, the workflow scenarios, dependents/contacts/qualifications, the screens (employee list and card, documents worklist, positions) in the Finance look (ADR-0010), then the document reminder job and the renewal expense.
+
+### Run handover (unattended orchestration run, 24 Dec 2026)
+
+Merging was blocked by the permission check, so the run stopped after this part instead of stacking unmerged pull requests.
+
+- **#49 (print service):** CI failed only on a cold-browser time limit (24 s in CI against 15 s); fixed on the branch (60 s limit, 120 s test timeout, commit `ee`-series push after 4ded6d0). A fresh `pnpm db:reset`, `pnpm db:finance`, `pnpm test:db` passed locally: 21 files, 220 tests. **Not merged**: `gh pr merge 49 --merge` was denied.
+- **#50 (this part):** a fresh `pnpm db:reset` and `pnpm test:db` passed locally (216 tests). **Not merged**: `gh pr merge 50 --merge` was denied.
+- **#48 (credit and collections data layer)** is still **open** (CI green, mergeable), although the brief said it was merged. It is not mine to merge.
+- Merged: #35–#47. Open: #48, #49, #50.
+- **Not started, waiting on merges:** Phase 05 part 17 credit screens (needs #48), report-designer slice (b) (needs #49), and everything after in `docs/BUILD-PLAN.md`.
+- **Order for the owner:** merge #49, then #48, then #50 (the three touch different files; the migration stamps differ: print has none, credit is `2026122x` in its own branch, People is `20261230100000`).
