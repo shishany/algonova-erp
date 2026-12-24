@@ -9,6 +9,7 @@ import {
 } from '@algonova/finance';
 import { executeCommand, getPool } from '@algonova/kernel';
 import { revalidatePath } from 'next/cache';
+import { devSkipsMfa } from '../../../lib/env';
 import { getCurrentCompany, getSession } from '../../../lib/session';
 
 export type ActionResult = { ok: true; data?: unknown } | { ok: false; code: string; message?: string };
@@ -20,7 +21,8 @@ async function run(
   key: string,
 ): Promise<ActionResult> {
   const session = await getSession();
-  if (!session || session.aal !== 'aal2') return { ok: false, code: 'forbidden' };
+  // Same rule as `requireSession`: a two-factor session, or the local dev flag (`pnpm db:create-staff`).
+  if (!session || (session.aal !== 'aal2' && !devSkipsMfa())) return { ok: false, code: 'forbidden' };
   const { current } = await getCurrentCompany(session);
   if (!current) return { ok: false, code: 'forbidden' };
   const result = await executeCommand(getPool(), command, {

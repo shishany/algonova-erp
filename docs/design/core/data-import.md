@@ -5,9 +5,9 @@
 | **Layer** | Core service (`core/integration`, `integration` schema); `apps/worker` runs the jobs, `apps/web` shows the Upload page |
 | **Catalogue** | #12 Data import and migration |
 | **Phase** | 02 (Engine, the gap). First slice in the phase that follows the owner's review; opening balances with the finance parallel run (05); every later migration (06 onward) |
-| **Status** | Draft, awaiting the owner's review |
+| **Status** | Reviewed; owner decisions taken (ADR-0014) |
 | **Adds to** | `integration-and-data-exchange.md` §4.6 (importing data) and §4.7 (migration projects). Read it first |
-| **Owner decisions** | Five, each with a recommendation, in §11 |
+| **Owner decisions** | Accepted in full, each as recommended (§11, ADR-0014) |
 
 ## 1. Purpose and scope
 
@@ -242,10 +242,10 @@ This service is the way migrations happen, so its own section is about the first
 13. Applying as a user without `import` is refused; a user without the right to read a field does not see it in the report.
 14. RLS: company B cannot read company A's definitions-in-use, jobs, staged rows, errors, links, mappings, profiles, projects or steps.
 
-## 11. Decisions for the owner
+## 11. Decisions taken (owner, accepted in full, ADR-0014)
 
-1. **Staging rows in the database.** *Recommended:* keep every uploaded row in a staging table (raw and normalised) until 90 days after completion, so a job can resume and the report can quote the original. The alternative is to read the file again at each stage, which is simpler but cannot resume after a failure and cannot show what the file said once it is purged.
-2. **Skip unchanged rows by a row hash, and report what is missing, never deactivate silently.** *Recommended:* as in §4.7. The alternative is to update every row on every run, which keeps the history noisy, or to deactivate records missing from a full file automatically, which can hide a bad export.
-3. **Opening balances as one entry per company, currency and date, with subledgers as open documents against a control account.** *Recommended:* the tie-out measure must be zero or explained before sign-off. The alternative is to load subledger documents with their own postings against income and expense accounts, which makes the first period's figures wrong.
-4. **Purge raw files and staged values after 90 days.** *Recommended:* personal data in migration files should not outlive the migration; counts, lineage and reports stay. The alternative is to keep them for two years with the jobs, which is easier to audit and keeps names and phone numbers longer than needed.
-5. **First build slice.** *Recommended:* build in this order. (a) the import definition, staging, template generation, validate, dry run, apply and the bilingual report, for the two entities Phase 04 already has (parties and products), with the unchanged-row skip and import links; (b) migration projects with measures and sign-off, used for the finance parallel run with opening entries and open documents; (c) undo and source profiles. **Deferred:** parts for very large files, delta-run scheduling, share-safe reports, Hijri-declared columns and encoding detection beyond UTF-8 and the Arabic Windows encoding. The alternative is to build projects first, which cannot be tested before there is an import to reconcile.
+1. **Accepted.** **Staging rows in the database.** *Recommended:* keep every uploaded row in a staging table (raw and normalised) until 90 days after completion, so a job can resume and the report can quote the original. The alternative is to read the file again at each stage, which is simpler but cannot resume after a failure and cannot show what the file said once it is purged.
+2. **Accepted.** **Skip unchanged rows by a row hash, and report what is missing, never deactivate silently.** *Recommended:* as in §4.7. The alternative is to update every row on every run, which keeps the history noisy, or to deactivate records missing from a full file automatically, which can hide a bad export.
+3. **Accepted.** **Opening balances as one entry per company, currency and date, with subledgers as open documents against a control account.** *Recommended:* the tie-out measure must be zero or explained before sign-off. The alternative is to load subledger documents with their own postings against income and expense accounts, which makes the first period's figures wrong.
+4. **Accepted.** **Purge raw files and staged values after 90 days.** *Recommended:* personal data in migration files should not outlive the migration; counts, lineage and reports stay. The alternative is to keep them for two years with the jobs, which is easier to audit and keeps names and phone numbers longer than needed.
+5. **Accepted.** **First build slice.** *Recommended:* build in this order. (a) the import definition, staging, template generation, validate, dry run, apply and the bilingual report, for the two entities Phase 04 already has (parties and products), with the unchanged-row skip and import links; (b) migration projects with measures and sign-off, used for the finance parallel run with opening entries and open documents; (c) undo and source profiles. **Deferred:** parts for very large files, delta-run scheduling, share-safe reports, Hijri-declared columns and encoding detection beyond UTF-8 and the Arabic Windows encoding. The alternative is to build projects first, which cannot be tested before there is an import to reconcile.

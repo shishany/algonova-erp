@@ -5,9 +5,9 @@
 | **Layer** | Core service (`core/reporting`, `reporting` schema); the render service runs in `apps/worker`, the designer is a screen-engine page type |
 | **Catalogue** | #13 Report and print designer |
 | **Phase** | 02 (Engine, the gap). First slice before the first finance document must print (phase 05 screens); the report designer layer in phase 08 with the KPI engine |
-| **Status** | Draft, awaiting the owner's review |
+| **Status** | Reviewed; owner decisions taken (ADR-0014) |
 | **Adds to** | `reporting-and-kpis.md` §4.1 to §4.4 and §5.1. Read it first |
-| **Owner decisions** | Five, each with a recommendation, in §11 |
+| **Owner decisions** | Accepted in full, each as recommended (§11, ADR-0014) |
 
 ## 1. Purpose and scope
 
@@ -249,10 +249,10 @@ New permission actions on the catalogue: `design` (on a template or report), `is
 12. A change to a delivered template that alters a page fails the golden-page check until the pages are updated in the same change set.
 13. RLS: company B cannot read company A's templates, brand profiles, snapshots, original PDFs, issued letters, render jobs, reports or variants.
 
-## 11. Decisions for the owner
+## 11. Decisions taken (owner, accepted in full, ADR-0014)
 
-1. **Block designer, not free HTML.** *Recommended:* companies edit templates with blocks and token names only; Algonova builds the delivered templates in the same model. The alternative is to let administrators write HTML, which is more flexible but lets a template load outside content, break Arabic layout, and bypass the legal-field check.
-2. **Store the original PDF and the data snapshot of every legal document.** *Recommended:* yes, at the first print after posting (around 100 KB each). The alternative is to re-render from live data with the old template, which is cheaper but cannot show the document exactly as issued once a party or product changes.
-3. **Letters are numbered, stored and optionally approved.** *Recommended:* an issued-letter record with its own number series and an approval where the type requires it (salary certificates, experience letters). The alternative is to print letters like any document with no record, which leaves no proof of what was issued.
-4. **Payslips and other confidential documents are delivered through the portal or a sign-in link, never as email attachments.** *Recommended:* as in §4.7. The alternative is a password-protected PDF by email, which is familiar but depends on every employee keeping a shared password secret.
-5. **First build slice.** *Recommended:* (a) the render service with bundled fonts and the Arabic rules, the data contract for the finance documents, the template model with a minimal block set, golden-page tests, the print log, snapshot and original storage, and four delivered templates (customer invoice, credit note, receipt, statement of account); (b) the designer with checks, versions and the visual difference, and brand profiles; (c) letters and batches with People; (d) the report layer in phase 08 with the KPI engine. **Deferred:** labels and barcodes, the e-invoice QR content, chart types beyond bar, line and pie, per-template font choice, and password-protected PDFs. The alternative is to build the report layer first, which gives more reports sooner but leaves the legal invoice unprintable at the finance parallel run.
+1. **Accepted.** **Block designer, not free HTML.** *Recommended:* companies edit templates with blocks and token names only; Algonova builds the delivered templates in the same model. The alternative is to let administrators write HTML, which is more flexible but lets a template load outside content, break Arabic layout, and bypass the legal-field check.
+2. **Accepted.** **Store the original PDF and the data snapshot of every legal document.** *Recommended:* yes, at the first print after posting (around 100 KB each). The alternative is to re-render from live data with the old template, which is cheaper but cannot show the document exactly as issued once a party or product changes.
+3. **Accepted.** **Letters are numbered, stored and optionally approved.** *Recommended:* an issued-letter record with its own number series and an approval where the type requires it (salary certificates, experience letters). The alternative is to print letters like any document with no record, which leaves no proof of what was issued.
+4. **Accepted.** **Payslips and other confidential documents are delivered through the portal or a sign-in link, never as email attachments.** *Recommended:* as in §4.7. The alternative is a password-protected PDF by email, which is familiar but depends on every employee keeping a shared password secret.
+5. **Accepted.** **First build slice.** *Recommended:* (a) the render service with bundled fonts and the Arabic rules, the data contract for the finance documents, the template model with a minimal block set, golden-page tests, the print log, snapshot and original storage, and four delivered templates (customer invoice, credit note, receipt, statement of account); (b) the designer with checks, versions and the visual difference, and brand profiles; (c) letters and batches with People; (d) the report layer in phase 08 with the KPI engine. **Deferred:** labels and barcodes, the e-invoice QR content, chart types beyond bar, line and pie, per-template font choice, and password-protected PDFs. The alternative is to build the report layer first, which gives more reports sooner but leaves the legal invoice unprintable at the finance parallel run.
