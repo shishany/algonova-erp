@@ -42,7 +42,9 @@ import { usePreferences } from '../providers';
 import { setFavoriteAction } from './favorite-actions';
 
 /** Pages that can show the Group; every other page asks the person to pick a company (consolidation.md §3.1 rule 2). */
-const GROUP_PAGES = ['/', '/finance', '/consolidation'];
+const GROUP_PAGES = ['/', '/finance', '/consolidation', '/statements'];
+/** Inside a group page, these company-only pages still ask for one company. */
+const COMPANY_ONLY = ['/statements/trial-balance'];
 
 export interface CompanyContext {
   current: MyCompany | null;
@@ -312,7 +314,8 @@ export function AppFrame({
       >
         {current &&
         inGroup &&
-        !GROUP_PAGES.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p))) ? (
+        (COMPANY_ONLY.some((p) => pathname.startsWith(p)) ||
+          !GROUP_PAGES.some((p) => (p === '/' ? pathname === '/' : pathname.startsWith(p)))) ? (
           <EmptyState icon={Building2} title={t('groupPickCompany')} text={t('groupPickCompanyText')} />
         ) : current ? (
           children

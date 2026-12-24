@@ -1,0 +1,106 @@
+'use server';
+import {
+  acceptCheck,
+  activateAsset,
+  activateGuarantee,
+  allocatePayment,
+  approveBudgetVersion,
+  approveClaimAsFinance,
+  approveClaimAsManager,
+  cancelGuarantee,
+  cancelIssuedCheque,
+  clearIssuedCheque,
+  closeMonth,
+  decideBudgetException,
+  fundCustody,
+  markCloseTaskDone,
+  presentIssuedCheque,
+  recordPayment,
+  refreshClose,
+  rejectClaim,
+  releaseGuarantee,
+  reverseDepreciationRun,
+  reversePayment,
+  runDepreciation,
+  signOffArea,
+  softCloseMonth,
+  startClose,
+  stopCheque,
+  submitClaim,
+} from '@algonova/finance';
+import { executeCommand, getPool } from '@algonova/kernel';
+import { revalidatePath } from 'next/cache';
+import { devSkipsMfa } from '../../../lib/env';
+import { getCurrentCompany, getSession } from '../../../lib/session';
+
+export type ActionResult = { ok: true; data?: unknown } | { ok: false; code: string; message?: string };
+
+// Every write on these screens is a command (CLAUDE.md rule 4). Only the commands listed here can be called, and they
+// run in the company the person is working in, with their own rights.
+const COMMANDS = {
+  recordPayment,
+  allocatePayment,
+  reversePayment,
+  presentIssuedCheque,
+  clearIssuedCheque,
+  stopCheque,
+  cancelIssuedCheque,
+  activateGuarantee,
+  releaseGuarantee,
+  cancelGuarantee,
+  fundCustody,
+  submitClaim,
+  approveClaimAsManager,
+  rejectClaim,
+  approveClaimAsFinance,
+  decideBudgetException,
+  approveBudgetVersion,
+  runDepreciation,
+  reverseDepreciationRun,
+  activateAsset,
+  startClose,
+  refreshClose,
+  acceptCheck,
+  markCloseTaskDone,
+  signOffArea,
+  softCloseMonth,
+  closeMonth,
+} as const;
+export type FinanceCommand = keyof typeof COMMANDS;
+
+export async function financeAction(
+  name: FinanceCommand,
+  input: unknown,
+  key: string,
+): Promise<ActionResult> {
+  const command = COMMANDS[name];
+  if (!command) return { ok: false, code: 'forbidden' };
+  const session = await getSession();
+  // Same rule as `requireSession`: a two-factor session, or the local dev flag.
+  if (!session || (session.aal !== 'aal2' && !devSkipsMfa())) return { ok: false, code: 'forbidden' };
+  const { current } = await getCurrentCompany(session);
+  if (!current) return { ok: false, code: 'forbidden' };
+  const result = await executeCommand(getPool(), command as never, {
+    actor: session.actor,
+    companyId: current.id,
+    input,
+    idempotencyKey: key,
+    channel: 'web',
+  });
+  if (!result.ok) return { ok: false, code: result.code, message: result.message };
+  for (const p of [
+    '/bills',
+    '/payments',
+    '/cheques',
+    '/guarantees',
+    '/custody',
+    '/claims',
+    '/budgets',
+    '/assets',
+    '/close',
+    '/finance',
+  ]) {
+    revalidatePath(p, 'layout');
+  }
+  return { ok: true, data: result.data };
+}
