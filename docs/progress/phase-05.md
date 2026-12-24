@@ -641,6 +641,48 @@ The two specifications do not contain a "First build slice" section, so this sli
    - `select to_regclass('collections.account') is not null and to_regclass('collections.dispute_line') is not null and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'collections' and p.proname = 'overdue_on') and exists (select 1 from core.permission where key = 'collections.step.run');`
 4. Decide: who may approve an exception above which amount (the stored thresholds are zero), and whether a customer with no limit and long terms should be held (decision 4).
 
+## Part 17 — credit and collections screens (branch `track-a-finance`)
+
+### Plan
+
+1. Based on `main` plus PR #48 (the `credit` and `collections` data layer). 2. Read-side loaders in one file (`apps/web/src/lib/credit-screens.ts`), run with the caller's rights; every write goes through the existing commands. 3. Eight screens in the finance look (ADR-0010: cards, KPI tiles, chips that filter, pill buttons, one gold next action). 4. Navigation entries, English and Arabic text, demo records, screenshots. No migration.
+
+### What was built
+
+- **Credit** (`/credit`): the exposure monitor. A tile row (customers with a limit, over limit, on credit block, waiting for approval), chips for *within limit / within tolerance / over limit / blocked / no limit* that also filter, and one card per customer with exposure, a utilisation bar, the limit, the remaining credit and the class. The status is worked out with exact decimals (limit plus tolerance), the same rule as the credit check.
+- **Credit position** (`/credit/[customer]`): limit and tolerance, exposure with its parts (open invoices, unallocated receipts, disputed, cover, unbilled work, post-dated cheques; the ones the dated formula switches off are marked "not counted") and the rates used, risk class, covers, the customer's own requests, exceptions and block proposals, and the last ten credit checks. Actions: request a limit (all five types), set the risk class (a change needs a reason), request an exception, propose a block.
+- **Credit approvals** (`/credit/approvals`): the three worklists. Limit requests (approve, reject with a reason, withdraw your own), exceptions (approve with an amount and an expiry, reject, cancel an approved one), block proposals (confirm, dismiss with a reason, release a confirmed block with a reason). Someone who raised a request sees "you raised this, so another person decides" instead of an approve button, matching the command and the database trigger.
+- **Collections** (`/collections`): tiles (overdue per currency with the collectable part, actions due, promises due, late disputes), chips (all, mine, step due, active, referred, on hold) and the worklist by priority with the reason and the next step.
+- **Collection account** (`/collections/[customer]`): overdue and collectable per currency, the oldest invoice, next step, overdue invoices (with the disputed part marked), open actions (done or skip), contacts, promises, disputes. Actions: record a contact (the gold next action), record a promise, open a dispute, hold, assign (needs the manager right; the command checks it), refer and take back.
+- **Promises** (`/collections/promises`) and **dispute cases** (`/collections/disputes`, `/collections/disputes/[id]`): lines, received, state chips; a case page with the outcome per line (the three amounts must add up, checked before sending), the credit note link (offered only from credit notes of that invoice), messages, start review, waiting for customer, and closing with a root cause.
+- **Navigation:** *Credit* and *Collections* in Finance, shown with the rights `credit.check.view` and `collections.account.view`.
+- **Demo data:** `pnpm db:demo` now also gives the three demo customers limits and classes, and adds one limit request, one exception request, one block proposal, one contact, one promise and one dispute (fixed keys; safe to run again).
+- **Screens verified** in a real browser with the local database, in both directions, screenshots `docs/progress/phase-05/p17-*-en.jpg` and `-ar.jpg`; a contact was recorded through the screen end to end.
+
+### Not built
+
+- Credit: the scorecard and reviews worklist, the opening-limit and cover upload pages, rules and scorecard set-up pages (configuration is still data seeded or edited by command), the credit result chip on the invoice form, print outputs, KPIs on the finance workspace.
+- Collections: the manager view (load by collector), strategy and rules set-up pages, the reminder log page, write-off proposals, statements and letters, uploads. A promise has one instalment in the form (the command accepts several). A dispute is opened for one invoice from the overdue list (the command accepts several lines; an invoice that is not yet overdue cannot be picked from this page).
+- Reasons shown on a worklist card ("SAR 20700.00, 22 days, no promise") are written by the refresh command in English only; they are data, not screen text, and appear in English in the Arabic view (see decision 7).
+- No browser test of the click budget for these pages yet. The approve and reject buttons were checked by reading the code and the part 16 database tests, not by a second signed-in person in the browser.
+
+### Decisions I took (tell me if you disagree)
+
+1. **Class "unrated" is shown as the word, not a letter** (Class Unrated / فئة غير مصنّف), so a customer nobody rated never looks like grade A to D.
+2. **Customers appear in the exposure monitor only when they have a limit, a balance or a block**; a customer with none of these is not listed.
+3. **The credit "status" chip on the monitor is computed on screen from the same rule as the check** (within limit; over the limit but inside the tolerance is "within tolerance"; beyond limit plus tolerance is "over limit"; a block wins). *No limit* is a neutral chip, never a block (part 16 decision 4).
+4. **Segregation on screen:** a request or exception raised by the signed-in person shows no approve or reject buttons. This is a courtesy; the command and the database remain the control.
+5. **Approving an exception proposes the requested amount and fourteen days from today** (the delivered setting), both editable in the dialog. ⚠️ Money: the approver sees and may change both before approving.
+6. **A promise recorded from the screen covers all overdue invoices of the chosen currency**; the 30-day limit is enforced by the command, not the form.
+7. **Reasons on the worklist stay English** until the refresh command stores a reason code with values instead of a sentence. *Recommendation:* store the code and the numbers and format them in each language (a small change to `collections.account.refresh`). Not applied tonight because it touches the data layer of part 16.
+
+### What you must do and test
+
+1. Local database: `pnpm db:reset`, `pnpm db:finance`, `pnpm db:create-staff`, `pnpm db:demo`; then sign in and open Finance → Credit and Collections. (The shared local database was **not** reset tonight: the two part 16 migrations were applied to it directly, and role templates were copied to the existing companies.)
+2. Try it: Credit → Al Wasl Logistics (over its limit) → *Request an exception*; sign in as a second person with `credit.exception.approve` and approve it from *Credit approvals*. Collections → Nakheel → *Record a contact*.
+3. Hosted database: no new migration in this part.
+4. Decide: the stored owner-approval amounts are still zero (part 16 decision 4).
+
 ## Handover
 
-Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 (screens, scorecard, reviews and write-off proposals still open); (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 and their screens in part 17 (scorecard, reviews, set-up pages, write-off proposals and letters still open); (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.

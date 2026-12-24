@@ -1,6 +1,8 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
+  Gavel,
+  Scale,
   CalendarCheck,
   CheckSquare,
   ClipboardList,
@@ -192,6 +194,20 @@ export const MODULES: Module[] = [
             href: '/claims',
             icon: ClipboardList,
             permissions: ['ap.claim.view'],
+          },
+          {
+            id: 'credit',
+            labelKey: 'credit',
+            href: '/credit',
+            icon: Scale,
+            permissions: ['credit.check.view'],
+          },
+          {
+            id: 'collections',
+            labelKey: 'collections',
+            href: '/collections',
+            icon: Gavel,
+            permissions: ['collections.account.view'],
           },
           {
             id: 'budgets',
