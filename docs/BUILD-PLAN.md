@@ -138,8 +138,8 @@ no client has asked for manufacturing yet; do not build ahead of demand.)
 Catalogue #81 (fleet — catalogue puts it in "6 People", keep it here rather than moving it),
 #84–91, #94–95, #97, #168.
 
-- ⬜ All of it. No specifications exist yet.
-- **Next documentation session:** employees and contracts (#84) first — nearly everything else in
+- ✏️ #84 Employees and contracts is specified (`docs/design/modules/employees-and-contracts.md`, D8, reviewed, ADR-0013). Everything else in this phase has no specification yet.
+- **Next documentation session:** onboarding/offboarding (#86) is next; employees and contracts (#84) came first — nearly everything else in
   this phase links to it. Then onboarding/offboarding (#86), attendance/timesheets (#87, note the
   overlap with Projects' own timesheets #101 — one timesheet record, two consumers, write this down
   explicitly in the spec so Phase 7 does not duplicate it), leave (#88), payroll (#89 — the single
