@@ -174,6 +174,9 @@ export const templateSchema = z.object({
 
 export type Template = z.infer<typeof templateSchema>;
 
+/** The stored model of a company template: a template without its key and version, which the version row carries. */
+export type StoredModel = Omit<Template, 'key' | 'version'>;
+
 /** Every field path a block tree uses, with the list it reads from for table columns. */
 export function usedFields(blocks: Block[]): string[] {
   const out: string[] = [];

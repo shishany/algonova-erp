@@ -3,7 +3,14 @@ import { CommandError, defineCommand, type CommandContext } from '@algonova/kern
 import type pg from 'pg';
 import { z } from 'zod';
 import { checkTemplate, type CheckIssue } from './check';
-import { COLOUR_TOKENS, type Block, type Brand, type Template, templateSchema } from './model';
+import {
+  COLOUR_TOKENS,
+  type Block,
+  type Brand,
+  type StoredModel,
+  type Template,
+  templateSchema,
+} from './model';
 import type { DocumentRegistry, DocumentType } from './print';
 
 // The designer's side of the service (report-designer.md §4.3, §4.8): company templates copied from the delivered ones,
@@ -23,9 +30,6 @@ const first = <T>(rows: T[], what = 'row'): T => {
 };
 
 const bilingual = z.object({ en: z.string().trim().min(1).max(300), ar: z.string().trim().min(1).max(300) });
-
-/** The stored model: a template without its key and version, which the version row carries. */
-export type StoredModel = Omit<Template, 'key' | 'version'>;
 
 export function toModel(t: Template): StoredModel {
   const { key: _k, version: _v, ...rest } = t;
