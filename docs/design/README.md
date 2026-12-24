@@ -65,4 +65,8 @@ The material studied and the record of where each capability came from are kept 
 | `modules/financial-statements.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
 | `modules/finance-workspace.md` | 05; design language before the first finance screen | Reviewed; owner decisions taken (D6, ADR-0010); the design language applies to every module |
 | `core/navigation-shell.md` | 05 (shell change), applies to every module | Decided (ADR-0011); specification written and built, awaiting the owner's review; provenance note not yet written |
+| `core/data-import.md` | 02 (gap #12) | Draft, awaiting the owner's review; provenance note written |
+| `core/report-designer.md` | 02 (gap #13) | Draft, awaiting the owner's review; provenance note written |
+| `core/api-and-webhooks.md` | 02 (gap #14) | Draft, awaiting the owner's review; provenance note written |
+| `core/integration-hub.md` | 02 (gap #15) | Draft, awaiting the owner's review; provenance note written |
 | Remaining modules | 06+ | In roadmap order |
