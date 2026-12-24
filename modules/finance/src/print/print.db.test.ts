@@ -4,7 +4,15 @@ import { createParty } from '@algonova/masterdata';
 import { COMPANY, actorFor, adminPool, closeAdminPool, createUser, type TestUser } from '@algonova/testing';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { allocateReceipt, issueCreditNote, issueInvoice, recordReceipt } from '../index';
+import {
+  allocatePayment,
+  enterBill,
+  allocateReceipt,
+  issueCreditNote,
+  issueInvoice,
+  recordPayment,
+  recordReceipt,
+} from '../index';
 import { financeDocuments } from './documents';
 
 // The print service against the real migrated database (report-designer.md §10 checks 4 and 13, and the finance
@@ -287,6 +295,62 @@ describe('report and print service: legal documents (§4.5)', () => {
     expect(r).toMatchObject({ copyNumber: 0, templateKey: 'finance.receipt' });
     expect(pages.at(-1)).toContain(inv.number);
     expect(pages.at(-1)).toContain('500.00 SAR');
+  });
+});
+
+describe('payment voucher', () => {
+  it('prints a supplier payment with the bills it paid; a reprint is a copy', async () => {
+    const acct = async (code: string) =>
+      (
+        await q<{ id: string }>('select id from ledger.account where company_id=$1 and code=$2', [
+          COMPANY.sa,
+          code,
+        ])
+      )[0]!.id;
+    const party = await ok<{ id: string }>(createParty, admin, {
+      kind: 'organisation',
+      nameEn: `Voucher supplier ${randomUUID().slice(0, 6)}`,
+      nameAr: `مورد ${randomUUID().slice(0, 6)}`,
+      country: 'SA',
+      roles: ['supplier'],
+    });
+    await q("update masterdata.party_role set status='active' where company_id=$1 and party_id=$2", [
+      COMPANY.sa,
+      party.id,
+    ]);
+    const bill = await ok<{ id: string; number: string }>(enterBill, admin, {
+      supplierId: party.id,
+      invoiceDate: await today(),
+      supplierInvoiceNo: `SUP-${randomUUID().slice(0, 6)}`,
+      currency: 'SAR',
+      lines: [
+        {
+          description: 'Rent',
+          quantity: '1',
+          unitPrice: '1000.00',
+          taxCode: 'sa_vat_standard',
+          accountId: await acct('6200'),
+        },
+      ],
+    });
+    const pay = await ok<{ id: string }>(recordPayment, admin, {
+      supplierId: party.id,
+      paymentDate: await today(),
+      amount: '1150.00',
+      currency: 'SAR',
+      method: 'bank_transfer',
+      bankAccountId: await acct('1110'),
+    });
+    await ok(allocatePayment, admin, {
+      paymentId: pay.id,
+      allocatedOn: await today(),
+      allocations: [{ billId: bill.id, amount: '1150.00' }],
+    });
+    const first = await printOk(accountant, 'payment_voucher', pay.id);
+    expect(first).toMatchObject({ copyNumber: 0, templateKey: 'finance.payment_voucher' });
+    expect(pages.at(-1)).toMatch(/1,?150\.00/);
+    const again = await printOk(accountant, 'payment_voucher', pay.id);
+    expect(again.copyNumber).toBe(1);
   });
 });
 

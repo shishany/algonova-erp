@@ -375,6 +375,7 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   },
   { key: 'ar.receipt.print', nameEn: 'Print receipts', nameAr: 'طباعة سندات القبض' },
   { key: 'ar.statement.print', nameEn: 'Print statements of account', nameAr: 'طباعة كشوف الحساب' },
+  { key: 'ap.payment.print', nameEn: 'Print payment vouchers', nameAr: 'طباعة سندات الصرف' },
   // Designing and publishing print templates (migration 20261231100000).
   { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
   { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },

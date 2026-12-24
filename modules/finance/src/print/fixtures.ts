@@ -123,6 +123,20 @@ export const sampleReceipt = {
   allocations: [{ invoice: 'INV-2027-0001', date: '2027-03-20', amount: sar('10000.0000') }],
 };
 
+export const samplePaymentVoucher = {
+  header: {
+    number: 'PAY-2027-0001',
+    paymentDate: '2027-03-22',
+    method: { en: 'Bank transfer', ar: 'تحويل بنكي' },
+    reference: 'TRX-55201',
+  },
+  seller: { name: seller.name, vat: seller.vat },
+  buyer: { name: buyer.name, vat: buyer.vat },
+  amount: sar('7500.0000'),
+  amountWords: words('7500.00'),
+  allocations: [{ bill: 'SUP-INV-4471', date: '2027-03-22', amount: sar('7500.0000') }],
+};
+
 export const sampleStatement = {
   header: {
     from: '2027-03-01',

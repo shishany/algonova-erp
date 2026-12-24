@@ -192,3 +192,34 @@ select (select count(*) = 4 from pg_class c join pg_namespace n on n.oid = c.rel
    and (select count(*) = 6 from core.permission where key like 'reporting.template.%')
    and exists (select 1 from core.config_default where key = 'reporting.template.second_approver') as applied;
 ```
+
+---
+
+# Part 4 — payment voucher (branch `track-c-payment-voucher`, on top of part 3)
+
+## Report
+
+- **Delivered template `finance.payment_voucher`** (a legal document): the supplier payment with the bills it paid, amount in words, method and reference, in Arabic, English or both. Golden pages for the three language variants (`__golden__/payment-voucher.*`); the page for both languages is also at `docs/progress/phase-02/p02b-payment-voucher-both.png`.
+- **Permission `ap.payment.print`** (migration `20261231110000_reporting_payment_voucher.sql`; granted to company administrator, accountant, finance manager).
+- **Print route** `/reporting/print/payment_voucher/<payment id>` (the payment screens belong to the Finance track, so no button was added there; the Finance track can link to this route).
+- **Tests.** One database test (original, then Copy 1, amounts), template checks and golden pages. 187 unit tests, typecheck, lint pass; print database tests (17) and page-image tests (18) pass on the private database copy.
+- **Print buttons for credit note, receipt, statement.** The credit note already prints from the invoice page. There is no receipt or statement page in the web app yet, so there is nothing to put a button on; the print command works for both and the route pattern above can carry them when their screens exist.
+
+## Decisions needing Moneer (recommendation already applied)
+
+1. The voucher shows the supplier's own invoice number when there is one, otherwise our bill number.
+2. No signature lines on the voucher yet (they come with the repeating header and brand stamp slice).
+3. The Arabic wording "سند صرف" (payment voucher) is mine; the Arabic reviewer from part 2 should confirm it with the currency wording.
+
+## Not built
+
+A Print button on the payments screen (Finance track's screen). Repeating header and QR block; letters, batches and the report layer (later slices; letters and batches wait for People).
+
+## Handover
+
+Migration to hand over: `supabase/migrations/20261231110000_reporting_payment_voucher.sql`. Read-only check, true when applied:
+
+```sql
+select exists (select 1 from core.permission where key = 'ap.payment.print')
+   and (select count(*) = 3 from core.role_template_permission where permission_key = 'ap.payment.print') as applied;
+```

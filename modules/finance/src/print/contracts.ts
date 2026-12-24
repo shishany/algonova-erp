@@ -94,6 +94,28 @@ export const receiptContract: DataContract = {
   ],
 };
 
+export const paymentVoucherContract: DataContract = {
+  documentType: 'payment_voucher',
+  version: 1,
+  fields: [
+    f('header.number', 'text', 'Voucher number', 'رقم السند', true),
+    f('header.paymentDate', 'date', 'Payment date', 'تاريخ الدفع', true),
+    f('header.method', 'bilingual', 'Payment method', 'طريقة الدفع'),
+    f('header.reference', 'text', 'Reference', 'المرجع'),
+    f('seller.name', 'bilingual', 'Paid by', 'الدافع', true),
+    f('seller.vat', 'text', 'VAT number', 'الرقم الضريبي'),
+    f('buyer.name', 'bilingual', 'Paid to', 'المدفوع له', true),
+    f('buyer.vat', 'text', 'Supplier VAT number', 'الرقم الضريبي للمورد'),
+    f('amount', 'money', 'Amount paid', 'المبلغ المدفوع', true),
+    f('amountWords', 'bilingual', 'Amount in words', 'المبلغ كتابة'),
+    f('allocations', 'list', 'Applied to bills', 'المسدد من الفواتير', false, [
+      f('bill', 'text', 'Bill', 'الفاتورة'),
+      f('date', 'date', 'Date', 'التاريخ'),
+      f('amount', 'money', 'Amount applied', 'المبلغ المسدد'),
+    ]),
+  ],
+};
+
 export const statementContract: DataContract = {
   documentType: 'statement',
   version: 1,
