@@ -63,6 +63,8 @@ The material studied and the record of where each capability came from are kept 
 | `modules/budgets.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
 | `modules/fixed-assets.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
 | `modules/financial-statements.md` | 05 | Reviewed; owner decisions taken (D6, ADR-0010) |
+| `modules/credit-management.md` | 05 | Draft; owner decisions pending (D7) |
+| `modules/collections-and-disputes.md` | 05 | Draft; owner decisions pending (D7) |
 | `modules/finance-workspace.md` | 05; design language before the first finance screen | Reviewed; owner decisions taken (D6, ADR-0010); the design language applies to every module |
 | `core/navigation-shell.md` | 05 (shell change), applies to every module | Decided (ADR-0011); specification written and built, awaiting the owner's review; provenance note not yet written |
 | Remaining modules | 06+ | In roadmap order |

@@ -83,11 +83,13 @@ A credit note references one invoice and cannot exceed its remaining credit. It 
 - **Reminders:** steps by days overdue and customer segment (dated configuration) send through notifications; each is logged on the invoice. A dispute case pauses reminders for its invoices.
 
 ### 3.5 Collections and disputes
+*Detailed in `collections-and-disputes.md` (#163), which owns reminders, contacts, promises and disputes from the first build; the summary below stays for context.*
 1. The **collections worklist** lists customers by overdue value and age, with last contact, next promise and owner.
 2. The collector records a contact, a **promise to pay** (date and amount; a missed promise returns the customer to the worklist), or opens a **dispute case** (reason, invoice, owner, due date, outcome: accepted, credit note, rejected).
 3. Dispute outcomes act on the invoice: a credit note for accepted disputes.
 
 ### 3.6 Credit limits
+*Detailed in `credit-management.md` (#162): exposure formula, checks, requests, exceptions, blocks, score and review.*
 A limit is set per customer and company (dated). Exposure = open invoices + approved orders not yet invoiced + advances (negative). Over the limit the document goes to *Credit exception* (approval by amount and customer segment); a **credit block** on a customer stops new orders and invoices unless approved. Limit requests go through the workflow engine.
 
 ### 3.7 Allowance and write-off
