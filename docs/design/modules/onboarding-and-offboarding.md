@@ -5,8 +5,8 @@
 | **Group** | Human resources (`docs/module-catalogue.csv` #86 Onboarding and offboarding) |
 | **Schema** | `hr` (the same schema as employees and contracts; tables prefixed `case_`, `checklist_`) |
 | **Phase** | 07 in the roadmap (catalogue phase 6 People); second of the People specifications |
-| **Status** | Drafted for owner review; decisions in §11 carry a recommendation |
-| **Owner decisions** | Six, in §11 |
+| **Status** | Decisions taken on the recommendations (ADR-0015), pending the owner's confirmation |
+| **Owner decisions** | Six in §11, recommendations applied (ADR-0015) |
 
 ## 1. Purpose and scope
 
@@ -133,9 +133,9 @@ No import. Algonova starts with two seeded templates (a short onboarding and a s
 12. Another company's cases are invisible.
 13. Rehire opens a new onboarding case for the new period and leaves the old cases as history.
 
-## 11. Open questions
+## 11. Decisions taken (recommendations applied, ADR-0015)
 
-Decisions for the owner. Each has a recommendation already written into the rules above.
+The six recommendations are applied as the working decisions and are built into the rules above. They stand until the owner confirms or changes them; a change needs a new record that supersedes ADR-0015.
 
 1. **Is clearance a gate for the final settlement?** *Recommended:* **block**, with an HR manager override that needs a reason and is logged (`clearance_gate`, §5 rule 6). The alternative only warns, which lets final pay go out while equipment or advances are still open. ⚠️ Touches money.
 2. **Where do equipment records live?** *Recommended:* HR keeps a plain **issued item** list now (§3.3), without values, and replaces it with links to assets custody when that module exists. The alternative waits for assets, which leaves onboarding without equipment tracking meanwhile.

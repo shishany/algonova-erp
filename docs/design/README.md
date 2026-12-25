@@ -72,5 +72,5 @@ The material studied and the record of where each capability came from are kept 
 | `core/api-and-webhooks.md` | 02 (gap #14) | Reviewed; owner decisions taken (ADR-0014) |
 | `core/integration-hub.md` | 02 (gap #15) | Reviewed; owner decisions taken (ADR-0014) |
 | `modules/employees-and-contracts.md` | 07 (People; catalogue #84) | Reviewed; owner decisions taken (D8, ADR-0013) |
-| `modules/onboarding-and-offboarding.md` | 07 (People; catalogue #86) | Drafted (D9); decisions pending the owner |
+| `modules/onboarding-and-offboarding.md` | 07 (People; catalogue #86) | Decisions taken on the recommendations (D9, ADR-0015); owner confirmation pending |
 | Remaining modules | 06+ | In roadmap order |
