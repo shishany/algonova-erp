@@ -87,18 +87,30 @@ export function ObjectView({ page }: { page: ObjectPage }) {
         }
         title={headline}
         description={subtitle && subtitle !== headline ? subtitle : undefined}
-        actions={page.screen.buttons
-          .filter((b) => page.visibleButtons.includes(b.key))
-          .map((b) => (
-            <Button
-              key={b.key}
-              variant={VARIANT[b.variant ?? 'primary']}
-              disabled={pending}
-              onClick={() => press(b.key, b.confirm?.[locale])}
-            >
-              {b.labelText}
-            </Button>
-          ))}
+        actions={[
+          ...page.screen.buttons
+            .filter((b) => page.visibleButtons.includes(b.key))
+            .map((b) => (
+              <Button
+                key={b.key}
+                variant={VARIANT[b.variant ?? 'primary']}
+                disabled={pending}
+                onClick={() => press(b.key, b.confirm?.[locale])}
+              >
+                {b.labelText}
+              </Button>
+            )),
+          // Print is not a screen-definition button: it opens the stored PDF from the print service (new tab, a new print each time).
+          ...(page.kind === 'invoice'
+            ? [
+                <Button key="print" variant="secondary" asChild>
+                  <a href={`/invoices/${String(page.record['id'])}/print`} target="_blank" rel="noopener">
+                    {t('print')}
+                  </a>
+                </Button>,
+              ]
+            : []),
+        ]}
       />
       {status ? <div>{v.render(status, page.record)}</div> : null}
       <div className="grid gap-4 lg:grid-cols-2">
