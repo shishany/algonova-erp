@@ -19,7 +19,6 @@ import {
   recordPromise,
   referAccount,
   releaseBlock,
-
   runRevaluation,
   reverseRevaluation,
   requestException,

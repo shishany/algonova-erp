@@ -174,7 +174,6 @@ const objects = [
   { module: 'statements', object: 'pack', en: 'statement packs', ar: 'حزم القوائم' },
   { module: 'statements', object: 'scope', en: 'business line scopes', ar: 'نطاقات خطوط الأعمال' },
 
-
   // People: employees and contracts (migration 20261230100000).
   { module: 'hr', object: 'employee', en: 'employees', ar: 'الموظفين' },
   { module: 'hr', object: 'assignment', en: 'assignments', ar: 'التكليفات الوظيفية' },
@@ -198,8 +197,6 @@ const objects = [
   { module: 'collections', object: 'reminder', en: 'reminders', ar: 'التذكيرات' },
   { module: 'collections', object: 'promise', en: 'promises to pay', ar: 'وعود السداد' },
   { module: 'collections', object: 'dispute', en: 'dispute cases', ar: 'حالات النزاع' },
-
-
 ] as const;
 
 const actions = [
@@ -395,7 +392,6 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   },
   { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
 
-
   {
     key: 'hr.employee.view_identity',
     nameEn: 'View employee identity numbers',
@@ -479,8 +475,6 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   // Designing and publishing print templates (migration 20261231100000).
   { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
   { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
-
-
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

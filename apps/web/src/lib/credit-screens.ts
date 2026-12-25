@@ -967,7 +967,6 @@ export async function loadDisputeCase(
   });
 }
 
-
 // ---------------------------------------------------------------------------------------------------------------
 // Currency revaluation (general-ledger.md §3.6 rule 3): the runs, what each carried and moved, and whether the
 // reversal has been posted.
