@@ -16,7 +16,7 @@ const config: NextConfig = {
     '@algonova/sample-purchasing',
   ],
   // The kernel talks to Postgres from the server; `pg` stays a plain Node dependency.
-  serverExternalPackages: ['pg'],
+  serverExternalPackages: ['pg', 'puppeteer-core'],
 };
 
 export default config;

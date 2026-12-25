@@ -1,5 +1,35 @@
 'use server';
 import {
+  addDisputeLine,
+  addDisputeMessage,
+  assignCollector,
+  cancelException,
+  cancelPromise,
+  closeDispute,
+  completeAction,
+  confirmBlock,
+  decideException,
+  decideLimitRequest,
+  holdAccount,
+  linkCreditNote,
+  openDispute,
+  proposeBlock,
+  rateCustomer,
+  recordContact,
+  recordPromise,
+  referAccount,
+  releaseBlock,
+ track-a-finance
+
+  runRevaluation,
+  reverseRevaluation,
+ main
+  requestException,
+  resolveDisputeLine,
+  runCreditCheck,
+  setDisputeState,
+  submitLimitRequest,
+  withdrawLimitRequest,
   acceptCheck,
   activateAsset,
   activateGuarantee,
@@ -48,6 +78,8 @@ export type ActionResult = { ok: true; data?: unknown } | { ok: false; code: str
 // Every write on these screens is a command (CLAUDE.md rule 4). Only the commands listed here can be called, and they
 // run in the company the person is working in, with their own rights.
 const COMMANDS = {
+  runRevaluation,
+  reverseRevaluation,
   recordPayment,
   allocatePayment,
   reversePayment,
@@ -85,6 +117,31 @@ const COMMANDS = {
   transferAsset,
   saveStatementDefinition,
   issuePack,
+  runCreditCheck,
+  requestException,
+  decideException,
+  cancelException,
+  submitLimitRequest,
+  withdrawLimitRequest,
+  decideLimitRequest,
+  confirmBlock,
+  releaseBlock,
+  rateCustomer,
+  assignCollector,
+  holdAccount,
+  referAccount,
+  recordContact,
+  recordPromise,
+  cancelPromise,
+  completeAction,
+  openDispute,
+  proposeBlock,
+  addDisputeLine,
+  setDisputeState,
+  resolveDisputeLine,
+  linkCreditNote,
+  closeDispute,
+  addDisputeMessage,
 } as const;
 export type FinanceCommand = keyof typeof COMMANDS;
 
@@ -121,6 +178,12 @@ export async function financeAction(
     '/close',
     '/finance',
     '/statements',
+    '/credit',
+    '/collections',
+ track-a-finance
+
+    '/revaluation',
+ main
   ]) {
     revalidatePath(p, 'layout');
   }

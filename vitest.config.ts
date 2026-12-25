@@ -9,6 +9,6 @@ export default defineConfig({
       'core/**/src/**/*.test.ts',
       'modules/**/src/**/*.test.ts',
     ],
-    exclude: ['**/node_modules/**', '**/.next/**', '**/*.db.test.ts'],
+    exclude: ['**/node_modules/**', '**/.next/**', '**/*.db.test.ts', '**/*.print.test.ts'],
   },
 });

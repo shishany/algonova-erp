@@ -1,10 +1,19 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
+ track-b-people
   Briefcase,
   IdCard,
   UserCog,
   FileClock,
+
+ track-a-finance
+
+  ArrowLeftRight,
+ main
+  Gavel,
+  Scale,
+ main
   CalendarCheck,
   CheckSquare,
   ClipboardList,
@@ -22,6 +31,8 @@ import {
   Layers,
   Link2,
   Landmark,
+  Palette,
+  Printer,
   LayoutDashboard,
   ListChecks,
   ReceiptText,
@@ -198,6 +209,30 @@ export const MODULES: Module[] = [
             permissions: ['ap.claim.view'],
           },
           {
+            id: 'credit',
+            labelKey: 'credit',
+            href: '/credit',
+            icon: Scale,
+            permissions: ['credit.check.view'],
+          },
+          {
+            id: 'collections',
+            labelKey: 'collections',
+            href: '/collections',
+            icon: Gavel,
+            permissions: ['collections.account.view'],
+          },
+          {
+ track-a-finance
+
+            id: 'revaluation',
+            labelKey: 'revaluation',
+            href: '/revaluation',
+            icon: ArrowLeftRight,
+            permissions: ['ledger.revaluation.view'],
+          },
+          {
+ main
             id: 'budgets',
             labelKey: 'budgets',
             href: '/budgets',
@@ -258,6 +293,7 @@ export const MODULES: Module[] = [
     ],
   },
   {
+ track-b-people
     id: 'people',
     labelKey: 'people',
     icon: Users,
@@ -300,6 +336,29 @@ export const MODULES: Module[] = [
             href: '/positions',
             icon: Briefcase,
             permissions: ['hr.position.view'],
+
+    id: 'reporting',
+    labelKey: 'reporting',
+    icon: Printer,
+    sections: [
+      {
+        id: 'reporting',
+        labelKey: 'reporting',
+        screens: [
+          {
+            id: 'print-templates',
+            labelKey: 'printTemplates',
+            href: '/reporting/templates',
+            icon: Printer,
+            permissions: ['reporting.template.view'],
+          },
+          {
+            id: 'brand-profiles',
+            labelKey: 'brandProfiles',
+            href: '/reporting/brand',
+            icon: Palette,
+            permissions: ['reporting.brand_profile.view'],
+ main
           },
         ],
       },
