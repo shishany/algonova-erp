@@ -68,6 +68,11 @@ export interface CommandRequest {
   idempotencyKey: string;
   channel?: Channel;
   requestId?: string;
+  /**
+   * Runs everything (validation, permission, handler, numbering draws) and then rolls the whole transaction back, so a dry
+   * run proves what a command would do and writes nothing, not even a log row (data-import.md §4.7 rule 2).
+   */
+  dryRun?: boolean;
 }
 
 export type CommandResult<O> =
@@ -75,6 +80,13 @@ export type CommandResult<O> =
   | { ok: false; code: CommandError['code']; message: string; details?: unknown };
 
 const IDENT = /^[a-z_]+\.[a-z_]+$/;
+
+/** Thrown after a dry run's handler succeeded, to roll the transaction back and carry the result out. */
+class DryRunRollback extends Error {
+  constructor(readonly data: unknown) {
+    super('dry run');
+  }
+}
 
 function first<T>(rows: T[]): T {
   const row = rows[0];
@@ -139,6 +151,7 @@ export async function executeCommand<I, O>(
       if (!first(allowed.rows).ok) throw new CommandError('forbidden', `Missing permission ${permission}`);
 
       const data = await command.handler(makeContext(client, request, commandLogId), parsed.data);
+      if (request.dryRun) throw new DryRunRollback(data);
       await client.query('select audit.complete_idempotency($1, $2, $3)', [
         request.companyId,
         request.idempotencyKey,
@@ -148,6 +161,8 @@ export async function executeCommand<I, O>(
       return { ok: true as const, data, replayed: false, commandLogId };
     });
   } catch (error) {
+    if (error instanceof DryRunRollback)
+      return { ok: true, data: error.data as O, replayed: false, commandLogId: null };
     // The transaction rolled back, including its own log entry. A new one records why the command did not run.
     const failure = toCommandError(error);
     await recordRejection(pool, command.name, request, channel, payloadHash, failure);

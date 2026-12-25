@@ -61,6 +61,10 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
+
+  // Data import (migration 20261229100000): staged jobs, rows, errors and links share one object.
+  { module: 'integration', object: 'import_job', en: 'data import jobs', ar: 'مهام استيراد البيانات' },
+
   // API gateway (migration 20261229110000): clients and their keys share one object.
   { module: 'integration', object: 'api_client', en: 'API clients and keys', ar: 'عملاء الواجهة ومفاتيحها' },
 
@@ -224,6 +228,17 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'audit.log.view', nameEn: 'View the audit log', nameAr: 'عرض سجل التدقيق' },
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
+  { key: 'masterdata.party.import', nameEn: 'Import parties', nameAr: 'استيراد الأطراف' },
+  {
+    key: 'masterdata.product.import',
+    nameEn: 'Import products and services',
+    nameAr: 'استيراد المنتجات والخدمات',
+  },
+  {
+    key: 'integration.opening.load',
+    nameEn: 'Load opening balances',
+    nameAr: 'تحميل الأرصدة الافتتاحية',
+  },
   { key: 'integration.connection.go_live', nameEn: 'Set a connection live', nameAr: 'تشغيل الاتصال الفعلي' },
   {
     key: 'integration.connection.approve_live',
