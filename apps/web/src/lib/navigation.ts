@@ -1,7 +1,6 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
-
   ArrowLeftRight,
   Gavel,
   Scale,
@@ -214,7 +213,6 @@ export const MODULES: Module[] = [
             permissions: ['collections.account.view'],
           },
           {
-
             id: 'revaluation',
             labelKey: 'revaluation',
             href: '/revaluation',

@@ -1535,7 +1535,6 @@
     "rootCause": "Root cause",
     "changeNote": "What will change",
     "changeNoteHint": "Optional. For example a corrected price list."
-
   },
   "revaluation": {
     "title": "Currency revaluation",
