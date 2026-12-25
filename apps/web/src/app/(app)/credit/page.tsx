@@ -1,0 +1,11 @@
+import { loadCreditMonitor } from '../../../lib/credit-screens';
+import { getCurrentCompany, requireSession } from '../../../lib/session';
+import { CreditView } from './credit-view';
+
+export default async function Page() {
+  const session = await requireSession();
+  const { current } = await getCurrentCompany(session);
+  if (!current) return null;
+  const data = await loadCreditMonitor(session.actor, current.id).catch(() => null);
+  return <CreditView data={data} />;
+}
