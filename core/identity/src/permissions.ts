@@ -61,6 +61,9 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
+  // Integration hub (migration 20261229120000).
+  { module: 'integration', object: 'connection', en: 'connections', ar: 'الاتصالات' },
+  { module: 'integration', object: 'provider_approval', en: 'provider approvals', ar: 'موافقات المزودين' },
   { module: 'crm', object: 'lead', en: 'leads', ar: 'العملاء المحتملون' },
   { module: 'crm', object: 'deal', en: 'deals', ar: 'الصفقات' },
   { module: 'crm', object: 'activity', en: 'activities', ar: 'الأنشطة' },
@@ -218,6 +221,12 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'audit.log.view', nameEn: 'View the audit log', nameAr: 'عرض سجل التدقيق' },
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
+  { key: 'integration.connection.go_live', nameEn: 'Set a connection live', nameAr: 'تشغيل الاتصال الفعلي' },
+  {
+    key: 'integration.connection.approve_live',
+    nameEn: 'Second approval to set a connection live',
+    nameAr: 'الموافقة الثانية على التشغيل الفعلي',
+  },
   { key: 'workflow.definition.publish', nameEn: 'Publish workflows', nameAr: 'نشر مسارات العمل' },
   {
     key: 'workflow.instance.administer',
