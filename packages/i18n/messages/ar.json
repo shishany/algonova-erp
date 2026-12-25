@@ -96,24 +96,11 @@
       "assets": "الأصول الثابتة",
       "statements": "القوائم المالية",
       "close": "الإقفال الشهري",
- track-a-finance
-track-a-finance
-      "credit": "الائتمان",
-      "collections": "التحصيل"
-
-      "printTemplates": "قوالب الطباعة",
-      "brandProfiles": "الهويات البصرية"
-main
-
- track-a-revaluation
       "credit": "الائتمان",
       "collections": "التحصيل",
-      "revaluation": "إعادة التقييم"
-
+      "revaluation": "إعادة التقييم",
       "printTemplates": "قوالب الطباعة",
       "brandProfiles": "الهويات البصرية"
- main
- main
     },
     "companyNames": {
       "sa": "Algonova — السعودية",
@@ -1224,11 +1211,7 @@ main
     "packPrint": "طباعة",
     "packHistory": "الحزم الصادرة"
   },
- track-a-finance
- track-a-finance
 
- track-a-revaluation
- main
   "creditScreens": {
     "creditTitle": "المركز الائتماني",
     "creditText": "حد كل عميل، وما عليه مقابله، وهل الفاتورة القادمة مسموحة.",
@@ -1552,7 +1535,6 @@ main
     "rootCause": "السبب الجذري",
     "changeNote": "ما الذي سيتغير",
     "changeNoteHint": "اختياري. مثل تصحيح قائمة الأسعار."
- track-a-finance
 
   },
   "revaluation": {
@@ -1586,8 +1568,7 @@ main
     "notAllowedText": "اطلب من مسؤول النظام صلاحية عرض إعادة تقييم العملات.",
     "rateMonthEnd": "نهاية الشهر",
     "rateDaily": "يومي"
- main
-
+  },
   "reporting": {
     "title": "قوالب الطباعة",
     "description": "انسخ قالباً جاهزاً، وعدّله في المصمم، وافحصه ثم انشره. المستند الذي طُبع سابقاً يحتفظ بالنسخة التي طُبع بها.",
@@ -1844,6 +1825,5 @@ main
       },
       "codeHint": "أحرف إنجليزية صغيرة وأرقام وشرطة سفلية."
     }
- main
   }
 }
