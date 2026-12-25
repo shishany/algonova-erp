@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:db": "vitest run --config vitest.db.config.ts",
+    "test:print": "vitest run --config vitest.print.config.ts",
     "db:start": "supabase start -x edge-runtime,logflare,vector,imgproxy,storage-api,realtime,studio,mailpit,postgres-meta,supavisor",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --yes",

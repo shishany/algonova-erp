@@ -57,7 +57,8 @@
       "service": "Service",
       "platform": "Platform",
       "organisation": "Organisation",
-      "work": "My work"
+      "work": "My work",
+      "reporting": "Reports and printing"
     },
     "items": {
       "dashboard": "Dashboard",
@@ -95,9 +96,14 @@
       "assets": "Fixed assets",
       "statements": "Financial statements",
       "close": "Month-end close",
+ track-a-revaluation
       "credit": "Credit",
       "collections": "Collections",
       "revaluation": "Revaluation"
+
+      "printTemplates": "Print templates",
+      "brandProfiles": "Brand profiles"
+ main
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",
@@ -539,6 +545,7 @@
   },
   "objects": {
     "breadcrumb": "Breadcrumb",
+    "print": "Print",
     "done": "Done",
     "nothingHere": "Nothing here yet.",
     "listText": "Open a record to see its details and what is linked to it.",
@@ -1207,6 +1214,7 @@
     "packPrint": "Print",
     "packHistory": "Issued packs"
   },
+ track-a-revaluation
   "creditScreens": {
     "creditTitle": "Credit position",
     "creditText": "Every customer's limit, what they owe against it, and whether the next invoice is cleared.",
@@ -1562,5 +1570,263 @@
     "notAllowedText": "Ask your administrator for the right to see currency revaluations.",
     "rateMonthEnd": "month-end",
     "rateDaily": "daily"
+
+  "reporting": {
+    "title": "Print templates",
+    "description": "Copy a delivered template, change it in the designer, check it and publish it. A document that was already printed keeps the version it used.",
+    "delivered": "Delivered templates",
+    "deliveredText": "Delivered by Algonova. They cannot be edited; copy one to change it.",
+    "company": "Your templates",
+    "companyEmpty": "No template of your own yet. Copy a delivered one to start.",
+    "colKey": "Template",
+    "colType": "Document type",
+    "colVersion": "Version",
+    "colStatus": "Status",
+    "colInForce": "In force",
+    "colTitle": "Title",
+    "colActions": "Actions",
+    "current": "Current",
+    "earlier": "Earlier version",
+    "open": "Open",
+    "copy": "Copy",
+    "copyTitle": "Copy a delivered template",
+    "copyText": "The copy is a draft of your own. Nothing changes for printing until it is published.",
+    "code": "Code",
+    "codeHint": "Lower-case letters, digits and underscores, starting with a letter.",
+    "copied": "Template copied",
+    "titleEn": "Title (English)",
+    "titleAr": "Title (Arabic)",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Waiting for approval",
+      "published": "Published"
+    },
+    "inactive": "Stopped",
+    "notInForce": "Not yet",
+    "brandProfiles": "Brand profiles",
+    "docTypes": {
+      "invoice": "Tax invoice",
+      "credit_note": "Credit note",
+      "receipt": "Receipt",
+      "statement": "Statement of account"
+    },
+    "designer": {
+      "back": "All templates",
+      "copiedFrom": "Copied from {from}",
+      "versionLabel": "Version {n}",
+      "saved": "Draft saved",
+      "saveDraft": "Save draft",
+      "submit": "Submit for approval",
+      "submitTitle": "Submit for approval",
+      "submitText": "The checks run first. The approver sees what changed and the old and new pages.",
+      "effectiveFrom": "In force from",
+      "effectiveHint": "The first day this version prints. Documents posted earlier keep the version they used.",
+      "submitted": "Submitted for approval",
+      "publish": "Publish",
+      "published": "Published",
+      "returnBack": "Return to draft",
+      "returnNote": "Note to the designer",
+      "returned": "Returned to draft",
+      "newDraft": "This version is published and cannot change. Saving starts a new draft.",
+      "waiting": "This version is waiting for approval. Return it to draft to edit it.",
+      "reviewNote": "Reviewer note: {note}",
+      "pageSetup": "Page",
+      "size": "Paper",
+      "orientation": "Orientation",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "margin": "Margin (mm)",
+      "footerEn": "Footer (English)",
+      "footerAr": "Footer (Arabic)",
+      "title": "Template title",
+      "brand": "Brand profile",
+      "noBrand": "No profile (Algonova)",
+      "blocks": "Blocks",
+      "addBlock": "Add a block",
+      "addInside": "Add inside",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove",
+      "edit": "Edit",
+      "editing": "Editing the selected block",
+      "selectBlock": "Select a block to edit it.",
+      "noBlocks": "No blocks yet.",
+      "blockTypes": {
+        "text": "Text",
+        "field": "Field",
+        "table": "Table",
+        "image": "Image",
+        "brand": "Brand text",
+        "group": "Group",
+        "condition": "Condition",
+        "page_break": "Page break",
+        "page": "Page"
+      },
+      "fields": "Contract fields",
+      "fieldsText": "Fields this document type offers. A mark shows what the law requires on the page.",
+      "requiredByLaw": "Required by law",
+      "placed": "Placed",
+      "notPlaced": "Not placed",
+      "checks": "Checks",
+      "checksOk": "All checks pass. The template can be submitted.",
+      "checksFail": "{count} to fix before it can be submitted",
+      "issue": {
+        "invalid_model": "The template is not valid: {message}",
+        "unknown_field": "{field} is not a field of this document ({block})",
+        "missing_required": "{field} is required by law and is not on the page",
+        "contract_version": "The template was built for another version of this document",
+        "forbidden_content": "A colour value, outside address or script is not allowed",
+        "test_render": "A test print failed: {message}"
+      },
+      "preview": "Preview",
+      "previewText": "Drawn from sample data after the last save. English reads left to right, Arabic right to left.",
+      "previewEn": "English",
+      "previewAr": "Arabic",
+      "previewBoth": "Both",
+      "history": "Versions",
+      "changes": "What changed",
+      "noChanges": "No block changed.",
+      "against": "Compared with {what}",
+      "againstDelivered": "the delivered original",
+      "visual": "Old page, new page and difference",
+      "oldPage": "Old",
+      "newPage": "New",
+      "difference": "Difference (marked red)",
+      "changeKinds": {
+        "added": "added",
+        "removed": "removed",
+        "changed": "changed"
+      },
+      "secondApprover": "A second person who may publish templates must approve this version.",
+      "stop": "Stop using this template",
+      "stopped": "Template stopped",
+      "use": "Use again",
+      "props": {
+        "text": "Text (English)",
+        "textAr": "Text (Arabic)",
+        "style": "Style",
+        "colour": "Colour",
+        "align": "Align",
+        "field": "Field",
+        "format": "Format",
+        "labelEn": "Label (English)",
+        "labelAr": "Label (Arabic)",
+        "source": "List",
+        "columns": "Columns",
+        "columnField": "Column field",
+        "addColumn": "Add a column",
+        "asset": "Image",
+        "width": "Width (mm)",
+        "part": "Part",
+        "layout": "Layout",
+        "fill": "Fill",
+        "cols": "Columns",
+        "op": "Condition",
+        "value": "Value",
+        "language": "Only in",
+        "anyLanguage": "Both languages",
+        "none": "None"
+      },
+      "styles": {
+        "title": "Title",
+        "heading": "Heading",
+        "body": "Body",
+        "muted": "Muted",
+        "strong": "Strong",
+        "small": "Small"
+      },
+      "colours": {
+        "ink": "Text",
+        "ink-muted": "Muted text",
+        "primary": "Ocean",
+        "navy": "Navy",
+        "accent": "Gold"
+      },
+      "aligns": {
+        "start": "Start",
+        "center": "Centre",
+        "end": "End"
+      },
+      "formats": {
+        "text": "Text",
+        "bilingual": "Both languages",
+        "money": "Amount",
+        "amount": "Amount in words",
+        "date": "Date",
+        "quantity": "Quantity",
+        "percent": "Percent"
+      },
+      "assets": {
+        "logo": "Logo",
+        "logo_white": "White logo",
+        "mark": "Mark",
+        "stamp": "Stamp",
+        "signature": "Signature"
+      },
+      "parts": {
+        "legal": "Legal block",
+        "bank": "Bank details"
+      },
+      "layouts": {
+        "columns": "Columns",
+        "stack": "Stacked",
+        "box": "Box"
+      },
+      "fills": {
+        "none": "None",
+        "soft": "Soft",
+        "box": "Box"
+      },
+      "ops": {
+        "exists": "has a value",
+        "equals": "equals",
+        "not_equals": "does not equal"
+      }
+    },
+    "brand": {
+      "title": "Brand profiles",
+      "description": "The logo, legal block, bank details, footer and colours your printed documents carry. A published template keeps the profile it was published with.",
+      "add": "Add a profile",
+      "edit": "Edit",
+      "empty": "No brand profile yet. Documents print with the Algonova look.",
+      "code": "Code",
+      "nameEn": "Name (English)",
+      "nameAr": "Name (Arabic)",
+      "accent": "Accent colour",
+      "text": "Text colour",
+      "footerEn": "Footer (English)",
+      "footerAr": "Footer (Arabic)",
+      "legal": "Legal block",
+      "bank": "Bank details",
+      "lineEn": "English",
+      "lineAr": "Arabic",
+      "addLine": "Add a line",
+      "removeLine": "Remove line",
+      "images": "Images",
+      "imagesText": "PNG or JPEG, up to 500 KB. A new upload replaces the image for new publications only.",
+      "upload": "Upload",
+      "uploaded": "Image uploaded",
+      "current": "Current image",
+      "none": "No image",
+      "saved": "Profile saved",
+      "stop": "Stop using",
+      "use": "Use again",
+      "tokens": {
+        "ink": "Text",
+        "ink-muted": "Muted text",
+        "primary": "Ocean",
+        "navy": "Navy",
+        "accent": "Gold"
+      },
+      "assets": {
+        "logo": "Logo",
+        "logo_white": "White logo",
+        "mark": "Mark",
+        "stamp": "Stamp",
+        "signature": "Signature"
+      },
+      "codeHint": "Lower-case letters, digits and underscores."
+    }
+ main
   }
 }

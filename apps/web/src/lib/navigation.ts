@@ -21,6 +21,8 @@ import {
   Layers,
   Link2,
   Landmark,
+  Palette,
+  Printer,
   LayoutDashboard,
   ListChecks,
   ReceiptText,
@@ -272,6 +274,33 @@ export const MODULES: Module[] = [
             href: '/consolidation/partners',
             icon: FileCheck2,
             permissions: ['consol.partner_account.view'],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'reporting',
+    labelKey: 'reporting',
+    icon: Printer,
+    sections: [
+      {
+        id: 'reporting',
+        labelKey: 'reporting',
+        screens: [
+          {
+            id: 'print-templates',
+            labelKey: 'printTemplates',
+            href: '/reporting/templates',
+            icon: Printer,
+            permissions: ['reporting.template.view'],
+          },
+          {
+            id: 'brand-profiles',
+            labelKey: 'brandProfiles',
+            href: '/reporting/brand',
+            icon: Palette,
+            permissions: ['reporting.brand_profile.view'],
           },
         ],
       },

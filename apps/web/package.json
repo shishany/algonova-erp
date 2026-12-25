@@ -21,6 +21,7 @@
     "@algonova/notify": "workspace:*",
     "@algonova/numbering": "workspace:*",
     "@algonova/operations": "workspace:*",
+    "@algonova/reporting": "workspace:*",
     "@algonova/sample-purchasing": "workspace:*",
     "@algonova/ui": "workspace:*",
     "@algonova/workflow": "workspace:*",
