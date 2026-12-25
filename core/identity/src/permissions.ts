@@ -61,8 +61,19 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
+ track-d-engine
   // Data import (migration 20261229100000): staged jobs, rows, errors and links share one object.
   { module: 'integration', object: 'import_job', en: 'data import jobs', ar: 'مهام استيراد البيانات' },
+
+ track-d-gateway
+  // API gateway (migration 20261229110000): clients and their keys share one object.
+  { module: 'integration', object: 'api_client', en: 'API clients and keys', ar: 'عملاء الواجهة ومفاتيحها' },
+
+  // Integration hub (migration 20261229120000).
+  { module: 'integration', object: 'connection', en: 'connections', ar: 'الاتصالات' },
+  { module: 'integration', object: 'provider_approval', en: 'provider approvals', ar: 'موافقات المزودين' },
+ main
+ main
   { module: 'crm', object: 'lead', en: 'leads', ar: 'العملاء المحتملون' },
   { module: 'crm', object: 'deal', en: 'deals', ar: 'الصفقات' },
   { module: 'crm', object: 'activity', en: 'activities', ar: 'الأنشطة' },
@@ -153,6 +164,14 @@ const objects = [
   },
   { module: 'budget', object: 'exception', en: 'budget exceptions', ar: 'استثناءات الموازنة' },
   { module: 'assets', object: 'category', en: 'asset categories', ar: 'فئات الأصول' },
+  // Report and print service (migration 20261230100000).
+  { module: 'reporting', object: 'stored_file', en: 'stored documents', ar: 'المستندات المحفوظة' },
+  { module: 'reporting', object: 'snapshot', en: 'document snapshots', ar: 'لقطات المستندات' },
+  { module: 'reporting', object: 'print_log', en: 'the print log', ar: 'سجل الطباعة' },
+  // Report and print designer, slice b (migration 20261231100000).
+  { module: 'reporting', object: 'template', en: 'print templates', ar: 'قوالب الطباعة' },
+  { module: 'reporting', object: 'brand_profile', en: 'brand profiles', ar: 'الهويات البصرية' },
+  { module: 'reporting', object: 'brand_asset', en: 'brand images', ar: 'صور الهوية البصرية' },
   { module: 'assets', object: 'asset', en: 'fixed assets', ar: 'الأصول الثابتة' },
   { module: 'assets', object: 'depreciation', en: 'depreciation runs', ar: 'تشغيلات الإهلاك' },
   { module: 'assets', object: 'revaluation', en: 'asset revaluations', ar: 'إعادة تقييم الأصول' },
@@ -167,6 +186,30 @@ const objects = [
   { module: 'statements', object: 'signoff', en: 'close sign-offs', ar: 'اعتمادات الإقفال' },
   { module: 'statements', object: 'pack', en: 'statement packs', ar: 'حزم القوائم' },
   { module: 'statements', object: 'scope', en: 'business line scopes', ar: 'نطاقات خطوط الأعمال' },
+
+  // People: employees and contracts (migration 20261230100000).
+  { module: 'hr', object: 'employee', en: 'employees', ar: 'الموظفين' },
+  { module: 'hr', object: 'assignment', en: 'assignments', ar: 'التكليفات الوظيفية' },
+  { module: 'hr', object: 'position', en: 'positions', ar: 'الوظائف' },
+  { module: 'hr', object: 'grade', en: 'grades', ar: 'الدرجات' },
+  { module: 'hr', object: 'contract', en: 'contracts', ar: 'العقود' },
+  { module: 'hr', object: 'document', en: 'employee documents', ar: 'وثائق الموظفين' },
+  { module: 'hr', object: 'setting', en: 'HR settings', ar: 'إعدادات الموارد البشرية' },
+
+  // Credit management and collections (migrations 20261229100000 and 20261229100100).
+  { module: 'credit', object: 'config', en: 'credit configuration', ar: 'إعدادات الائتمان' },
+  { module: 'credit', object: 'check', en: 'credit checks', ar: 'الفحوصات الائتمانية' },
+  { module: 'credit', object: 'limit_request', en: 'limit requests', ar: 'طلبات الحد الائتماني' },
+  { module: 'credit', object: 'exception', en: 'credit exceptions', ar: 'الاستثناءات الائتمانية' },
+  { module: 'credit', object: 'block', en: 'credit blocks', ar: 'الإيقافات الائتمانية' },
+  { module: 'credit', object: 'cover', en: 'credit cover', ar: 'الضمانات الائتمانية' },
+  { module: 'credit', object: 'rating', en: 'risk ratings', ar: 'تصنيفات المخاطر' },
+  { module: 'collections', object: 'config', en: 'collections configuration', ar: 'إعدادات التحصيل' },
+  { module: 'collections', object: 'account', en: 'collection accounts', ar: 'حسابات التحصيل' },
+  { module: 'collections', object: 'contact', en: 'collection contacts', ar: 'تواصل التحصيل' },
+  { module: 'collections', object: 'reminder', en: 'reminders', ar: 'التذكيرات' },
+  { module: 'collections', object: 'promise', en: 'promises to pay', ar: 'وعود السداد' },
+  { module: 'collections', object: 'dispute', en: 'dispute cases', ar: 'حالات النزاع' },
 ] as const;
 
 const actions = [
@@ -188,6 +231,7 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'audit.log.view', nameEn: 'View the audit log', nameAr: 'عرض سجل التدقيق' },
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
+ track-d-engine
   { key: 'masterdata.party.import', nameEn: 'Import parties', nameAr: 'استيراد الأطراف' },
   {
     key: 'masterdata.product.import',
@@ -198,6 +242,13 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     key: 'integration.opening.load',
     nameEn: 'Load opening balances',
     nameAr: 'تحميل الأرصدة الافتتاحية',
+
+  { key: 'integration.connection.go_live', nameEn: 'Set a connection live', nameAr: 'تشغيل الاتصال الفعلي' },
+  {
+    key: 'integration.connection.approve_live',
+    nameEn: 'Second approval to set a connection live',
+    nameAr: 'الموافقة الثانية على التشغيل الفعلي',
+ main
   },
   { key: 'workflow.definition.publish', nameEn: 'Publish workflows', nameAr: 'نشر مسارات العمل' },
   {
@@ -372,6 +423,90 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد منطقة الأصول',
   },
   { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
+
+  {
+    key: 'hr.employee.view_identity',
+    nameEn: 'View employee identity numbers',
+    nameAr: 'عرض أرقام هوية الموظفين',
+    sensitive: true,
+  },
+  { key: 'hr.employee.view_own', nameEn: 'View own employee record', nameAr: 'عرض سجلي الوظيفي' },
+  {
+    key: 'hr.employee.view_team',
+    nameEn: 'View the reduced card of the team',
+    nameAr: 'عرض البطاقة المختصرة للفريق',
+  },
+  { key: 'hr.employee.approve', nameEn: 'Approve employee activation', nameAr: 'اعتماد تفعيل الموظفين' },
+  { key: 'hr.contract.approve', nameEn: 'Approve contract changes', nameAr: 'اعتماد تعديلات العقود' },
+  { key: 'hr.salary.view', nameEn: 'View employee pay', nameAr: 'عرض أجور الموظفين', sensitive: true },
+  {
+    key: 'hr.health.view',
+    nameEn: 'View health-restricted attachments',
+    nameAr: 'عرض المرفقات الصحية المقيدة',
+    sensitive: true,
+  },
+  {
+    key: 'hr.access_log.view',
+    nameEn: 'View the access log of sensitive HR data',
+    nameAr: 'عرض سجل الاطلاع على بيانات الموارد البشرية الحساسة',
+  },
+
+  {
+    key: 'credit.limit_request.approve',
+    nameEn: 'Approve limit requests',
+    nameAr: 'اعتماد طلبات الحد الائتماني',
+  },
+  {
+    key: 'credit.exception.approve',
+    nameEn: 'Approve credit exceptions',
+    nameAr: 'اعتماد الاستثناءات الائتمانية',
+  },
+  {
+    key: 'credit.exception.approve_standing',
+    nameEn: 'Approve standing credit exceptions',
+    nameAr: 'اعتماد الاستثناءات الائتمانية الدائمة',
+  },
+  {
+    key: 'credit.block.confirm',
+    nameEn: 'Confirm credit block proposals',
+    nameAr: 'تأكيد مقترحات الإيقاف الائتماني',
+  },
+  { key: 'credit.block.release', nameEn: 'Release credit blocks', nameAr: 'رفع الإيقاف الائتماني' },
+  { key: 'collections.account.reassign', nameEn: 'Reassign collectors', nameAr: 'إعادة تعيين المحصلين' },
+  {
+    key: 'collections.promise.approve_far',
+    nameEn: 'Approve promises beyond the dated limit',
+    nameAr: 'اعتماد وعود تتجاوز الحد المحدد',
+  },
+  {
+    key: 'collections.step.run',
+    nameEn: 'Run collection steps and checks',
+    nameAr: 'تشغيل خطوات التحصيل والفحوصات',
+  },
+  // Multi-currency revaluation (migration 20261231110000).
+  { key: 'ledger.revaluation.view', nameEn: 'View currency revaluations', nameAr: 'عرض إعادة تقييم العملات' },
+  {
+    key: 'ledger.revaluation.create',
+    nameEn: 'Run and reverse currency revaluations',
+    nameAr: 'تشغيل وعكس إعادة تقييم العملات',
+  },
+  {
+    key: 'ledger.revaluation.edit',
+    nameEn: 'Mark currency revaluations as reversed',
+    nameAr: 'تعليم إعادة تقييم العملات كمعكوسة',
+  },
+  // Printing (migration 20261230100000): who may print which finance document, through the one print path.
+  {
+    key: 'ar.invoice.print',
+    nameEn: 'Print invoices and credit notes',
+    nameAr: 'طباعة الفواتير وإشعارات الدائن',
+  },
+  { key: 'ar.receipt.print', nameEn: 'Print receipts', nameAr: 'طباعة سندات القبض' },
+  { key: 'ar.statement.print', nameEn: 'Print statements of account', nameAr: 'طباعة كشوف الحساب' },
+  { key: 'ap.payment.print', nameEn: 'Print payment vouchers', nameAr: 'طباعة سندات الصرف' },
+  // Designing and publishing print templates (migration 20261231100000).
+  { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
+  { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

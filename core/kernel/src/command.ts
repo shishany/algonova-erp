@@ -31,6 +31,19 @@ export interface CommandContext {
   emit: (event: string, payload?: Record<string, unknown>) => Promise<void>;
 }
 
+/**
+ * How a module offers a command to the outside (api-and-webhooks.md §4.2). A command without this is `internal`: nothing is
+ * reachable from the API until the module that owns the command says so here.
+ */
+export interface ApiExposure {
+  /** `api` is for keys and sessions; `api_agent` also gives the command to agents as a tool. */
+  exposure: 'api' | 'api_agent';
+  summaryEn: string;
+  summaryAr: string;
+  /** What a call spends from the rate bucket: a command 2 by default, an export or render 20. */
+  cost?: number;
+}
+
 export interface CommandDefinition<I, O> {
   /** Unique, `module.object.verb`, e.g. `core.branch.create`. */
   name: string;
@@ -38,6 +51,8 @@ export interface CommandDefinition<I, O> {
   permission: string | ((input: I) => string);
   schema: ZodType<I>;
   handler: (ctx: CommandContext, input: I) => Promise<O>;
+  /** Absent means internal: closed by default. */
+  api?: ApiExposure;
 }
 
 /** Every write is a command: validated, permission-checked, idempotent and audited (CLAUDE.md rule 4). */

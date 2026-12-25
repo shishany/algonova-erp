@@ -44,10 +44,19 @@ catalogue's phase column is the target *group*, not always the build order; this
 
 - ✅ Studio, workflow engine, numbering, notifications, attachments/notes/comments, scheduler,
   global search, approvals inbox — phase-03 (`docs/progress/phase-03.md`).
+ track-d-engine
 - 🔨 #12 Data import and migration — **first slice built** (track D: staging with 90-day retention and purge, skip-unchanged by hash, parties and products, opening balances as one entry per company, currency and date; `docs/progress/track-d-engine.md`); migration projects, subledger open documents, undo, source profiles and the Upload screen still ⬜ (the generic version; the Tracker-specific importer in phase-04
   does not count as this). ⬜ #13 Report and print designer. ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
+
+- ⬜ #12 Data import and migration (the generic version; the Tracker-specific importer in phase-04
+ track-d-gateway
+  does not count as this). ⬜ #13 Report and print designer. 🔨 #14 API, webhooks and SDK — **gate first slice built** (track D: keys, exposure and the human-only list, scope, rate by cost, idempotency, access log, training-company flag, generated description, client core; `docs/progress/track-d-api-gateway.md`); webhooks, operations, batch calls, the typed generated SDK and OAuth still ⬜ (`@algonova/kernel`
+
+  does not count as this). 🟡 #13 Report and print designer (print service and designer slice b built, PRs on `track-c-reporting`; letters, batches, report layer, payment voucher, repeating header and QR remain). ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
+ main
+ main
   already gives every command a programmatic entry point; this is the external-facing layer: keys,
-  webhooks, a published SDK). ⬜ #15 Integration hub.
+  webhooks, a published SDK). 🔨 #15 Integration hub — **first slice built** (track D: connector contract, catalogue, connections that start in simulator mode, provider approval as data, credential references with expiry stages, run log, health; `docs/progress/track-d-integration-hub.md`); the bank statement file connector, outbound queue, sync and channels still ⬜.
 - ✅ **Specified** (docs/design/core/data-import.md, report-designer.md, api-and-webhooks.md, integration-hub.md; owner decisions taken, ADR-0014). Not yet built: build each when a build needs it (the print service before the first finance document must print; import and the bank statement file connector for the finance parallel run).
 
 ## Phase 3 — Algonova operations 🔨
@@ -93,13 +102,10 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   ⬜ counts at close, the dated receipt limit, own-claims scoping, workflow-engine approval, corporate cards,
   and the +10% recharge rule (reuse the one already used by Requests and Jobs — do not duplicate; the
   bill-line `for_client` link for payables' own recharge is also not yet built). 🔨 #35 Budgets and budget control and #36 Fixed assets are built at the database and command layer (part 10: versions, control inside the bill, exceptions, variance and drill; register, schedules, runs, revaluation, transfers, disposals, counts); ✅ their list and action screens (part 12: bills, payments, cheques, guarantees, custody, claims, budgets, assets; forms to create things, the budget grid and the asset pages are still ⬜), ⬜ workflow-engine approvals, upload, and registering an asset transfer as an intercompany pair.
-  ⬜ #37 Multi-currency revaluation (period-end unrealised gain/loss — `core.exchange_rate_lookup`
-  already exists; this is the revaluation run and its reversal, same pattern as consolidation's
-  translation but posting into the company's own ledger). 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
+  🔨 #37 Multi-currency revaluation is built (part 18: `ledger.revaluation.run` and `.reverse`, balance-based per account, currency and party for the receivable and payable control accounts and the bank-linked accounts, at the period-end rate, unrealised account 4920, reversed the next day, plus the Finance → Revaluation screen); ⬜ per-document revaluation, other monetary accounts, a scheduled run, the print. 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
   ⬜ the perimeter and settings page, mapping monitor, auto-accept, partner accounts in posting, investment/equity and margin eliminations (no acceptance check needs them).
   🔨 #39 Financial statements and close are built at the database and command layer (part 11: definitions as data, company and Group statements, trial balance, ledger report, indirect cash flow, close checklist with live checks, sign-off, soft close and close, the printable pack in both languages). ✅ the statements page, trial balance and close monitor (part 12), ⬜ the definition editor, ledger report, pack builder, notes and schedules in the pack, the close KPIs beyond progress, and the workflow-engine approvals. ⬜ #40 remainder: revenue
-  recognition schedules beyond the deferral posting already built. ⬜ #162 Credit management.
-  ⬜ #163 Collections and disputes. ⬜ #142 Saudi pack remainder: GOSI, Mudad/WPS, Qiwa, Muqeem (these
+  recognition schedules beyond the deferral posting already built. 🔨 #162 Credit management and #163 Collections and disputes: data layer and commands built (part 16, PR #48); ✅ screens built (part 17: credit position and exposure monitor, limit/exception/block worklists, collector worklist, account page, promises, dispute cases); ⬜ scorecard, reviews, write-off proposals, letters, KPIs. ⬜ #142 Saudi pack remainder: GOSI, Mudad/WPS, Qiwa, Muqeem (these
   need Phase 6 People's payroll to exist first — note the cross-phase dependency, do not try to
   build them here).
 - **Specifications already exist** for all of #25–40 (`docs/design/modules/general-ledger.md`,
@@ -135,7 +141,8 @@ no client has asked for manufacturing yet; do not build ahead of demand.)
 Catalogue #81 (fleet — catalogue puts it in "6 People", keep it here rather than moving it),
 #84–91, #94–95, #97, #168.
 
-- ✏️ #84 Employees and contracts is specified (`docs/design/modules/employees-and-contracts.md`, D8, reviewed, ADR-0013). Everything else in this phase has no specification yet.
+- 🔨 #84 Employees and contracts: specified (`docs/design/modules/employees-and-contracts.md`, D8, ADR-0013) and built in two parts: part 1 the `hr` schema, commands and 12 database tests; part 2 the screens (overview, employees, hire, card, contract changes, documents, positions and grades), `docs/progress/phase-06.md`. Still ⬜ in #84: dependents/contacts/qualifications, organisation chart, prints, reminder job, workflow approvals, team names-only view. Everything else in this phase has no specification yet.
+- ✍️ #86 Onboarding and offboarding: specified (`docs/design/modules/onboarding-and-offboarding.md`, D9), owner decisions pending.
 - **Next documentation session:** onboarding/offboarding (#86) is next; employees and contracts (#84) came first — nearly everything else in
   this phase links to it. Then onboarding/offboarding (#86), attendance/timesheets (#87, note the
   overlap with Projects' own timesheets #101 — one timesheet record, two consumers, write this down
