@@ -44,21 +44,8 @@ catalogue's phase column is the target *group*, not always the build order; this
 
 - ✅ Studio, workflow engine, numbering, notifications, attachments/notes/comments, scheduler,
   global search, approvals inbox — phase-03 (`docs/progress/phase-03.md`).
- track-d-engine
 - 🔨 #12 Data import and migration — **first slice built** (track D: staging with 90-day retention and purge, skip-unchanged by hash, parties and products, opening balances as one entry per company, currency and date; `docs/progress/track-d-engine.md`); migration projects, subledger open documents, undo, source profiles and the Upload screen still ⬜ (the generic version; the Tracker-specific importer in phase-04
-  does not count as this). ⬜ #13 Report and print designer. ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
-
-- ⬜ #12 Data import and migration (the generic version; the Tracker-specific importer in phase-04
- track-d-engine
- track-d-gateway
-  does not count as this). ⬜ #13 Report and print designer. 🔨 #14 API, webhooks and SDK — **gate first slice built** (track D: keys, exposure and the human-only list, scope, rate by cost, idempotency, access log, training-company flag, generated description, client core; `docs/progress/track-d-api-gateway.md`); webhooks, operations, batch calls, the typed generated SDK and OAuth still ⬜ (`@algonova/kernel`
-
-  does not count as this). 🟡 #13 Report and print designer (print service and designer slice b built, PRs on `track-c-reporting`; letters, batches, report layer, payment voucher, repeating header and QR remain). ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
- main
- main
-
   does not count as this). 🟡 #13 Report and print designer (print service and designer slice b built, PRs on `track-c-reporting`; letters, batches, report layer, payment voucher, repeating header and QR remain). 🔨 #14 API, webhooks and SDK — **gate first slice built** (track D: keys, exposure and the human-only list, scope, rate by cost, idempotency, access log, training-company flag, generated description, client core; `docs/progress/track-d-api-gateway.md`); webhooks, operations, batch calls, the typed generated SDK and OAuth still ⬜ (`@algonova/kernel`
- main
   already gives every command a programmatic entry point; this is the external-facing layer: keys,
   webhooks, a published SDK). 🔨 #15 Integration hub — **first slice built** (track D: connector contract, catalogue, connections that start in simulator mode, provider approval as data, credential references with expiry stages, run log, health; `docs/progress/track-d-integration-hub.md`); the bank statement file connector, outbound queue, sync and channels still ⬜.
 

@@ -61,25 +61,16 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
- track-d-engine
- track-d-engine
+
   // Data import (migration 20261229100000): staged jobs, rows, errors and links share one object.
   { module: 'integration', object: 'import_job', en: 'data import jobs', ar: 'مهام استيراد البيانات' },
 
- track-d-gateway
-
- main
   // API gateway (migration 20261229110000): clients and their keys share one object.
   { module: 'integration', object: 'api_client', en: 'API clients and keys', ar: 'عملاء الواجهة ومفاتيحها' },
 
   // Integration hub (migration 20261229120000).
   { module: 'integration', object: 'connection', en: 'connections', ar: 'الاتصالات' },
   { module: 'integration', object: 'provider_approval', en: 'provider approvals', ar: 'موافقات المزودين' },
- track-d-engine
- main
- main
-
- main
   { module: 'crm', object: 'lead', en: 'leads', ar: 'العملاء المحتملون' },
   { module: 'crm', object: 'deal', en: 'deals', ar: 'الصفقات' },
   { module: 'crm', object: 'activity', en: 'activities', ar: 'الأنشطة' },
@@ -237,7 +228,6 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   { key: 'audit.log.view', nameEn: 'View the audit log', nameAr: 'عرض سجل التدقيق' },
   { key: 'numbering.gap.explain', nameEn: 'Explain numbering gaps', nameAr: 'تفسير فجوات الترقيم' },
   { key: 'numbering.counter.adjust', nameEn: 'Adjust numbering counters', nameAr: 'تعديل عدادات الترقيم' },
- track-d-engine
   { key: 'masterdata.party.import', nameEn: 'Import parties', nameAr: 'استيراد الأطراف' },
   {
     key: 'masterdata.product.import',
@@ -248,13 +238,12 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     key: 'integration.opening.load',
     nameEn: 'Load opening balances',
     nameAr: 'تحميل الأرصدة الافتتاحية',
-
+  },
   { key: 'integration.connection.go_live', nameEn: 'Set a connection live', nameAr: 'تشغيل الاتصال الفعلي' },
   {
     key: 'integration.connection.approve_live',
     nameEn: 'Second approval to set a connection live',
     nameAr: 'الموافقة الثانية على التشغيل الفعلي',
- main
   },
   { key: 'workflow.definition.publish', nameEn: 'Publish workflows', nameAr: 'نشر مسارات العمل' },
   {
