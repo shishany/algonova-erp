@@ -96,20 +96,11 @@
       "assets": "Fixed assets",
       "statements": "Financial statements",
       "close": "Month-end close",
- track-a-finance
- track-a-finance
-      "credit": "Credit",
-      "collections": "Collections"
-
- track-a-revaluation
       "credit": "Credit",
       "collections": "Collections",
-      "revaluation": "Revaluation"
- main
-
+      "revaluation": "Revaluation",
       "printTemplates": "Print templates",
       "brandProfiles": "Brand profiles"
- main
     },
     "companyNames": {
       "sa": "Algonova — Saudi Arabia",
@@ -1220,11 +1211,7 @@
     "packPrint": "Print",
     "packHistory": "Issued packs"
   },
- track-a-finance
- track-a-finance
 
- track-a-revaluation
- main
   "creditScreens": {
     "creditTitle": "Credit position",
     "creditText": "Every customer's limit, what they owe against it, and whether the next invoice is cleared.",
@@ -1548,7 +1535,6 @@
     "rootCause": "Root cause",
     "changeNote": "What will change",
     "changeNoteHint": "Optional. For example a corrected price list."
- track-a-finance
 
   },
   "revaluation": {
@@ -1582,8 +1568,7 @@
     "notAllowedText": "Ask your administrator for the right to see currency revaluations.",
     "rateMonthEnd": "month-end",
     "rateDaily": "daily"
- main
-
+  },
   "reporting": {
     "title": "Print templates",
     "description": "Copy a delivered template, change it in the designer, check it and publish it. A document that was already printed keeps the version it used.",
@@ -1840,6 +1825,5 @@
       },
       "codeHint": "Lower-case letters, digits and underscores."
     }
- main
   }
 }

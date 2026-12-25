@@ -173,11 +173,8 @@ const objects = [
   { module: 'statements', object: 'signoff', en: 'close sign-offs', ar: 'اعتمادات الإقفال' },
   { module: 'statements', object: 'pack', en: 'statement packs', ar: 'حزم القوائم' },
   { module: 'statements', object: 'scope', en: 'business line scopes', ar: 'نطاقات خطوط الأعمال' },
- track-a-finance
 
- phase-05o-credit-collections
 
- phase-06-people-employees
   // People: employees and contracts (migration 20261230100000).
   { module: 'hr', object: 'employee', en: 'employees', ar: 'الموظفين' },
   { module: 'hr', object: 'assignment', en: 'assignments', ar: 'التكليفات الوظيفية' },
@@ -187,8 +184,6 @@ const objects = [
   { module: 'hr', object: 'document', en: 'employee documents', ar: 'وثائق الموظفين' },
   { module: 'hr', object: 'setting', en: 'HR settings', ar: 'إعدادات الموارد البشرية' },
 
- main
- main
   // Credit management and collections (migrations 20261229100000 and 20261229100100).
   { module: 'credit', object: 'config', en: 'credit configuration', ar: 'إعدادات الائتمان' },
   { module: 'credit', object: 'check', en: 'credit checks', ar: 'الفحوصات الائتمانية' },
@@ -203,13 +198,8 @@ const objects = [
   { module: 'collections', object: 'reminder', en: 'reminders', ar: 'التذكيرات' },
   { module: 'collections', object: 'promise', en: 'promises to pay', ar: 'وعود السداد' },
   { module: 'collections', object: 'dispute', en: 'dispute cases', ar: 'حالات النزاع' },
- track-a-finance
 
- phase-05o-credit-collections
 
-main
- main
- main
 ] as const;
 
 const actions = [
@@ -404,13 +394,8 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد منطقة الأصول',
   },
   { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
- track-a-finance
- track-a-finance
 
- phase-05o-credit-collections
-phase-05o-credit-collections
 
- phase-06-people-employees
   {
     key: 'hr.employee.view_identity',
     nameEn: 'View employee identity numbers',
@@ -438,9 +423,6 @@ phase-05o-credit-collections
     nameAr: 'عرض سجل الاطلاع على بيانات الموارد البشرية الحساسة',
   },
 
- track-a-revaluation
- main
- main
   {
     key: 'credit.limit_request.approve',
     nameEn: 'Approve limit requests',
@@ -473,14 +455,18 @@ phase-05o-credit-collections
     nameEn: 'Run collection steps and checks',
     nameAr: 'تشغيل خطوات التحصيل والفحوصات',
   },
- track-a-finance
-
-
- phase-05o-credit-collections
-
-
- main
- main
+  // Multi-currency revaluation (migration 20261231110000).
+  { key: 'ledger.revaluation.view', nameEn: 'View currency revaluations', nameAr: 'عرض إعادة تقييم العملات' },
+  {
+    key: 'ledger.revaluation.create',
+    nameEn: 'Run and reverse currency revaluations',
+    nameAr: 'تشغيل وعكس إعادة تقييم العملات',
+  },
+  {
+    key: 'ledger.revaluation.edit',
+    nameEn: 'Mark currency revaluations as reversed',
+    nameAr: 'تعليم إعادة تقييم العملات كمعكوسة',
+  },
   // Printing (migration 20261230100000): who may print which finance document, through the one print path.
   {
     key: 'ar.invoice.print',
@@ -493,15 +479,8 @@ phase-05o-credit-collections
   // Designing and publishing print templates (migration 20261231100000).
   { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
   { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
- track-a-finance
 
- phase-05o-credit-collections
-main
 
- main
- main
- main
- main
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

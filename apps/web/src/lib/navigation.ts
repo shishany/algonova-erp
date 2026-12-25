@@ -1,10 +1,8 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
- track-a-finance
 
   ArrowLeftRight,
- main
   Gavel,
   Scale,
   CalendarCheck,
@@ -216,7 +214,6 @@ export const MODULES: Module[] = [
             permissions: ['collections.account.view'],
           },
           {
- track-a-finance
 
             id: 'revaluation',
             labelKey: 'revaluation',
@@ -225,7 +222,6 @@ export const MODULES: Module[] = [
             permissions: ['ledger.revaluation.view'],
           },
           {
- main
             id: 'budgets',
             labelKey: 'budgets',
             href: '/budgets',
