@@ -173,6 +173,20 @@ const objects = [
   { module: 'statements', object: 'signoff', en: 'close sign-offs', ar: 'اعتمادات الإقفال' },
   { module: 'statements', object: 'pack', en: 'statement packs', ar: 'حزم القوائم' },
   { module: 'statements', object: 'scope', en: 'business line scopes', ar: 'نطاقات خطوط الأعمال' },
+  // Credit management and collections (migrations 20261229100000 and 20261229100100).
+  { module: 'credit', object: 'config', en: 'credit configuration', ar: 'إعدادات الائتمان' },
+  { module: 'credit', object: 'check', en: 'credit checks', ar: 'الفحوصات الائتمانية' },
+  { module: 'credit', object: 'limit_request', en: 'limit requests', ar: 'طلبات الحد الائتماني' },
+  { module: 'credit', object: 'exception', en: 'credit exceptions', ar: 'الاستثناءات الائتمانية' },
+  { module: 'credit', object: 'block', en: 'credit blocks', ar: 'الإيقافات الائتمانية' },
+  { module: 'credit', object: 'cover', en: 'credit cover', ar: 'الضمانات الائتمانية' },
+  { module: 'credit', object: 'rating', en: 'risk ratings', ar: 'تصنيفات المخاطر' },
+  { module: 'collections', object: 'config', en: 'collections configuration', ar: 'إعدادات التحصيل' },
+  { module: 'collections', object: 'account', en: 'collection accounts', ar: 'حسابات التحصيل' },
+  { module: 'collections', object: 'contact', en: 'collection contacts', ar: 'تواصل التحصيل' },
+  { module: 'collections', object: 'reminder', en: 'reminders', ar: 'التذكيرات' },
+  { module: 'collections', object: 'promise', en: 'promises to pay', ar: 'وعود السداد' },
+  { module: 'collections', object: 'dispute', en: 'dispute cases', ar: 'حالات النزاع' },
 ] as const;
 
 const actions = [
@@ -367,6 +381,40 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد منطقة الأصول',
   },
   { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
+ track-a-revaluation
+  {
+    key: 'credit.limit_request.approve',
+    nameEn: 'Approve limit requests',
+    nameAr: 'اعتماد طلبات الحد الائتماني',
+  },
+  {
+    key: 'credit.exception.approve',
+    nameEn: 'Approve credit exceptions',
+    nameAr: 'اعتماد الاستثناءات الائتمانية',
+  },
+  {
+    key: 'credit.exception.approve_standing',
+    nameEn: 'Approve standing credit exceptions',
+    nameAr: 'اعتماد الاستثناءات الائتمانية الدائمة',
+  },
+  {
+    key: 'credit.block.confirm',
+    nameEn: 'Confirm credit block proposals',
+    nameAr: 'تأكيد مقترحات الإيقاف الائتماني',
+  },
+  { key: 'credit.block.release', nameEn: 'Release credit blocks', nameAr: 'رفع الإيقاف الائتماني' },
+  { key: 'collections.account.reassign', nameEn: 'Reassign collectors', nameAr: 'إعادة تعيين المحصلين' },
+  {
+    key: 'collections.promise.approve_far',
+    nameEn: 'Approve promises beyond the dated limit',
+    nameAr: 'اعتماد وعود تتجاوز الحد المحدد',
+  },
+  {
+    key: 'collections.step.run',
+    nameEn: 'Run collection steps and checks',
+    nameAr: 'تشغيل خطوات التحصيل والفحوصات',
+  },
+
   // Printing (migration 20261230100000): who may print which finance document, through the one print path.
   {
     key: 'ar.invoice.print',
@@ -379,6 +427,7 @@ export const PERMISSIONS: readonly PermissionDef[] = [
   // Designing and publishing print templates (migration 20261231100000).
   { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
   { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
+ main
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);
