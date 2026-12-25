@@ -641,6 +641,11 @@ The two specifications do not contain a "First build slice" section, so this sli
    - `select to_regclass('collections.account') is not null and to_regclass('collections.dispute_line') is not null and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'collections' and p.proname = 'overdue_on') and exists (select 1 from core.permission where key = 'collections.step.run');`
 4. Decide: who may approve an exception above which amount (the stored thresholds are zero), and whether a customer with no limit and long terms should be held (decision 4).
 
+ phase-05o-credit-collections
+## Handover
+
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 (screens, scorecard, reviews and write-off proposals still open); (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+
 ## Part 17 — credit and collections screens (branch `track-a-finance`)
 
 ### Plan
@@ -714,3 +719,4 @@ Per-document revaluation and its schedule; other foreign-currency monetary accou
 ## Handover
 
 Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 and their screens in part 17 (scorecard, reviews, set-up pages, write-off proposals and letters still open); (4) multi-currency revaluation is built in part 18; then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+ main
