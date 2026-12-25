@@ -61,14 +61,12 @@ const objects = [
   { module: 'masterdata', object: 'product', en: 'products and services', ar: 'المنتجات والخدمات' },
   { module: 'masterdata', object: 'product_category', en: 'product categories', ar: 'تصنيفات المنتجات' },
   { module: 'masterdata', object: 'price_list', en: 'price lists', ar: 'قوائم الأسعار' },
- track-d-gateway
   // API gateway (migration 20261229110000): clients and their keys share one object.
   { module: 'integration', object: 'api_client', en: 'API clients and keys', ar: 'عملاء الواجهة ومفاتيحها' },
 
   // Integration hub (migration 20261229120000).
   { module: 'integration', object: 'connection', en: 'connections', ar: 'الاتصالات' },
   { module: 'integration', object: 'provider_approval', en: 'provider approvals', ar: 'موافقات المزودين' },
- main
   { module: 'crm', object: 'lead', en: 'leads', ar: 'العملاء المحتملون' },
   { module: 'crm', object: 'deal', en: 'deals', ar: 'الصفقات' },
   { module: 'crm', object: 'activity', en: 'activities', ar: 'الأنشطة' },
