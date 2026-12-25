@@ -8,11 +8,13 @@ import {
   DocumentRegistry,
   WordsUnavailableError,
   amountInWords,
+  createDesignerCommands,
   createPrintCommand,
 } from '@algonova/reporting';
 import { CommandError } from '@algonova/kernel';
 import type pg from 'pg';
 import { creditNoteContract, invoiceContract, receiptContract, statementContract } from './contracts';
+import { sampleCreditNote, sampleInvoice, sampleReceipt, sampleStatement } from './fixtures';
 import { creditNoteTemplate, invoiceTemplate, receiptTemplate, statementTemplate } from './templates';
 
 // The finance side of the print service: each document type loads its contract data as the reader (row-level security
@@ -123,6 +125,7 @@ function taxDocumentType(
     permission: 'ar.invoice.print',
     contract,
     template,
+    sample: kind === 'invoice' ? sampleInvoice : sampleCreditNote,
     async load(c, company, p: LoadParams): Promise<LoadedDocument> {
       const r = await c.query<{
         id: string;
@@ -231,6 +234,7 @@ const receiptType: DocumentType = {
   permission: 'ar.receipt.print',
   contract: receiptContract,
   template: receiptTemplate,
+  sample: sampleReceipt,
   async load(c, company, p) {
     const r = await c.query<{
       id: string;
@@ -301,6 +305,7 @@ const statementType: DocumentType = {
   permission: 'ar.statement.print',
   contract: statementContract,
   template: statementTemplate,
+  sample: sampleStatement,
   async load(c, company, p) {
     const today = (await c.query<{ d: string }>('select core.business_date()::text as d')).rows[0]!.d;
     const to = typeof p.params.to === 'string' ? p.params.to : today;
@@ -377,3 +382,6 @@ export const financeDocuments = new DocumentRegistry()
 
 /** `reporting.document.print` over the finance document types. */
 export const printFinanceDocument = createPrintCommand(financeDocuments);
+
+/** The designer's commands (copy, save, submit, publish, return) over the finance document types. */
+export const financeDesigner = createDesignerCommands(financeDocuments);

@@ -34,7 +34,8 @@ export const TEXT_STYLES = ['title', 'heading', 'body', 'muted', 'strong', 'smal
 export const COLOUR_TOKENS = ['ink', 'ink-muted', 'primary', 'navy', 'accent'] as const;
 export const FILL_TOKENS = ['none', 'soft', 'box'] as const;
 export const FORMATS = ['text', 'bilingual', 'money', 'amount', 'date', 'quantity', 'percent'] as const;
-export const ASSETS = ['logo', 'logo_white', 'mark'] as const;
+export const ASSETS = ['logo', 'logo_white', 'mark', 'stamp', 'signature'] as const;
+export const BRAND_PARTS = ['legal', 'bank'] as const;
 
 export type TextStyle = (typeof TEXT_STYLES)[number];
 export type Format = (typeof FORMATS)[number];
@@ -75,6 +76,8 @@ export type Block =
       footerRows?: Array<{ label: Bilingual; field: string; format: Format }>;
     }
   | { type: 'image'; asset: (typeof ASSETS)[number]; widthMm: number; align?: 'start' | 'center' | 'end' }
+  /** The legal or bank block of the brand profile (report-designer.md §4.8); prints nothing when the profile has none. */
+  | { type: 'brand'; part: (typeof BRAND_PARTS)[number]; style?: TextStyle }
   | {
       type: 'group';
       layout: 'columns' | 'stack' | 'box';
@@ -129,6 +132,7 @@ const block: z.ZodType<Block> = z.lazy(() =>
       widthMm: z.number().min(5).max(120),
       align: align.optional(),
     }),
+    z.object({ type: z.literal('brand'), part: z.enum(BRAND_PARTS), style: z.enum(TEXT_STYLES).optional() }),
     z.object({
       type: z.literal('group'),
       layout: z.enum(['columns', 'stack', 'box']),
@@ -170,6 +174,9 @@ export const templateSchema = z.object({
 
 export type Template = z.infer<typeof templateSchema>;
 
+/** The stored model of a company template: a template without its key and version, which the version row carries. */
+export type StoredModel = Omit<Template, 'key' | 'version'>;
+
 /** Every field path a block tree uses, with the list it reads from for table columns. */
 export function usedFields(blocks: Block[]): string[] {
   const out: string[] = [];
@@ -189,4 +196,15 @@ export function usedFields(blocks: Block[]): string[] {
   };
   walk(blocks);
   return [...new Set(out)];
+}
+
+/** The brand profile as a template version carries it: token names, texts and the ids of the immutable images (§4.8). */
+export interface Brand {
+  accent: (typeof COLOUR_TOKENS)[number];
+  text: (typeof COLOUR_TOKENS)[number];
+  footer?: Bilingual;
+  /** Printed by a `brand` block: lines of text, each in both languages. */
+  legal?: Bilingual[];
+  bank?: Bilingual[];
+  assets: Partial<Record<(typeof ASSETS)[number], string>>;
 }

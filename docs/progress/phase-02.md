@@ -145,3 +145,50 @@ select (select count(*) = 3 from pg_class c join pg_namespace n on n.oid = c.rel
 2. Press Print again: the PDF now says Copy 1. Change the customer's name, print again: the copy still shows the old name.
 3. Tell me whether the Arabic wording of the amount in words is right (SAR, JOD, OMR).
 4. `pnpm test:print` (needs Chrome or Edge) and then `pnpm test:db` after a reset, to run the whole database suite on a clean stack.
+
+---
+
+# Part 3 — report designer, slice b (branch `track-c-reporting`, stacked on PR #49)
+
+Sources: `docs/design/core/report-designer.md` §11 decision 5b, ADR-0014. Merge PR #49 (print service, first slice) first.
+
+## Report
+
+Built: company templates, versions, checks, brand profiles and the visual difference.
+
+- **Company templates.** A delivered template (in code) is copied into a company template with the key `custom.<code>`. Delivered templates stay in code and cannot be edited. Migration `20261231100000_reporting_designer.sql` adds `brand_asset` (immutable images), `brand_profile`, `print_template` and `print_template_version`, with RLS on `company_id`.
+- **Versions.** draft → submitted → published. A published version cannot change (trigger). It has an effective-from date in Riyadh time that cannot be in the past. A new print uses the company template in force today (latest effective date, then latest publish, then highest number). A reprint of a snapshot uses the key and version stored with it, so old copies never change.
+- **Second approver.** Publishing needs someone other than the author. When nobody else may publish (SQL function `reporting.other_publishers`), it is waived. Config `reporting.template.second_approver` (default true) switches the rule.
+- **Brand profiles.** Token names only (no hex), legal and bank lines, footer, and stamp, signature and logo images (PNG or JPEG, up to 500 KB, checked by magic bytes). The profile footer replaces the template footer.
+- **Checks.** Each issue names the failing block path and field; a test render runs in English, Arabic and both before a version can be submitted.
+- **Visual difference.** The "What changed" tab shows the old and new page images and a pixelmatch difference.
+- **Screens.** Reporting group in the sidebar: print templates (library, copy dialog) and designer (block tree, form per block, preview, versions, what changed), and brand profiles. Bilingual, logical CSS. Screenshots: `docs/progress/phase-02/p02b-*.jpg` (designer English and Arabic, difference, brand profile English).
+- **Tests.** 9 new database tests (`modules/finance/src/print/designer.db.test.ts`), unit tests for blocks and checks. typecheck, lint, unit tests and build pass; designer + print database tests pass on a private database copy (25/25).
+
+## Decisions needing Moneer (recommendation already applied)
+
+1. Second approver is the default, waived when only one person may publish. (Security/access: please confirm.)
+2. Brand footer replaces the template footer.
+3. When several templates are in force, the most recently published wins.
+4. No output rules (by document state or customer) yet.
+5. Images PNG/JPEG up to 500 KB.
+6. The effective date cannot be in the past.
+7. Delivered templates stay in code; only copies are editable.
+8. Still open from PR #49: an Arabic reviewer must confirm the currency wording on printed documents.
+
+## Not built
+
+Publishing by a second user through the screen was proved in database tests only, not clicked through. The Arabic brand profile screenshot is missing (the language toggle reset on reload). Letters, batches, wider report layer, payment voucher, repeating header and QR are later slices.
+
+## Handover
+
+Run `pnpm db:reset`, then `pnpm db:finance`, then `pnpm db:create-staff` once after every track finishes (I did not reset the shared database; tests ran on a private copy). On the full database suite, failures I saw on that partial copy (assets, budgets, rls, tax) came from other tracks' migrations being absent there, not from this slice; `guard.db` permission-catalogue count (617 in code vs 574) needs the clean reset to confirm.
+
+Migration to hand over: `supabase/migrations/20261231100000_reporting_designer.sql`. Read-only check, true when applied:
+
+```sql
+select (select count(*) = 4 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+         where n.nspname = 'reporting' and c.relname in ('brand_asset','brand_profile','print_template','print_template_version') and c.relrowsecurity)
+   and (select count(*) = 6 from core.permission where key like 'reporting.template.%')
+   and exists (select 1 from core.config_default where key = 'reporting.template.second_approver') as applied;
+```

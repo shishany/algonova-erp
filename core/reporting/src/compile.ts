@@ -12,7 +12,7 @@ import {
   formatQuantity,
   hijriOf,
 } from './format';
-import type { Block, Column, Format, Template, TextStyle } from './model';
+import type { Block, Brand, Column, Format, Template, TextStyle } from './model';
 
 // Compiles a template model and a filled data contract into one HTML page with a print stylesheet (§4.2, §4.4).
 // Pure and deterministic: the same inputs give the same string, which is what the golden checks compare (§4.12).
@@ -38,6 +38,10 @@ export interface CompileOptions {
   /** Show the Hijri date beside each date. */
   hijri?: boolean;
   mark?: PrintMark | null;
+  /** A brand profile: token names for accent and text colours, a footer, legal and bank lines, and the image files. */
+  brand?: Brand | null;
+  /** The image files of the brand profile as data addresses, by asset kind. */
+  brandImages?: Partial<Record<string, string>>;
 }
 
 export interface Compiled {
@@ -57,17 +61,22 @@ export const FONT_FACES = [
 ] as const;
 
 // Token names resolved from packages/ui/tokens (the single source); screens and templates never hold a colour of their own.
-const COLOURS = {
+const COLOURS_BASE = {
   ink: brand.charcoal,
   'ink-muted': neutral[500],
   primary: brand.ocean,
   navy: brand.navy,
   accent: brand.gold,
 } as const;
+/** The colours a brand profile may change: the accent (headings, rules) and the body text, chosen by token name. */
+export function palette(brand?: Brand | null): Record<keyof typeof COLOURS_BASE, string> {
+  if (!brand) return COLOURS_BASE;
+  return { ...COLOURS_BASE, primary: COLOURS_BASE[brand.accent], ink: COLOURS_BASE[brand.text] };
+}
 const FILLS = { none: 'transparent', soft: neutral[50], box: neutral[0] } as const;
 const RULE = neutral[300];
 
-const SIZES: Record<TextStyle, { size: string; weight: number; colour: keyof typeof COLOURS }> = {
+const SIZES: Record<TextStyle, { size: string; weight: number; colour: keyof typeof COLOURS_BASE }> = {
   title: { size: '20pt', weight: 700, colour: 'navy' },
   heading: { size: '11pt', weight: 600, colour: 'primary' },
   body: { size: '9.5pt', weight: 400, colour: 'ink' },
@@ -96,7 +105,12 @@ const isMoney = (v: unknown): v is Money =>
 const isEmpty = (v: unknown) =>
   v === undefined || v === null || v === '' || (isBilingual(v) && !v.en?.trim() && !v.ar?.trim());
 
-export function compile(template: Template, data: unknown, options: CompileOptions): Compiled {
+export function compile(delivered: Template, data: unknown, options: CompileOptions): Compiled {
+  const COLOURS = palette(options.brand);
+  // The brand profile's footer, when it has one, replaces the template's (decision: the profile is the company's identity).
+  const template: Template = options.brand?.footer
+    ? { ...delivered, footer: options.brand.footer }
+    : delivered;
   const lang = options.language;
   const direction = lang === 'en' ? 'ltr' : lang === 'ar' ? 'rtl' : (options.bilingualDirection ?? 'rtl');
   const digits = options.digits;
@@ -202,8 +216,18 @@ export function compile(template: Template, data: unknown, options: CompileOptio
           .join('');
         return `<table><colgroup>${colgroup}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}</tbody>${foot ? `<tfoot>${foot}</tfoot>` : ''}</table>`;
       }
-      case 'image':
-        return `<div class="img${alignClass(b.align)}"><img src="asset:${b.asset}" alt="" style="width:${b.widthMm}mm"></div>`;
+      case 'image': {
+        const own = options.brandImages?.[b.asset];
+        // A stamp or signature exists only in a brand profile; the three logos fall back to Algonova's own files.
+        if (!own && (b.asset === 'stamp' || b.asset === 'signature')) return '';
+        return `<div class="img${alignClass(b.align)}"><img src="${own ?? `asset:${b.asset}`}" alt="" style="width:${b.widthMm}mm"></div>`;
+      }
+      case 'brand': {
+        const lines = (b.part === 'legal' ? options.brand?.legal : options.brand?.bank) ?? [];
+        if (lines.length === 0) return '';
+        const s = b.style ?? 'small';
+        return `<div class="br t-${s}">${lines.map((l) => `<p class="t">${label(l)}</p>`).join('')}</div>`;
+      }
       case 'group': {
         const inner = b.children.map(render).join('');
         if (b.layout === 'columns')
@@ -228,7 +252,7 @@ export function compile(template: Template, data: unknown, options: CompileOptio
     // No scripts, no outside address: only embedded fonts and images (§4.4 step 7, rule 8).
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:">`,
     `<title>${esc(lang === 'ar' ? template.title.ar : template.title.en)}</title>`,
-    `<style>${stylesheet(template, direction, lang, mark, digits)}</style>`,
+    `<style>${stylesheet(template, direction, lang, mark, digits, COLOURS)}</style>`,
     '</head>',
     `<body class="doc doc-${lang}">`,
     mark ? markHtml(mark, lang) : '',
@@ -285,6 +309,7 @@ function stylesheet(
   lang: Language,
   mark: PrintMark | null,
   digits: DigitSetting,
+  COLOURS: Record<keyof typeof COLOURS_BASE, string>,
 ): string {
   const m = template.page.marginMm;
   const start = direction === 'rtl' ? 'right' : 'left';
