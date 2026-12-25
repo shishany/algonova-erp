@@ -6,7 +6,7 @@ One section per item, each its own pull request against `main`. Owner: Moneer Sh
 
 **Plan (15 lines).** Source: `docs/design/core/data-import.md`, ADR-0014.
 
-1. One migration (`20261229100000_data_import.sql`): schema `integration`, dated configuration with a source (retention 90 days, row limit 20,000), the staging tables (job, file, row, error, link), the opening-entry record and the purge function. Forward-only, RLS on every table, standard columns.
+1. One migration (`20261229100001_data_import.sql`): schema `integration`, dated configuration with a source (retention 90 days, row limit 20,000), the staging tables (job, file, row, error, link), the opening-entry record and the purge function. Forward-only, RLS on every table, standard columns.
 2. Package `modules/migration` (`@algonova/migration`): CSV reader and writer, import definitions for parties and products, the engine (create job, validate, dry run, apply, cancel, report, purge) and the opening-balance loader.
 3. Kernel: a `dryRun` option on `executeCommand` (everything runs, then the transaction rolls back, nothing is written).
 4. Permissions: `integration.import_job.*`, `masterdata.party.import`, `masterdata.product.import`, `integration.opening.load`; the migration also gives existing companies' roles the new permissions.
@@ -38,5 +38,5 @@ One section per item, each its own pull request against `main`. Owner: Moneer Sh
 **Handover**
 
 - The shared local database got this migration applied directly (no reset). One human-run `pnpm db:reset`, then `pnpm db:finance` and `pnpm db:create-staff`, is needed once every track finishes. Until then `core.permission` also holds other tracks' permissions, so the catalogue guard test shows a difference that is not from this item.
-- Check query for the owner after applying `20261229100000_data_import.sql`:
+- Check query for the owner after applying `20261229100001_data_import.sql`:
   `select to_regclass('integration.import_job') is not null and to_regclass('integration.opening_entry') is not null and exists (select 1 from integration.config_value where key = 'import.retention_days' and value_int = 90) as applied;`
