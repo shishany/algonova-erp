@@ -1342,8 +1342,9 @@ export async function provisionHr(admin: pg.Pool, companyId: string): Promise<vo
        values ($1,$2,$2,$3,$4,'standard','create','company',true,'seed') returning id`,
       [companyId, key, en, ar],
     );
+    // From 2000: a contract of a person hired years ago is numbered by its own start date, so the series must reach back.
     await q(
-      `insert into numbering.series_version (company_id, series_id, valid_from, pattern, prefix, reset, source) values ($1,$2,'2026-01-01',$3,$4,$5,'seed')`,
+      `insert into numbering.series_version (company_id, series_id, valid_from, pattern, prefix, reset, source) values ($1,$2,'2000-01-01',$3,$4,$5,'seed')`,
       [companyId, s.rows[0].id, pattern, prefix, reset],
     );
   }
