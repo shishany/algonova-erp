@@ -45,7 +45,7 @@ catalogue's phase column is the target *group*, not always the build order; this
 - ✅ Studio, workflow engine, numbering, notifications, attachments/notes/comments, scheduler,
   global search, approvals inbox — phase-03 (`docs/progress/phase-03.md`).
 - ⬜ #12 Data import and migration (the generic version; the Tracker-specific importer in phase-04
-  does not count as this). ⬜ #13 Report and print designer. ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
+  does not count as this). 🟡 #13 Report and print designer (print service and designer slice b built, PRs on `track-c-reporting`; letters, batches, report layer, payment voucher, repeating header and QR remain). ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
   already gives every command a programmatic entry point; this is the external-facing layer: keys,
   webhooks, a published SDK). ⬜ #15 Integration hub.
 - ✅ **Specified** (docs/design/core/data-import.md, report-designer.md, api-and-webhooks.md, integration-hub.md; owner decisions taken, ADR-0014). Not yet built: build each when a build needs it (the print service before the first finance document must print; import and the bank statement file connector for the finance parallel run).
@@ -93,13 +93,10 @@ Catalogue #25–40, #142 (Saudi pack), #162–163.
   ⬜ counts at close, the dated receipt limit, own-claims scoping, workflow-engine approval, corporate cards,
   and the +10% recharge rule (reuse the one already used by Requests and Jobs — do not duplicate; the
   bill-line `for_client` link for payables' own recharge is also not yet built). 🔨 #35 Budgets and budget control and #36 Fixed assets are built at the database and command layer (part 10: versions, control inside the bill, exceptions, variance and drill; register, schedules, runs, revaluation, transfers, disposals, counts); ✅ their list and action screens (part 12: bills, payments, cheques, guarantees, custody, claims, budgets, assets; forms to create things, the budget grid and the asset pages are still ⬜), ⬜ workflow-engine approvals, upload, and registering an asset transfer as an intercompany pair.
-  ⬜ #37 Multi-currency revaluation (period-end unrealised gain/loss — `core.exchange_rate_lookup`
-  already exists; this is the revaluation run and its reversal, same pattern as consolidation's
-  translation but posting into the company's own ledger). 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
+  🔨 #37 Multi-currency revaluation is built (part 18: `ledger.revaluation.run` and `.reverse`, balance-based per account, currency and party for the receivable and payable control accounts and the bank-linked accounts, at the period-end rate, unrealised account 4920, reversed the next day, plus the Finance → Revaluation screen); ⬜ per-document revaluation, other monetary accounts, a scheduled run, the print. 🔨 #38 intercompany mirroring, matching and balance/income elimination are built (part 8), and so are the screens (worklist, runs and run page, eliminations, partner setup) and the Group overview net of matched pairs (part 9);
   ⬜ the perimeter and settings page, mapping monitor, auto-accept, partner accounts in posting, investment/equity and margin eliminations (no acceptance check needs them).
   🔨 #39 Financial statements and close are built at the database and command layer (part 11: definitions as data, company and Group statements, trial balance, ledger report, indirect cash flow, close checklist with live checks, sign-off, soft close and close, the printable pack in both languages). ✅ the statements page, trial balance and close monitor (part 12), ⬜ the definition editor, ledger report, pack builder, notes and schedules in the pack, the close KPIs beyond progress, and the workflow-engine approvals. ⬜ #40 remainder: revenue
-  recognition schedules beyond the deferral posting already built. ⬜ #162 Credit management.
-  ⬜ #163 Collections and disputes. ⬜ #142 Saudi pack remainder: GOSI, Mudad/WPS, Qiwa, Muqeem (these
+  recognition schedules beyond the deferral posting already built. 🔨 #162 Credit management and #163 Collections and disputes: data layer and commands built (part 16, PR #48); ✅ screens built (part 17: credit position and exposure monitor, limit/exception/block worklists, collector worklist, account page, promises, dispute cases); ⬜ scorecard, reviews, write-off proposals, letters, KPIs. ⬜ #142 Saudi pack remainder: GOSI, Mudad/WPS, Qiwa, Muqeem (these
   need Phase 6 People's payroll to exist first — note the cross-phase dependency, do not try to
   build them here).
 - **Specifications already exist** for all of #25–40 (`docs/design/modules/general-ledger.md`,

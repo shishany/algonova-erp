@@ -1,6 +1,9 @@
 import type { ScreenRef } from '@algonova/ui';
 import {
   Boxes,
+  ArrowLeftRight,
+  Gavel,
+  Scale,
   CalendarCheck,
   CheckSquare,
   ClipboardList,
@@ -18,6 +21,8 @@ import {
   Layers,
   Link2,
   Landmark,
+  Palette,
+  Printer,
   LayoutDashboard,
   ListChecks,
   ReceiptText,
@@ -194,6 +199,27 @@ export const MODULES: Module[] = [
             permissions: ['ap.claim.view'],
           },
           {
+            id: 'credit',
+            labelKey: 'credit',
+            href: '/credit',
+            icon: Scale,
+            permissions: ['credit.check.view'],
+          },
+          {
+            id: 'collections',
+            labelKey: 'collections',
+            href: '/collections',
+            icon: Gavel,
+            permissions: ['collections.account.view'],
+          },
+          {
+            id: 'revaluation',
+            labelKey: 'revaluation',
+            href: '/revaluation',
+            icon: ArrowLeftRight,
+            permissions: ['ledger.revaluation.view'],
+          },
+          {
             id: 'budgets',
             labelKey: 'budgets',
             href: '/budgets',
@@ -248,6 +274,33 @@ export const MODULES: Module[] = [
             href: '/consolidation/partners',
             icon: FileCheck2,
             permissions: ['consol.partner_account.view'],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'reporting',
+    labelKey: 'reporting',
+    icon: Printer,
+    sections: [
+      {
+        id: 'reporting',
+        labelKey: 'reporting',
+        screens: [
+          {
+            id: 'print-templates',
+            labelKey: 'printTemplates',
+            href: '/reporting/templates',
+            icon: Printer,
+            permissions: ['reporting.template.view'],
+          },
+          {
+            id: 'brand-profiles',
+            labelKey: 'brandProfiles',
+            href: '/reporting/brand',
+            icon: Palette,
+            permissions: ['reporting.brand_profile.view'],
           },
         ],
       },
