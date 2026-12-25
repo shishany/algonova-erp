@@ -101,6 +101,54 @@ export async function loadBillForm(actor: Actor, companyId: string): Promise<Bil
 }
 
 // =============================================================================================================
+// New invoice (invoicing-and-receivables.md §3.1): the mirror of the bill form. Revenue accounts come from the posting
+// rules, so a line names no account.
+export interface InvoiceFormData {
+  today: string;
+  baseCurrency: string;
+  customers: Option[];
+  taxCodes: { key: string; en: string; ar: string; rate: string }[];
+  currencies: string[];
+  costCentres: Option[];
+  businessLines: Option[];
+}
+
+export async function loadInvoiceForm(actor: Actor, companyId: string): Promise<InvoiceFormData> {
+  return run(actor, companyId, async (c) => {
+    const base = await c.query(`select base_currency::text as cur from core.company where id = $1`, [
+      companyId,
+    ]);
+    const tax = await c.query(
+      `select k.key, k.name_en, k.name_ar,
+              coalesce((select r.rate::text from tax.tax_rate r where r.tax_code = k.key
+                          and r.valid_from <= (now() at time zone 'Asia/Riyadh')::date and (r.valid_to is null or r.valid_to >= (now() at time zone 'Asia/Riyadh')::date) order by r.valid_from desc limit 1), '0') as rate
+         from tax.tax_code k
+        where k.status = 'active' and k.direction in ('sale', 'both') order by k.key`,
+    );
+    const cur = await c.query(`select code::text from core.currency where active order by code`);
+    const bl = await c.query(
+      `select id, code || ' · ' || name_en as en, code || ' · ' || name_ar as ar from org.business_line
+        where company_id = $1 and active order by code limit 200`,
+      [companyId],
+    );
+    return {
+      today: await today(c),
+      baseCurrency: str(base.rows[0]?.cur ?? 'SAR'),
+      customers: await partiesWithRole(c, companyId, 'customer'),
+      taxCodes: tax.rows.map((x) => ({
+        key: str(x.key),
+        en: str(x.name_en),
+        ar: str(x.name_ar),
+        rate: str(x.rate),
+      })),
+      currencies: cur.rows.map((x) => str(x.code)),
+      costCentres: await costCentres(c, companyId),
+      businessLines: bl.rows.map((x) => opt(x)),
+    };
+  });
+}
+
+// =============================================================================================================
 // Payment run (payables.md §3.3)
 export interface RunBill {
   id: string;

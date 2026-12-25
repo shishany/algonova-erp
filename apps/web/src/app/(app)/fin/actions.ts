@@ -18,6 +18,7 @@ import {
   disposeAsset,
   enterBill,
   issuePack,
+  issueInvoice,
   fundCustody,
   markCloseTaskDone,
   presentIssuedCheque,
@@ -75,6 +76,7 @@ const COMMANDS = {
   softCloseMonth,
   closeMonth,
   enterBill,
+  issueInvoice,
   createBudget,
   createBudgetVersion,
   saveBudgetLines,
@@ -108,6 +110,7 @@ export async function financeAction(
   if (!result.ok) return { ok: false, code: result.code, message: result.message };
   for (const p of [
     '/bills',
+    '/invoices',
     '/payments',
     '/cheques',
     '/guarantees',

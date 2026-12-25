@@ -45,7 +45,7 @@ catalogue's phase column is the target *group*, not always the build order; this
 - ✅ Studio, workflow engine, numbering, notifications, attachments/notes/comments, scheduler,
   global search, approvals inbox — phase-03 (`docs/progress/phase-03.md`).
 - ⬜ #12 Data import and migration (the generic version; the Tracker-specific importer in phase-04
-  does not count as this). ⬜ #13 Report and print designer. ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
+  does not count as this). 🟡 #13 Report and print designer (print service and designer slice b built, PRs on `track-c-reporting`; letters, batches, report layer, payment voucher, repeating header and QR remain). ⬜ #14 API, webhooks and SDK (`@algonova/kernel`
   already gives every command a programmatic entry point; this is the external-facing layer: keys,
   webhooks, a published SDK). ⬜ #15 Integration hub.
 - ✅ **Specified** (docs/design/core/data-import.md, report-designer.md, api-and-webhooks.md, integration-hub.md; owner decisions taken, ADR-0014). Not yet built: build each when a build needs it (the print service before the first finance document must print; import and the bank statement file connector for the finance parallel run).

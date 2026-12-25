@@ -885,5 +885,11 @@ export * from './intercompany';
 export * from './budgets';
 export * from './assets';
 export * from './statements';
+phase-05o-credit-collections
 export * from './credit';
 export * from './collections';
+
+export * from './print/contracts';
+export * from './print/documents';
+export * from './print/templates';
+main

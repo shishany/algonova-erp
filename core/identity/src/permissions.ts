@@ -151,6 +151,14 @@ const objects = [
   },
   { module: 'budget', object: 'exception', en: 'budget exceptions', ar: 'استثناءات الموازنة' },
   { module: 'assets', object: 'category', en: 'asset categories', ar: 'فئات الأصول' },
+  // Report and print service (migration 20261230100000).
+  { module: 'reporting', object: 'stored_file', en: 'stored documents', ar: 'المستندات المحفوظة' },
+  { module: 'reporting', object: 'snapshot', en: 'document snapshots', ar: 'لقطات المستندات' },
+  { module: 'reporting', object: 'print_log', en: 'the print log', ar: 'سجل الطباعة' },
+  // Report and print designer, slice b (migration 20261231100000).
+  { module: 'reporting', object: 'template', en: 'print templates', ar: 'قوالب الطباعة' },
+  { module: 'reporting', object: 'brand_profile', en: 'brand profiles', ar: 'الهويات البصرية' },
+  { module: 'reporting', object: 'brand_asset', en: 'brand images', ar: 'صور الهوية البصرية' },
   { module: 'assets', object: 'asset', en: 'fixed assets', ar: 'الأصول الثابتة' },
   { module: 'assets', object: 'depreciation', en: 'depreciation runs', ar: 'تشغيلات الإهلاك' },
   { module: 'assets', object: 'revaluation', en: 'asset revaluations', ar: 'إعادة تقييم الأصول' },
@@ -373,6 +381,7 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameAr: 'اعتماد منطقة الأصول',
   },
   { key: 'statements.signoff.sign_tax', nameEn: 'Sign off the tax area', nameAr: 'اعتماد منطقة الضريبة' },
+phase-05o-credit-collections
   {
     key: 'credit.limit_request.approve',
     nameEn: 'Approve limit requests',
@@ -405,6 +414,19 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     nameEn: 'Run collection steps and checks',
     nameAr: 'تشغيل خطوات التحصيل والفحوصات',
   },
+  // Printing (migration 20261230100000): who may print which finance document, through the one print path.
+  {
+    key: 'ar.invoice.print',
+    nameEn: 'Print invoices and credit notes',
+    nameAr: 'طباعة الفواتير وإشعارات الدائن',
+  },
+  { key: 'ar.receipt.print', nameEn: 'Print receipts', nameAr: 'طباعة سندات القبض' },
+  { key: 'ar.statement.print', nameEn: 'Print statements of account', nameAr: 'طباعة كشوف الحساب' },
+  { key: 'ap.payment.print', nameEn: 'Print payment vouchers', nameAr: 'طباعة سندات الصرف' },
+  // Designing and publishing print templates (migration 20261231100000).
+  { key: 'reporting.template.design', nameEn: 'Design print templates', nameAr: 'تصميم قوالب الطباعة' },
+  { key: 'reporting.template.publish', nameEn: 'Publish print templates', nameAr: 'نشر قوالب الطباعة' },
+main
 ];
 
 export const PERMISSION_KEYS = PERMISSIONS.map((p) => p.key);

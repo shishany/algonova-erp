@@ -1,5 +1,6 @@
 'use client';
-import { DataTable, type DataTableColumn, PageHeader } from '@algonova/ui';
+import { Button, DataTable, type DataTableColumn, PageHeader } from '@algonova/ui';
+import { Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
@@ -10,8 +11,18 @@ import { Chip, useValue, type FieldInfo } from './object-parts';
 type Row = Record<string, unknown>;
 
 /** A list drawn from the screen definition: columns, labels and filters come from it; the first column opens the record. */
-export function ListView({ page, basePath }: { page: ListPage; basePath: string }) {
+export function ListView({
+  page,
+  basePath,
+  newHref,
+}: {
+  page: ListPage;
+  basePath: string;
+  /** The form that creates a record, when there is one: shows the primary "New" action. */
+  newHref?: string;
+}) {
   const t = useTranslations('objects');
+  const tf = useTranslations('financeScreens');
   const { locale } = usePreferences();
   const v = useValue(page.lists, page.links);
   const [status, setStatus] = React.useState<string | null>(null);
@@ -52,7 +63,20 @@ export function ListView({ page, basePath }: { page: ListPage; basePath: string 
   const rows = (page.rows as Row[]).filter((r) => !status || r[statusField ?? ''] === status);
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={page.screen.title} description={t('listText')} />
+      <PageHeader
+        title={page.screen.title}
+        description={t('listText')}
+        actions={
+          newHref ? (
+            <Button variant="primary" asChild>
+              <Link href={newHref}>
+                <Plus aria-hidden="true" />
+                {tf('invNew')}
+              </Link>
+            </Button>
+          ) : undefined
+        }
+      />
       {statusOptions.length ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('statusFilter')}>
           {[{ code: null as string | null, label: t('all') }, ...statusOptions].map((o) => (
