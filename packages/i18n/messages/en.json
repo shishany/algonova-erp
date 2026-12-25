@@ -11,6 +11,7 @@
     "export": "Export",
     "required": "required",
     "notAvailable": "N/A",
+    "poweredBy": "Powered by Algonova Technologies",
     "languages": {
       "en": "English",
       "ar": "العربية"
@@ -335,6 +336,8 @@
     }
   },
   "auth": {
+    "brandTagline": "One core, one data model, one way of working — across every Algonova solution.",
+    "staffOnly": "Staff accounts only, by invitation.",
     "signInTitle": "Sign in",
     "signInText": "Use your Algonova staff account.",
     "email": "Email",
