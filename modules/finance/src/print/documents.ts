@@ -13,9 +13,27 @@ import {
 } from '@algonova/reporting';
 import { CommandError } from '@algonova/kernel';
 import type pg from 'pg';
-import { creditNoteContract, invoiceContract, receiptContract, statementContract } from './contracts';
-import { sampleCreditNote, sampleInvoice, sampleReceipt, sampleStatement } from './fixtures';
-import { creditNoteTemplate, invoiceTemplate, receiptTemplate, statementTemplate } from './templates';
+import {
+  creditNoteContract,
+  invoiceContract,
+  paymentVoucherContract,
+  receiptContract,
+  statementContract,
+} from './contracts';
+import {
+  sampleCreditNote,
+  sampleInvoice,
+  samplePaymentVoucher,
+  sampleReceipt,
+  sampleStatement,
+} from './fixtures';
+import {
+  creditNoteTemplate,
+  invoiceTemplate,
+  paymentVoucherTemplate,
+  receiptTemplate,
+  statementTemplate,
+} from './templates';
 
 // The finance side of the print service: each document type loads its contract data as the reader (row-level security
 // applies, so a field the reader may not see is empty and prints as a dash) and says whether it is a legal document.
@@ -291,6 +309,65 @@ const receiptType: DocumentType = {
   },
 };
 
+const paymentVoucherType: DocumentType = {
+  key: 'payment_voucher',
+  legal: true,
+  permission: 'ap.payment.print',
+  contract: paymentVoucherContract,
+  template: paymentVoucherTemplate,
+  sample: samplePaymentVoucher,
+  async load(c, company, p) {
+    const r = await c.query<{
+      id: string;
+      number: string;
+      supplier_id: string;
+      payment_date: string;
+      amount: string;
+      currency: string;
+      method: string;
+      reference: string | null;
+      status: string;
+      decimals: number;
+    }>(
+      `select r.id, r.number, r.supplier_id, r.payment_date::text, r.amount::text, r.currency, r.method, r.reference, r.status, cur.decimals
+         from ap.payment r join core.currency cur on cur.code = r.currency where r.company_id = $1 and r.id = $2`,
+      [company, p.recordId],
+    );
+    const pay = r.rows[0];
+    if (!pay) throw new CommandError('validation', 'Payment not found');
+    const alloc = await c.query<{ number: string; allocated_on: string; amount: string }>(
+      `select coalesce(nullif(b.supplier_invoice_no, ''), b.number) as number, a.allocated_on::text, a.amount::text
+         from ap.allocation a join ap.bill b on b.company_id = a.company_id and b.id = a.bill_id
+        where a.company_id = $1 and a.payment_id = $2 and a.active order by a.allocated_on, b.number`,
+      [company, pay.id],
+    );
+    const [s, b, amountWords] = await Promise.all([
+      seller(c, company),
+      buyer(c, company, pay.supplier_id),
+      words(c, company, pay.amount, pay.currency, pay.payment_date),
+    ]);
+    const m = (a: string) => money(a, pay.currency, pay.decimals)!;
+    return {
+      state: pay.status === 'reversed' ? 'cancelled' : 'posted',
+      number: pay.number,
+      defaultLanguage: s.defaultLanguage,
+      data: {
+        header: {
+          number: pay.number,
+          paymentDate: pay.payment_date,
+          method: METHODS[pay.method] ?? bi(pay.method, pay.method),
+          reference: pay.reference,
+        },
+        seller: s.party,
+        buyer: b,
+        amount: m(pay.amount),
+        amountWords,
+        allocations: alloc.rows.map((a) => ({ bill: a.number, date: a.allocated_on, amount: m(a.amount) })),
+      },
+    };
+  },
+};
+
 const MOVEMENT_TYPES = {
   invoice: bi('Invoice', 'فاتورة'),
   credit_note: bi('Credit note', 'إشعار دائن'),
@@ -378,6 +455,7 @@ export const financeDocuments = new DocumentRegistry()
   .register(taxDocumentType('invoice', invoiceContract, invoiceTemplate))
   .register(taxDocumentType('credit_note', creditNoteContract, creditNoteTemplate))
   .register(receiptType)
+  .register(paymentVoucherType)
   .register(statementType);
 
 /** `reporting.document.print` over the finance document types. */

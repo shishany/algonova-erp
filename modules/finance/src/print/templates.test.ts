@@ -1,8 +1,26 @@
 import { type PrintMark, type Template, checkTemplate, compile } from '@algonova/reporting';
 import { describe, expect, it } from 'vitest';
-import { creditNoteContract, invoiceContract, receiptContract, statementContract } from './contracts';
-import { sampleCreditNote, sampleInvoice, sampleReceipt, sampleStatement } from './fixtures';
-import { creditNoteTemplate, invoiceTemplate, receiptTemplate, statementTemplate } from './templates';
+import {
+  creditNoteContract,
+  invoiceContract,
+  paymentVoucherContract,
+  receiptContract,
+  statementContract,
+} from './contracts';
+import {
+  sampleCreditNote,
+  sampleInvoice,
+  samplePaymentVoucher,
+  sampleReceipt,
+  sampleStatement,
+} from './fixtures';
+import {
+  creditNoteTemplate,
+  invoiceTemplate,
+  paymentVoucherTemplate,
+  receiptTemplate,
+  statementTemplate,
+} from './templates';
 
 const MARK: PrintMark = {
   kind: 'original',
@@ -21,6 +39,13 @@ const cases = [
     mark: { ...MARK, kind: 'copy', copyNumber: 2 } as PrintMark,
   },
   { name: 'receipt', template: receiptTemplate, contract: receiptContract, data: sampleReceipt, mark: MARK },
+  {
+    name: 'payment-voucher',
+    template: paymentVoucherTemplate,
+    contract: paymentVoucherContract,
+    data: samplePaymentVoucher,
+    mark: MARK,
+  },
   {
     name: 'statement',
     template: statementTemplate,

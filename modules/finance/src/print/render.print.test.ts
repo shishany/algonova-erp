@@ -12,8 +12,20 @@ import { fileURLToPath } from 'node:url';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { afterAll, describe, expect, it } from 'vitest';
-import { sampleCreditNote, sampleInvoice, sampleReceipt, sampleStatement } from './fixtures';
-import { creditNoteTemplate, invoiceTemplate, receiptTemplate, statementTemplate } from './templates';
+import {
+  sampleCreditNote,
+  sampleInvoice,
+  samplePaymentVoucher,
+  sampleReceipt,
+  sampleStatement,
+} from './fixtures';
+import {
+  creditNoteTemplate,
+  invoiceTemplate,
+  paymentVoucherTemplate,
+  receiptTemplate,
+  statementTemplate,
+} from './templates';
 
 // `pnpm test:print`: needs Chrome or Edge (set PRINT_BROWSER_PATH to choose one). Golden page images (§4.12): each
 // delivered template in English, Arabic and bilingual, rendered with the bundled fonts and compared with a tolerance.
@@ -29,6 +41,7 @@ const cases = [
   { name: 'invoice', template: invoiceTemplate, data: sampleInvoice, mark: MARK },
   { name: 'credit-note', template: creditNoteTemplate, data: sampleCreditNote, mark: MARK },
   { name: 'receipt', template: receiptTemplate, data: sampleReceipt, mark: MARK },
+  { name: 'payment-voucher', template: paymentVoucherTemplate, data: samplePaymentVoucher, mark: MARK },
   { name: 'statement', template: statementTemplate, data: sampleStatement, mark: null },
 ] as const;
 

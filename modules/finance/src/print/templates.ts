@@ -275,6 +275,98 @@ export const receiptTemplate: Template = {
   ],
 };
 
+export const paymentVoucherTemplate: Template = {
+  key: 'finance.payment_voucher',
+  version: 1,
+  documentType: 'payment_voucher',
+  kind: 'document',
+  contractVersion: 1,
+  title: t('Payment voucher', 'سند صرف'),
+  page: { size: 'A4', orientation: 'portrait', marginMm: 14 },
+  footer: t('Algonova ERP', 'نظام ألجونوفا'),
+  blocks: [
+    masthead(t('Payment voucher', 'سند صرف'), [
+      { type: 'field', field: 'header.number', format: 'text', label: t('Number', 'الرقم'), align: 'end' },
+      {
+        type: 'field',
+        field: 'header.paymentDate',
+        format: 'date',
+        label: t('Date', 'التاريخ'),
+        align: 'end',
+      },
+    ]),
+    {
+      type: 'group',
+      layout: 'columns',
+      columns: 2,
+      children: [
+        {
+          type: 'group',
+          layout: 'box',
+          fill: 'soft',
+          children: [
+            { type: 'text', text: t('Paid to', 'المدفوع له'), style: 'heading' },
+            { type: 'field', field: 'buyer.name', format: 'bilingual', style: 'strong' },
+          ],
+        },
+        {
+          type: 'group',
+          layout: 'box',
+          fill: 'soft',
+          children: [
+            { type: 'text', text: t('Paid by', 'الدافع'), style: 'heading' },
+            { type: 'field', field: 'seller.name', format: 'bilingual', style: 'strong' },
+            { type: 'field', field: 'seller.vat', format: 'text', label: t('VAT number', 'الرقم الضريبي') },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'group',
+      layout: 'box',
+      children: [
+        {
+          type: 'field',
+          field: 'amount',
+          format: 'money',
+          style: 'title',
+          label: t('Amount paid', 'المبلغ المدفوع'),
+        },
+        {
+          type: 'field',
+          field: 'header.method',
+          format: 'bilingual',
+          label: t('Payment method', 'طريقة الدفع'),
+        },
+        {
+          type: 'condition',
+          when: { field: 'header.reference', op: 'exists' },
+          children: [
+            { type: 'field', field: 'header.reference', format: 'text', label: t('Reference', 'المرجع') },
+          ],
+        },
+        {
+          type: 'condition',
+          when: { field: 'amountWords', op: 'exists' },
+          children: [
+            { type: 'field', field: 'amountWords', format: 'bilingual', label: t('In words', 'كتابة') },
+          ],
+        },
+      ],
+    },
+    { type: 'text', text: t('Applied to bills', 'المسدد من الفواتير'), style: 'heading' },
+    {
+      type: 'table',
+      source: 'allocations',
+      columns: [
+        col('bill', 'Bill', 'الفاتورة', 'text', 'start', 2),
+        col('date', 'Date', 'التاريخ', 'date', 'start', 1.5),
+        col('amount', 'Amount applied', 'المبلغ المسدد', 'money', 'end', 2),
+      ],
+    },
+  ],
+};
+
 export const statementTemplate: Template = {
   key: 'finance.statement',
   version: 1,
