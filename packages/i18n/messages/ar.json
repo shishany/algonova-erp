@@ -96,6 +96,15 @@
       "assets": "الأصول الثابتة",
       "statements": "القوائم المالية",
       "close": "الإقفال الشهري",
+ track-a-finance
+track-a-finance
+      "credit": "الائتمان",
+      "collections": "التحصيل"
+
+      "printTemplates": "قوالب الطباعة",
+      "brandProfiles": "الهويات البصرية"
+main
+
  track-a-revaluation
       "credit": "الائتمان",
       "collections": "التحصيل",
@@ -103,6 +112,7 @@
 
       "printTemplates": "قوالب الطباعة",
       "brandProfiles": "الهويات البصرية"
+ main
  main
     },
     "companyNames": {
@@ -1214,7 +1224,11 @@
     "packPrint": "طباعة",
     "packHistory": "الحزم الصادرة"
   },
+ track-a-finance
+ track-a-finance
+
  track-a-revaluation
+ main
   "creditScreens": {
     "creditTitle": "المركز الائتماني",
     "creditText": "حد كل عميل، وما عليه مقابله، وهل الفاتورة القادمة مسموحة.",
@@ -1538,6 +1552,8 @@
     "rootCause": "السبب الجذري",
     "changeNote": "ما الذي سيتغير",
     "changeNoteHint": "اختياري. مثل تصحيح قائمة الأسعار."
+ track-a-finance
+
   },
   "revaluation": {
     "title": "إعادة تقييم العملات",
@@ -1570,6 +1586,7 @@
     "notAllowedText": "اطلب من مسؤول النظام صلاحية عرض إعادة تقييم العملات.",
     "rateMonthEnd": "نهاية الشهر",
     "rateDaily": "يومي"
+ main
 
   "reporting": {
     "title": "قوالب الطباعة",

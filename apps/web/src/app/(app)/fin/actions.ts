@@ -19,8 +19,11 @@ import {
   recordPromise,
   referAccount,
   releaseBlock,
+ track-a-finance
+
   runRevaluation,
   reverseRevaluation,
+ main
   requestException,
   resolveDisputeLine,
   runCreditCheck,
@@ -177,7 +180,10 @@ export async function financeAction(
     '/statements',
     '/credit',
     '/collections',
+ track-a-finance
+
     '/revaluation',
+ main
   ]) {
     revalidatePath(p, 'layout');
   }
