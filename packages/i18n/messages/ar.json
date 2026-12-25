@@ -11,6 +11,7 @@
     "export": "تصدير",
     "required": "مطلوب",
     "notAvailable": "غير متاح",
+    "poweredBy": "بدعم من Algonova Technologies",
     "languages": {
       "en": "English",
       "ar": "العربية"
@@ -335,6 +336,8 @@
     }
   },
   "auth": {
+    "brandTagline": "نواة واحدة، ونموذج بيانات واحد، وطريقة عمل واحدة — في كل حلول Algonova.",
+    "staffOnly": "حسابات الموظفين فقط، بدعوة.",
     "signInTitle": "تسجيل الدخول",
     "signInText": "استخدم حسابك في Algonova.",
     "email": "البريد الإلكتروني",
