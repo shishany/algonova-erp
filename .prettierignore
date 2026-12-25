@@ -9,3 +9,6 @@ node_modules
 .turbo
 *.sql
 supabase/config.jsonc
+
+# Golden pages are compared byte for byte (report-designer.md §4.12); a formatter must not touch them.
+**/__golden__/
