@@ -1,8 +1,20 @@
 import { executeCommand, getPool } from '@algonova/kernel';
-import { createParty, provisionMasterdataSeries } from '@algonova/masterdata';
+import { createParty, provisionMasterdataSeries, setCreditLimit } from '@algonova/masterdata';
 import { actorFor, adminPool, closeAdminPool, COMPANY } from '@algonova/testing';
 import { afterAll, expect, it } from 'vitest';
-import { enterBill, issueInvoice, provisionFinance } from './index';
+import {
+  enterBill,
+  issueInvoice,
+  openDispute,
+  proposeBlock,
+  provisionFinance,
+  rateCustomer,
+  recordContact,
+  recordPromise,
+  refreshAccounts,
+  requestException,
+  submitLimitRequest,
+} from './index';
 
 // `pnpm db:demo`: a small, invented demo dataset for Algonova — Saudi Arabia, so the finance screens show something
 // after `pnpm db:fresh`. LOCAL ONLY: it refuses to run unless the database is the local stack, and every name below is
@@ -145,4 +157,118 @@ it('adds the demo parties, invoices and bills to the first company', async () =>
     [company],
   );
   expect(count.rows[0]!.n).toBeGreaterThanOrEqual(INVOICES.length);
+});
+
+// Credit and collections on top of the demo invoices (part 17): limits, classes, one request of each kind and a first
+// contact, promise and dispute, so the credit and collections screens show something. Fixed keys, safe to run again.
+it('adds the demo credit limits and a few collection records', async () => {
+  const admin = adminPool();
+  const url = process.env.DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+  if (!/@(127\.0\.0\.1|localhost)[:/]/.test(url))
+    throw new Error('The demo data is for the local database only');
+  const user = (
+    await admin.query<{ id: string }>("select id from auth.users where email = 'dev@algonova.local'")
+  ).rows[0];
+  if (!user) throw new Error('Run `pnpm db:create-staff` first');
+  const actor = actorFor(user);
+  const company = COMPANY.sa;
+  await provisionFinance(admin, company);
+  const pool = getPool(url);
+  const run = async (command: unknown, key: string, input: unknown) => {
+    const r = await executeCommand(pool, command as never, {
+      actor,
+      companyId: company,
+      idempotencyKey: key,
+      input,
+      channel: 'script',
+    });
+    if (!r.ok) throw new Error(`${key}: ${r.code}: ${r.message}`);
+    return r.data as { id: string };
+  };
+  const ids = (
+    await admin.query<{ id: string; role_id: string; external_id: string }>(
+      `select p.id, r.id as role_id, p.external_id from masterdata.party p
+         join masterdata.party_role r on r.company_id = p.company_id and r.party_id = p.id and r.role = 'customer'
+        where p.company_id = $1 and p.external_id = any($2)`,
+      [company, CUSTOMERS.map((c) => c.id)],
+    )
+  ).rows;
+  const by = (k: string) => {
+    const x = ids.find((v) => v.external_id === k);
+    if (!x) throw new Error('Run the first demo step first');
+    return x;
+  };
+  const today = (
+    await admin.query<{ d: string }>("select (now() at time zone 'Asia/Riyadh')::date::text as d")
+  ).rows[0]!.d;
+  const limits: Array<[string, string, string, 'A' | 'B' | 'C']> = [
+    ['demo-c1', '40000.00', '10', 'A'],
+    ['demo-c2', '8000.00', '0', 'C'],
+    ['demo-c3', '60000.00', '5', 'B'],
+  ];
+  for (const [id, amount, tolerancePct, riskClass] of limits) {
+    await run(setCreditLimit, `demo-limit-${id}`, {
+      partyRoleId: by(id).role_id,
+      amount,
+      currency: 'SAR',
+      tolerancePct,
+      validFrom: '2026-01-01',
+      reason: 'Demo data',
+    });
+    await run(rateCustomer, `demo-rate-${id}`, { customerId: by(id).id, riskClass });
+  }
+  await run(submitLimitRequest, 'demo-limit-request', {
+    customerId: by('demo-c1').id,
+    type: 'increase',
+    amount: '60000.00',
+    currency: 'SAR',
+    tolerancePct: '10',
+    validFrom: today,
+    reason: 'Larger phase 3 engagement agreed with the customer',
+  });
+  await run(requestException, 'demo-exception', {
+    customerId: by('demo-c2').id,
+    kind: 'document',
+    amount: '3000.00',
+    currency: 'SAR',
+    reason: 'Month-end invoice, payment promised on the 15th',
+  });
+  await run(proposeBlock, 'demo-block-proposal', {
+    customerId: by('demo-c2').id,
+    evidence: { note: 'Two reminders sent, no reply for 30 days' },
+  });
+  await run(refreshAccounts, 'demo-refresh', {});
+  await run(recordContact, 'demo-contact', {
+    customerId: by('demo-c2').id,
+    channel: 'call',
+    summary: 'Spoke to the accountant; the invoice is with the director for signature',
+  });
+  const open = (
+    await admin.query<{ id: string }>(
+      `select i.id from ar.invoice i where i.company_id = $1 and i.customer_id = $2 and i.memo = 'Demo data' order by i.issue_date limit 1`,
+      [company, by('demo-c1').id],
+    )
+  ).rows[0];
+  if (!open) throw new Error('The demo invoices are missing');
+  await run(recordPromise, 'demo-promise', {
+    customerId: by('demo-c1').id,
+    promisedBy: 'Finance manager',
+    lines: [{ dueOn: today, amount: '5000.00', currency: 'SAR' }],
+  });
+  await run(openDispute, 'demo-dispute', {
+    customerId: by('demo-c1').id,
+    reasonCode: (
+      await admin.query<{ code: string }>(
+        'select code from collections.dispute_reason where company_id = $1 and active order by code limit 1',
+        [company],
+      )
+    ).rows[0]!.code,
+    description: 'The customer says the first phase was invoiced twice for the same visit',
+    lines: [{ invoiceId: open.id, amount: '2000.00' }],
+  });
+  const n = await admin.query<{ n: number }>(
+    'select count(*)::int as n from collections.dispute_case where company_id = $1',
+    [company],
+  );
+  expect(n.rows[0]!.n).toBeGreaterThanOrEqual(1);
 });

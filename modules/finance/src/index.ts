@@ -23,6 +23,8 @@ import {
   uuid,
   type PostLine,
 } from './posting';
+import { creditGate, creditGateRecord, hasBlockRelease, provisionCredit } from './credit';
+import { provisionCollections } from './collections';
 import { syncInvoiceStatus } from './receipts';
 
 // Phase 05 finance commands: the general ledger (posting service, manual journals, reversal, periods, deferrals) and
@@ -361,7 +363,7 @@ const invoiceLine = z.object({
   incomeAccountId: uuid.optional(),
 });
 
-async function requireCustomer(ctx: CommandContext, partyId: string) {
+async function requireCustomer(ctx: CommandContext, partyId: string, on?: string) {
   const role = await rows<{ status: string; blocks: string[] }>(
     ctx,
     "select status, blocks from masterdata.party_role where company_id=$1 and party_id=$2 and role='customer' and active",
@@ -370,7 +372,12 @@ async function requireCustomer(ctx: CommandContext, partyId: string) {
   const r = role[0];
   if (!r) throw new CommandError('validation', 'The party is not a customer');
   if (r.status !== 'active') throw new CommandError('validation', 'The customer is not active');
-  if (r.blocks.includes('invoicing') || r.blocks.includes('posting'))
+  // A credit block lifts for one document only with an approved release (credit-management.md §3.4 step 4); an
+  // administrative block never does.
+  if (
+    (r.blocks.includes('invoicing') || r.blocks.includes('posting')) &&
+    !(await hasBlockRelease(ctx, partyId, on ?? (await today(ctx))))
+  )
     throw new CommandError('validation', 'The customer is blocked for invoicing');
 }
 
@@ -516,7 +523,7 @@ export async function createInvoiceDocument(
     memo?: string;
   },
 ) {
-  await requireCustomer(ctx, i.customerId);
+  await requireCustomer(ctx, i.customerId, i.issueDate);
   const supply = i.supplyDate ?? i.issueDate;
   const dec = await decimalsOf(ctx, i.currency);
   const fx = await documentRate(ctx, i.currency, i.issueDate);
@@ -540,6 +547,18 @@ export async function createInvoiceDocument(
     [ctx.companyId, i.customerId],
   );
   const due = i.dueDate ?? (await calc(ctx, '($1::date + $2::int)', [i.issueDate, terms[0]?.days ?? 30]));
+  // The credit check is part of the command (credit-management.md §3.2): an invoice over the limit or on a credit
+  // block is held unless an approved exception covers it. Credit notes only reduce what is owed.
+  const gate =
+    i.kind === 'invoice'
+      ? await creditGate(ctx, {
+          customerId: i.customerId,
+          amount: total,
+          currency: i.currency,
+          on: i.issueDate,
+          termsDays: Number(await calc(ctx, '($1::date - $2::date)', [due, i.issueDate])),
+        })
+      : undefined;
   const series = i.kind === 'credit_note' ? SERIES.creditNote : SERIES.invoice;
   const number = await draw(ctx, series, i.issueDate);
   const inv = await one<{ id: string }>(
@@ -566,6 +585,15 @@ export async function createInvoiceDocument(
       i.memo ?? null,
     ],
   );
+  if (gate)
+    await creditGateRecord(ctx, gate, {
+      customerId: i.customerId,
+      documentType: 'ar.invoice',
+      documentId: inv.id,
+      amount: total,
+      currency: i.currency,
+      on: i.issueDate,
+    });
   let n = 0;
   for (const l of computed)
     await rows(
@@ -706,6 +734,7 @@ const CHART: Array<
   ['4200', 'Technology revenue', 'إيرادات التقنية', 'income'],
   ['4900', 'Realised exchange gain', 'أرباح فروق عملة محققة', 'income'],
   ['4910', 'Bank interest income', 'إيرادات الفوائد البنكية', 'income'],
+  ['4920', 'Unrealised exchange difference', 'فروق عملة غير محققة', 'income'],
   ['5100', 'Cost of services', 'تكلفة الخدمات', 'expense'],
   ['6100', 'Salaries', 'الرواتب', 'expense'],
   ['6200', 'Rent', 'الإيجار', 'expense'],
@@ -806,6 +835,7 @@ export async function provisionFinance(
     ['ledger.entry', 'rounding', '6900'],
     ['bank.line', 'charges', '6940'],
     ['bank.line', 'interest', '4910'],
+    ['ledger.revaluation', 'fx_unrealised', '4920'],
     ['bank.transfer', 'exchange_transit', '1190'],
     ['tax.return.settled', 'tax_output', '2200'],
     ['tax.return.settled', 'tax_input', '1300'],
@@ -842,6 +872,8 @@ export async function provisionFinance(
   await provisionBanking(admin, companyId);
   await provisionBudgets(admin, companyId);
   await provisionStatements(admin, companyId);
+  await provisionCredit(admin, companyId);
+  await provisionCollections(admin, companyId);
 }
 
 export { today };
@@ -855,3 +887,9 @@ export * from './intercompany';
 export * from './budgets';
 export * from './assets';
 export * from './statements';
+export * from './credit';
+export * from './collections';
+export * from './revaluation';
+export * from './print/contracts';
+export * from './print/documents';
+export * from './print/templates';
