@@ -97,8 +97,15 @@
       "statements": "Financial statements",
       "close": "Month-end close",
  track-a-finance
+ track-a-finance
       "credit": "Credit",
       "collections": "Collections"
+
+ track-a-revaluation
+      "credit": "Credit",
+      "collections": "Collections",
+      "revaluation": "Revaluation"
+ main
 
       "printTemplates": "Print templates",
       "brandProfiles": "Brand profiles"
@@ -1214,6 +1221,10 @@
     "packHistory": "Issued packs"
   },
  track-a-finance
+ track-a-finance
+
+ track-a-revaluation
+ main
   "creditScreens": {
     "creditTitle": "Credit position",
     "creditText": "Every customer's limit, what they owe against it, and whether the next invoice is cleared.",
@@ -1537,6 +1548,41 @@
     "rootCause": "Root cause",
     "changeNote": "What will change",
     "changeNoteHint": "Optional. For example a corrected price list."
+ track-a-finance
+
+  },
+  "revaluation": {
+    "title": "Currency revaluation",
+    "text": "Foreign-currency balances of receivables, payables and bank accounts revalued at the period-end rate. The difference is unrealised and is reversed the next day.",
+    "run": "Run revaluation",
+    "runTitleDialog": "Run the currency revaluation",
+    "runHint": "Revalues every foreign balance as of the date at the dated period-end rate. A currency without a rate stops the run.",
+    "asOf": "As of",
+    "asOfHint": "Usually the last day of the period.",
+    "done": "The revaluation is posted",
+    "doneReverse": "The revaluation is reversed",
+    "kpiLast": "Last revaluation",
+    "kpiDifference": "Last difference",
+    "kpiWaiting": "Waiting for reversal",
+    "none": "None yet",
+    "emptyTitle": "No revaluation yet",
+    "emptyText": "Run it at the end of a period to show foreign balances at the period-end rate.",
+    "runTitle": "As of {date}",
+    "reversalOn": "Reversal dated {date}",
+    "rateKind": "Rate type: {type}",
+    "stPosted": "Awaiting reversal",
+    "stReversed": "Reversed",
+    "total": "Net difference",
+    "noLines": "Nothing needed revaluing on this date.",
+    "reverseNow": "Reverse now",
+    "reverseTitle": "Reverse the revaluation as of {date}",
+    "reverseHint": "The reversal is dated {date}.",
+    "reverseNote": "It is refused while the period of the reversal is closed. Reopen it first.",
+    "notAllowed": "You cannot see this page",
+    "notAllowedText": "Ask your administrator for the right to see currency revaluations.",
+    "rateMonthEnd": "month-end",
+    "rateDaily": "daily"
+ main
 
   "reporting": {
     "title": "Print templates",

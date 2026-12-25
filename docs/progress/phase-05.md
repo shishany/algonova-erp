@@ -641,6 +641,14 @@ The two specifications do not contain a "First build slice" section, so this sli
    - `select to_regclass('collections.account') is not null and to_regclass('collections.dispute_line') is not null and exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'collections' and p.proname = 'overdue_on') and exists (select 1 from core.permission where key = 'collections.step.run');`
 4. Decide: who may approve an exception above which amount (the stored thresholds are zero), and whether a customer with no limit and long terms should be held (decision 4).
 
+ track-a-finance
+
+ phase-05o-credit-collections
+## Handover
+
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 (screens, scorecard, reviews and write-off proposals still open); (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+
+ main
 ## Part 17 — credit and collections screens (branch `track-a-finance`)
 
 ### Plan
@@ -683,6 +691,41 @@ The two specifications do not contain a "First build slice" section, so this sli
 3. Hosted database: no new migration in this part.
 4. Decide: the stored owner-approval amounts are still zero (part 16 decision 4).
 
+ track-a-finance
 ## Handover
 
 Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 and their screens in part 17 (scorecard, reviews, set-up pages, write-off proposals and letters still open); (4) multi-currency revaluation, then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+
+## Part 18 — multi-currency revaluation (branch `track-a-finance`, second PR)
+
+**Built.** `general-ledger.md` §3.6 rule 3 and §10 check 7.
+- Migration `20261231110000_fx_revaluation.sql`: `ledger.revaluation_run` (one per company and as-of date), `ledger.revaluation_entry` (one posted entry per module group, with its reversal) and `ledger.revaluation_line` (what each account carried, the rate used, the revalued value and the difference). Run, entry and line figures cannot be edited (guard triggers). New rights `ledger.revaluation.view`, `.create`, `.edit` (the last only so the reversal can mark a run reversed), given to the administrator and the finance manager; the auditor sees.
+- Chart account **4920 Unrealised exchange difference** (income) and the posting rule `ledger.revaluation` / `fx_unrealised`.
+- Commands `ledger.revaluation.run {asOf, currencies?}` and `ledger.revaluation.reverse {runId}` in `modules/finance/src/revaluation.ts`. The run takes every foreign-currency balance as of the date of the receivable and payable control accounts (per customer or supplier) and of the accounts linked to a bank account, values it at the dated rate, and posts the difference as one entry per module group (a control account accepts postings only from its own module). A missing rate stops the whole run and names the currency and date. The mirror entry is dated the next day and is posted at once when that period is open; otherwise the run stays "awaiting reversal" and the reverse command posts it later (refused while the period is closed).
+- Screen **Finance → Revaluation** (`/revaluation`): last run, last difference, runs waiting for reversal; each run with its lines (account, party, foreign balance × rate, carried → revalued, difference) and the state; *Run revaluation* (date, default the last day of the previous month) and *Reverse now*. English and Arabic, screenshots `docs/progress/phase-05/p18-*`.
+- Tests `modules/finance/src/revaluation.db.test.ts` (4): gain at the month-end rate preferred to the daily rate and reversed next day with the account back at its document value; loss kept while the next period is closed, refused reversal, then reversed; missing rate refused naming the currency and date; the right is required and another company sees no run.
+
+### Decisions needing Moneer (recommendation already applied)
+
+1. **Period-end rate = the dated `month_end` rate, else the `daily` rate of that day** (constants `REVALUATION_RATE_TYPE` and `REVALUATION_FALLBACK_RATE_TYPE`). The spec only says "period-end rate". Pegged currencies are handled by the existing rate lookup.
+2. **Balance-based, not per document**: one revaluation per account, currency and party from the ledger, not per open invoice. It matches the spec's "balances" and keeps the sub-ledger untouched; the realised difference at settlement is still measured against the document rate, so the next-day reversal is required.
+3. **One run per as-of date.** Entries dated before the date but posted after the run are picked up by the next period's run, not by repeating the run. *Recommendation:* add a "rerun" that reverses and replaces a run only if finance asks.
+4. **The reversal is dated the day after the as-of date** (the first day of the next period for a period end). The original entry keeps its "posted" status and is mirrored by a second entry (the ledger's own reversal would take the original date).
+5. **One net unrealised account (4920, income)**: gains credit it and losses debit it, so a net loss shows as a negative balance there. *Recommendation:* split into a gain and a loss account only if the statements need them.
+6. The three revaluation tables get an `edit` right because the platform's row policies require it for any update; it is not a screen right.
+
+### Not built
+Per-document revaluation and its schedule; other foreign-currency monetary accounts (prepayments, deferrals, loans); a scheduled or automatic run at close (the close checklist does not yet look for a revaluation); a print; the revaluation step in the month-end close monitor; translation to a Group currency (that is consolidation, already built).
+
+### What you must do and test
+1. Local database: `pnpm db:reset`, `pnpm db:finance`, `pnpm db:create-staff`, `pnpm db:demo` once every track has finished. (The shared database was **not** reset tonight: the migration was applied to it directly and role templates were copied again.)
+2. Enter a month-end rate for a foreign currency (Finance → rates), post a foreign balance to a bank account, then Finance → Revaluation → *Run revaluation* on the last day of the month; open the journal to see the entry and the mirror on the next day.
+3. **Hosted database:** apply `supabase/migrations/20261231110000_fx_revaluation.sql` yourself. Read-only check, true when it is in place:
+   `select exists (select 1 from information_schema.tables where table_schema = 'ledger' and table_name = 'revaluation_run') and exists (select 1 from core.permission where key = 'ledger.revaluation.edit') and exists (select 1 from pg_trigger where tgname = 'revaluation_run_guard') as applied;`
+   New companies get account 4920 and the posting rule when finance is provisioned (`pnpm db:finance`); an existing hosted company needs that command once.
+
+## Handover
+
+Next in this phase, in this order: (1) the consolidation leftovers (done in part 13: counting reversed entries and carrying earlier months; still open: perimeter and settings page, mapping monitor, investment against equity and margin eliminations, auto-accept, partner accounts in posting) only if the owner still wants them; (2) the forms are done in part 14 except the payables approval worklist (it needs a bill approval command) and the items under "Not built" in part 14; the look is still pending his approval; (3) credit management and collections are built as a first slice in part 16 and their screens in part 17 (scorecard, reviews, set-up pages, write-off proposals and letters still open); (4) multi-currency revaluation is built in part 18; then the open gaps above, starting with credit limits, payment runs and withholding tax, then deposit slips, cash counts, forecast additions, corporate cards and the guarantee entries and reminders. All phase 05 migrations are applied locally only; never run them against a hosted database.
+ main
+ main

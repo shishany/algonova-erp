@@ -966,3 +966,110 @@ export async function loadDisputeCase(
     };
   });
 }
+ track-a-finance
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Currency revaluation (general-ledger.md §3.6 rule 3): the runs, what each carried and moved, and whether the
+// reversal has been posted.
+export interface RevaluationLineRow {
+  id: string;
+  accountCode: string;
+  accountEn: string;
+  accountAr: string;
+  partyEn: string | null;
+  partyAr: string | null;
+  currency: string;
+  balanceTx: string;
+  carriedBase: string;
+  rate: string;
+  rateKind: string;
+  revaluedBase: string;
+  difference: string;
+}
+export interface RevaluationRunRow {
+  id: string;
+  asOf: string;
+  reversalDate: string;
+  state: 'posted' | 'reversed';
+  totalDifference: string;
+  rateType: string;
+  memo: string | null;
+  pendingReversals: number;
+  lines: RevaluationLineRow[];
+}
+export interface RevaluationPage {
+  today: string;
+  base: string;
+  canRun: boolean;
+  runs: RevaluationRunRow[];
+}
+
+export async function loadRevaluations(actor: Actor, companyId: string): Promise<RevaluationPage> {
+  return run(actor, companyId, async (c) => {
+    const head = (
+      await c.query(
+        `select core.business_date()::text as today,
+                (select base_currency::text from core.company where id = $1) as base,
+                core.has_permission($1, 'ledger.revaluation.create') as can_run`,
+        [companyId],
+      )
+    ).rows[0];
+    const runs = (
+      await c.query(
+        `select r.id, r.as_of::text, r.reversal_date::text, r.state, r.total_difference::text, r.rate_type, r.memo,
+                (select count(*) from ledger.revaluation_entry e where e.run_id = r.id and e.reversal_entry_id is null)::int as pending
+           from ledger.revaluation_run r where r.company_id = $1 and r.active order by r.as_of desc limit 24`,
+        [companyId],
+      )
+    ).rows;
+    const party = PARTY('p');
+    const lines = runs.length
+      ? (
+          await c.query(
+            `select l.id, l.run_id, a.code, a.name_en, a.name_ar, ${party.en} as party_en, ${party.ar} as party_ar,
+                    l.currency::text, l.balance_tx::text, l.carried_base::text, l.rate::text, l.rate_kind,
+                    l.revalued_base::text, l.difference::text
+               from ledger.revaluation_line l
+               join ledger.account a on a.company_id = l.company_id and a.id = l.account_id
+               left join masterdata.party p on p.company_id = l.company_id and p.id = l.party_id
+              where l.company_id = $1 and l.run_id = any($2::uuid[]) order by a.code, l.currency, l.created_at`,
+            [companyId, runs.map((r) => r.id)],
+          )
+        ).rows
+      : [];
+    return {
+      today: str(head?.today),
+      base: str(head?.base),
+      canRun: head?.can_run === true,
+      runs: runs.map((r) => ({
+        id: str(r.id),
+        asOf: str(r.as_of),
+        reversalDate: str(r.reversal_date),
+        state: r.state === 'reversed' ? ('reversed' as const) : ('posted' as const),
+        totalDifference: str(r.total_difference),
+        rateType: str(r.rate_type),
+        memo: s(r.memo),
+        pendingReversals: num(r.pending),
+        lines: lines
+          .filter((l) => l.run_id === r.id)
+          .map((l) => ({
+            id: str(l.id),
+            accountCode: str(l.code),
+            accountEn: str(l.name_en),
+            accountAr: str(l.name_ar),
+            partyEn: s(l.party_en),
+            partyAr: s(l.party_ar),
+            currency: str(l.currency),
+            balanceTx: str(l.balance_tx),
+            carriedBase: str(l.carried_base),
+            rate: str(l.rate),
+            rateKind: str(l.rate_kind),
+            revaluedBase: str(l.revalued_base),
+            difference: str(l.difference),
+          })),
+      })),
+    };
+  });
+}
+ main

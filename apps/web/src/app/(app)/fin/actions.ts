@@ -19,6 +19,11 @@ import {
   recordPromise,
   referAccount,
   releaseBlock,
+ track-a-finance
+
+  runRevaluation,
+  reverseRevaluation,
+ main
   requestException,
   resolveDisputeLine,
   runCreditCheck,
@@ -73,6 +78,8 @@ export type ActionResult = { ok: true; data?: unknown } | { ok: false; code: str
 // Every write on these screens is a command (CLAUDE.md rule 4). Only the commands listed here can be called, and they
 // run in the company the person is working in, with their own rights.
 const COMMANDS = {
+  runRevaluation,
+  reverseRevaluation,
   recordPayment,
   allocatePayment,
   reversePayment,
@@ -173,6 +180,10 @@ export async function financeAction(
     '/statements',
     '/credit',
     '/collections',
+ track-a-finance
+
+    '/revaluation',
+ main
   ]) {
     revalidatePath(p, 'layout');
   }

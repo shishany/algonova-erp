@@ -96,6 +96,7 @@
       "assets": "الأصول الثابتة",
       "statements": "القوائم المالية",
       "close": "الإقفال الشهري",
+ track-a-finance
 track-a-finance
       "credit": "الائتمان",
       "collections": "التحصيل"
@@ -103,6 +104,16 @@ track-a-finance
       "printTemplates": "قوالب الطباعة",
       "brandProfiles": "الهويات البصرية"
 main
+
+ track-a-revaluation
+      "credit": "الائتمان",
+      "collections": "التحصيل",
+      "revaluation": "إعادة التقييم"
+
+      "printTemplates": "قوالب الطباعة",
+      "brandProfiles": "الهويات البصرية"
+ main
+ main
     },
     "companyNames": {
       "sa": "Algonova — السعودية",
@@ -1214,6 +1225,10 @@ main
     "packHistory": "الحزم الصادرة"
   },
  track-a-finance
+ track-a-finance
+
+ track-a-revaluation
+ main
   "creditScreens": {
     "creditTitle": "المركز الائتماني",
     "creditText": "حد كل عميل، وما عليه مقابله، وهل الفاتورة القادمة مسموحة.",
@@ -1537,6 +1552,41 @@ main
     "rootCause": "السبب الجذري",
     "changeNote": "ما الذي سيتغير",
     "changeNoteHint": "اختياري. مثل تصحيح قائمة الأسعار."
+ track-a-finance
+
+  },
+  "revaluation": {
+    "title": "إعادة تقييم العملات",
+    "text": "أرصدة العملات الأجنبية للذمم المدينة والدائنة والحسابات البنكية بسعر نهاية الفترة. الفرق غير محقق ويُعكس في اليوم التالي.",
+    "run": "تشغيل إعادة التقييم",
+    "runTitleDialog": "تشغيل إعادة تقييم العملات",
+    "runHint": "يعيد تقييم كل رصيد بعملة أجنبية في التاريخ المحدد بسعر نهاية الفترة المؤرخ. تتوقف العملية إذا غاب سعر عملة.",
+    "asOf": "بتاريخ",
+    "asOfHint": "عادة آخر يوم في الفترة.",
+    "done": "تم ترحيل إعادة التقييم",
+    "doneReverse": "تم عكس إعادة التقييم",
+    "kpiLast": "آخر إعادة تقييم",
+    "kpiDifference": "آخر فرق",
+    "kpiWaiting": "بانتظار العكس",
+    "none": "لا شيء بعد",
+    "emptyTitle": "لا توجد إعادة تقييم بعد",
+    "emptyText": "شغّلها في نهاية الفترة لعرض الأرصدة الأجنبية بسعر نهاية الفترة.",
+    "runTitle": "بتاريخ {date}",
+    "reversalOn": "تاريخ العكس {date}",
+    "rateKind": "نوع السعر: {type}",
+    "stPosted": "بانتظار العكس",
+    "stReversed": "معكوس",
+    "total": "صافي الفرق",
+    "noLines": "لا شيء يحتاج إعادة تقييم في هذا التاريخ.",
+    "reverseNow": "اعكس الآن",
+    "reverseTitle": "عكس إعادة التقييم بتاريخ {date}",
+    "reverseHint": "تاريخ العكس {date}.",
+    "reverseNote": "يُرفض العكس ما دامت فترته مغلقة. أعد فتحها أولاً.",
+    "notAllowed": "لا يمكنك عرض هذه الصفحة",
+    "notAllowedText": "اطلب من مسؤول النظام صلاحية عرض إعادة تقييم العملات.",
+    "rateMonthEnd": "نهاية الشهر",
+    "rateDaily": "يومي"
+ main
 
   "reporting": {
     "title": "قوالب الطباعة",
