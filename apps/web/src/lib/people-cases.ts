@@ -225,7 +225,8 @@ export async function loadCase(actor: Actor, companyId: string, id: string): Pro
            from hr.employee_case c cross join lateral hr.case_progress(c.id) pr where c.company_id = $1 and c.id = $2`,
         [companyId, id],
       )
-    ).rows[0]!;
+    ).rows[0];
+    if (!more) return null;
     const items = (
       await c.query(
         `select i.id, i.title_en, i.title_ar, i.owner_kind, i.owner_user_id, i.owner_role, i.due_on::text, i.required,
