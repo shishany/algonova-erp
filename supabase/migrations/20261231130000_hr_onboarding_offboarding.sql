@@ -228,6 +228,23 @@ language sql stable security definer set search_path = '' as $$
      and (core.has_permission(i.company_id, 'hr.case.view') or hr.owns_item_in_case(i.company_id, p_case))
 $$;
 
+-- Whose case it is, for someone who may see the case but not the employee record (an item owner in finance or IT):
+-- the employee number and name only, nothing else of the employee (§5 rule 9).
+create or replace function hr.case_person(p_case uuid) returns table (employee_number text, name_en text, name_ar text)
+language sql stable security definer set search_path = '' as $$
+  select e.number,
+         coalesce(p.name_en, nullif(btrim(concat_ws(' ', p.first_name_en, p.family_name_en)), ''), p.code),
+         coalesce(p.name_ar, nullif(btrim(concat_ws(' ', p.first_name_ar, p.family_name_ar)), ''), p.name_en, p.code)
+    from hr.employee_case c
+    join hr.employee e on e.company_id = c.company_id and e.id = c.employee_id
+    join masterdata.party p on p.company_id = e.company_id and p.id = e.party_id
+   where c.company_id = core.current_company_id() and c.id = p_case
+     and (core.has_permission(c.company_id, 'hr.case.view') or hr.owns_item_in_case(c.company_id, c.id)
+          or hr.is_self(c.company_id, c.employee_id))
+$$;
+revoke all on function hr.case_person(uuid) from public;
+grant execute on function hr.case_person(uuid) to authenticated, service_role;
+
 revoke all on function hr.holds_queue(uuid, text), hr.owns(uuid, uuid, text), hr.owns_item_in_case(uuid, uuid),
   hr.case_progress(uuid), hr.area_open_items(uuid, text) from public;
 grant execute on function hr.holds_queue(uuid, text), hr.owns(uuid, uuid, text), hr.owns_item_in_case(uuid, uuid),
