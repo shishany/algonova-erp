@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { loadEmployee } from '../../../../lib/people';
+import { loadEmployeeCases } from '../../../../lib/people-cases';
 import { getCurrentCompany, requireSession } from '../../../../lib/session';
 import { EmployeeView } from './employee-view';
 
@@ -10,5 +11,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!current) return null;
   const detail = await loadEmployee(session.actor, current.id, id).catch(() => null);
   if (!detail) notFound();
-  return <EmployeeView detail={detail} />;
+  const cases = await loadEmployeeCases(session.actor, current.id, id).catch(() => []);
+  return <EmployeeView detail={detail} cases={cases} />;
 }

@@ -3,14 +3,26 @@ import {
   activateEmployee,
   addDocument,
   approveContractChange,
+  assignItem,
   changeAssignment,
+  closeCase,
+  completeItem,
   createContract,
   createEmployee,
   endEmployment,
+  issueItem,
+  openCase,
+  overrideClearance,
+  recordExitInterview,
   rehireEmployee,
   rejectContractChange,
   renewDocument,
   requestContractChange,
+  returnItem,
+  saveChecklist,
+  signClearance,
+  skipItem,
+  withdrawClearance,
 } from '@algonova/hr';
 import { executeCommand, getPool } from '@algonova/kernel';
 import { createParty } from '@algonova/masterdata';
@@ -37,6 +49,19 @@ const COMMANDS = {
   rejectContractChange,
   endEmployment,
   rehireEmployee,
+  // Onboarding and offboarding (onboarding-and-offboarding.md §6).
+  saveChecklist,
+  openCase,
+  completeItem,
+  skipItem,
+  assignItem,
+  signClearance,
+  withdrawClearance,
+  overrideClearance,
+  issueItem,
+  returnItem,
+  recordExitInterview,
+  closeCase,
 } as const;
 export type HrCommand = keyof typeof COMMANDS;
 
@@ -61,7 +86,16 @@ export async function hrAction(name: HrCommand, input: unknown, key: string): Pr
     channel: 'web',
   });
   if (!result.ok) return { ok: false, code: result.code, message: result.message };
-  for (const p of ['/people', '/employees', '/contract-changes', '/employee-documents', '/positions']) {
+  for (const p of [
+    '/people',
+    '/employees',
+    '/contract-changes',
+    '/employee-documents',
+    '/positions',
+    '/cases',
+    '/my-items',
+    '/checklists',
+  ]) {
     revalidatePath(p, 'layout');
   }
   return { ok: true, data: result.data };
