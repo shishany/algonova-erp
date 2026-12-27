@@ -79,3 +79,66 @@ Next ready People item: see `docs/BUILD-PLAN.md` (Phase 6). Open in this module:
 
 ### Handover (Track B, night of 25 Dec 2026)
 Part 2 is done (PR for `track-b-people`). The next item, onboarding and offboarding (#86), had no specification, so two documentation PRs were opened instead of code: `docs/design/modules/onboarding-and-offboarding.md` (D9) and ADR-0015 (recommendations applied, pending the owner; the clearance gate and exit-interview privacy are flagged). **Not built:** the #86 migration, commands (`hr.checklist.save`, `hr.case.*`, `hr.clearance.*`, `hr.issued_item.*`) and screens; build it after the owner confirms ADR-0015 (§10 of the specification is the acceptance list). Also open: names-only team view for managers, organisation chart, prints, reminder job.
+
+## Part 3 — onboarding and offboarding (#86, branch `phase-06-onboarding-offboarding`)
+
+**Plan.** (1) One migration: dated checklist templates and their items, the case, its items, clearance signatures, a plain issued-item list and the exit interview, all with RLS and the standard columns. (2) Commands `hr.checklist.save`, `hr.case.open`, `hr.case_item.complete/.skip/.assign`, `hr.clearance.sign/.withdraw/.override`, `hr.issued_item.issue/.return`, `hr.exit_interview.record`, `hr.case.close`. (3) Activation opens the onboarding case and an employment end opens the offboarding case, in the same transaction. (4) The settlement gate as a function end of service (#90) will read. (5) Two seeded templates and two settings, marked "to confirm". (6) Database tests for every acceptance check in §10. (7) Screens in the Finance look (ADR-0010): cases worklist, case page, My items, checklists, overview tiles, a tab on the employee card. (8) English and Arabic text, demo data, screenshots in both directions.
+
+### What was built
+- **Migration** `supabase/migrations/20261231130000_hr_onboarding_offboarding.sql`. Tables: `hr.checklist_template` and `hr.checklist_template_item` (dated versions, no overlap per code); `hr.employee_case` (one per employment period and direction); `hr.case_item` (copied from the template, so a later template change never rewrites a running case); `hr.clearance_signature` (one current signature per area, withdrawal only); `hr.issued_item`; and `hr.exit_interview`. A closed case refuses every change. Functions: `hr.case_progress`, `hr.area_open_items`, `hr.settlement_gate(employee)` (block by default; *allowed* once cleared or overridden), `hr.leaving_reasons(from, to)` (groups of five or more only), and `hr.case_person` (an item owner sees the employee's number and name only).
+- **Commands** in `modules/hr/src/cases.ts`, all Zod-checked, permission-checked, idempotent and audited, publishing `hr.case.opened`, `hr.case_item.done`, `hr.onboarding.completed`, `hr.offboarding.cleared`, `hr.case.closed`, `hr.clearance.overridden` and `hr.issued_item.lost`.
+- **Rules carried:**
+  - A required item is skipped only by HR.
+  - Manager items go to the manager on the due date, or to HR when there is none.
+  - An area signs only when its required items are done. Issued items also need everything returned.
+  - The leaver never signs their own clearance.
+  - A withdrawn signature reopens the case.
+  - Closing with items still open needs the override right and a reason; the open items are kept as they stood.
+- **Screens:**
+  - `/cases`: chips for onboarding, offboarding, overdue and cleared; one card per case with progress and the next item.
+  - `/cases/[id]`: items by area with owner and due date; clearance with sign and withdraw; the settlement gate with override; issued items with issue and return; the exit interview, shown only to whoever holds its right; close.
+  - `/my-items`: what is given to me or to a queue I hold.
+  - `/checklists`: every version, and "Save as a new version" from a date.
+  - Elsewhere: three tiles on the People overview, and a *Joining and leaving* tab on the employee card.
+  - Text: 157 new labels in each language.
+- **Demo data** (`pnpm db:demo-hr`): the long-serving people's onboarding is finished and closed, each with a laptop. Khalid's onboarding stays open with three items done. Noura's offboarding is open, with her laptop still to come back.
+
+### Owner decisions used (ADR-0015)
+- **1, 4, 5, 6: confirmed.** The gate blocks by default, as the dated setting `clearance_gate = block`. Item owners are a named person, a role queue or the manager. The exit interview is optional; its notes need `hr.exit_interview.view`, which only the HR manager role holds, and reasons are reported in groups of five or more. The case opens at activation, and HR ticks the employee's own items.
+- **3: applied by default, awaiting your explicit yes.** One template per direction, with optional conditions on leaving kind and department; the most specific match wins. The two seeded templates and the setting "onboarding overdue after probation" are marked *to confirm*.
+- **2: changed, as you asked.** The issued-item step is the original plain stand-in: description, serial or reference, issue and return dates, and condition. It holds no value, no custody record and no link to fixed assets. The full asset module gets its own specification; this PR does not cover it.
+
+### Acceptance (§10)
+Checks 1–13 are covered by `modules/hr/src/cases.db.test.ts` (15 tests, including a termination variant and closing with open items). Another company's rows are invisible. The new rights match the code catalogue (`guard.db.test`).
+
+### Known gaps (not built here)
+- **Recruitment (#85) is not built.** A case opens from an employee created by hand, as hiring does today; there is no live link to a vacancy or an offer.
+- **Personal tasks are not built.** `case_item.task_id` stays empty, nothing listens for a task being done, and My items stands in for the task list.
+- **Events:** cases open inside the activate and end commands, not through an event listener, because the module has no listener runner yet. Moving them is a small change when one exists.
+- **Not built either:** the clearance certificate print, KPIs (time to clear, overdue rate), reminders, and end of service (#90), which will read `hr.settlement_gate`.
+- The employee's own self-service ticking waits for #94.
+
+### Decisions needing Moneer (recommendation already implemented)
+1. ⚠️ **Decision 3, templates:** one per direction with optional conditions. *Recommendation:* confirm as built.
+2. **Table name:** `hr.employee_case`, because `case` is a reserved word in SQL. The commands keep the names in the specification (`hr.case.*`).
+3. **New right `hr.case_item.complete`:** given to every role template except the company administrator, so a finance or IT person can tick the items given to them and nothing else. *Recommendation:* keep.
+4. ⚠️ **Exit interview:** reading and recording both use the one sensitive right, held by the HR manager role only. An HR officer sees that the item exists, not the notes. *Recommendation:* keep.
+
+### For the owner: the migration
+Apply `supabase/migrations/20261231130000_hr_onboarding_offboarding.sql` to the hosted database yourself; nothing was run against it. Read-only check (true when applied):
+
+```sql
+select to_regclass('hr.employee_case') is not null
+   and to_regprocedure('hr.settlement_gate(uuid)') is not null
+   and exists (select 1 from core.permission where key = 'hr.clearance.override');
+```
+
+### Verification
+- `pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm build` pass.
+- On a fresh database (`pnpm db:fresh`): the HR database tests (27) and `guard.db.test` pass.
+- The full `pnpm test:db` run after the demo and browser steps: 301 pass and 3 finance tax tests fail ("tax postings without a register line"). The same tax file passes 8 of 8 alone on a fresh database, so the failures come from state the other tests leave behind, as part 2 also noted. They are not in `hr`.
+- Every new screen was checked in English and Arabic (`dir` correct, no sideways scroll, no page errors); screenshots `docs/progress/p06-{overview-cases,cases,case-off,case-on,my-items,checklists}-{en,ar}.png`.
+- Through the browser against the local database: mark done, sign an area, record a damaged return, and save a new checklist version (the old version closed the day before).
+
+### Handover
+#86 is built apart from the gaps above. Next People items: attendance and timesheets (#87) or end of service (#90), which reads `hr.settlement_gate`. The asset-management specification is a separate documentation task (ADR-0015, follow-on).

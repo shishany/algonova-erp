@@ -132,7 +132,7 @@ Catalogue #81 (fleet — catalogue puts it in "6 People", keep it here rather th
 #84–91, #94–95, #97, #168.
 
 - 🔨 #84 Employees and contracts: specified (`docs/design/modules/employees-and-contracts.md`, D8, ADR-0013) and built in two parts: part 1 the `hr` schema, commands and 12 database tests; part 2 the screens (overview, employees, hire, card, contract changes, documents, positions and grades), `docs/progress/phase-06.md`. Still ⬜ in #84: dependents/contacts/qualifications, organisation chart, prints, reminder job, workflow approvals, team names-only view. Everything else in this phase has no specification yet.
-- ✍️ #86 Onboarding and offboarding: specified (`docs/design/modules/onboarding-and-offboarding.md`, D9), owner decisions pending.
+- ✅ #86 Onboarding and offboarding: built (`docs/progress/phase-06.md`, part 3; ADR-0015 decision 3 applied by default, awaiting the owner).
 - **Next documentation session:** onboarding/offboarding (#86) is next; employees and contracts (#84) came first — nearly everything else in
   this phase links to it. Then onboarding/offboarding (#86), attendance/timesheets (#87, note the
   overlap with Projects' own timesheets #101 — one timesheet record, two consumers, write this down
