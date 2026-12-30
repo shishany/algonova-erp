@@ -192,6 +192,9 @@ const objects = [
   { module: 'hr', object: 'contract', en: 'contracts', ar: 'العقود' },
   { module: 'hr', object: 'document', en: 'employee documents', ar: 'وثائق الموظفين' },
   { module: 'hr', object: 'setting', en: 'HR settings', ar: 'إعدادات الموارد البشرية' },
+  // Onboarding and offboarding (migration 20261231130000).
+  { module: 'hr', object: 'case', en: 'onboarding and offboarding cases', ar: 'حالات التعيين وإنهاء الخدمة' },
+  { module: 'hr', object: 'checklist', en: 'checklist templates', ar: 'قوالب القوائم' },
 
   // Credit management and collections (migrations 20261229100000 and 20261229100100).
   { module: 'credit', object: 'config', en: 'credit configuration', ar: 'إعدادات الائتمان' },
@@ -444,6 +447,23 @@ export const PERMISSIONS: readonly PermissionDef[] = [
     key: 'hr.access_log.view',
     nameEn: 'View the access log of sensitive HR data',
     nameAr: 'عرض سجل الاطلاع على بيانات الموارد البشرية الحساسة',
+  },
+  {
+    key: 'hr.case_item.complete',
+    nameEn: 'Complete my own onboarding and offboarding items',
+    nameAr: 'إنجاز بنودي في التعيين وإنهاء الخدمة',
+  },
+  { key: 'hr.clearance.sign', nameEn: 'Sign clearance for an area', nameAr: 'توقيع إخلاء الطرف لجهة' },
+  {
+    key: 'hr.clearance.override',
+    nameEn: 'Override the clearance gate or close an uncleared case',
+    nameAr: 'تجاوز شرط إخلاء الطرف أو إغلاق حالة غير مخلاة',
+  },
+  {
+    key: 'hr.exit_interview.view',
+    nameEn: 'View and record exit interview notes',
+    nameAr: 'عرض وتسجيل ملاحظات مقابلة نهاية الخدمة',
+    sensitive: true,
   },
 
   {

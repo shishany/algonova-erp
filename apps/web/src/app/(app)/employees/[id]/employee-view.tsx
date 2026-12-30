@@ -17,6 +17,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import * as React from 'react';
 import type { EmployeeDetail } from '../../../../lib/people';
+import type { CaseCard } from '../../../../lib/people-cases';
+import { caseStatusKey, caseTone } from '../../cases/case-ui';
 import { LEFT_STATUS } from '../../../../lib/people-status';
 import { useMoney } from '../../consolidation/shared';
 import { SelectField } from '../../fin/form-ui';
@@ -56,7 +58,7 @@ const missingKey = {
 } as const;
 
 /** One employee (employees-and-contracts.md §3.9): a card with tabs that follow the reader's rights; a hidden tab is absent. */
-export function EmployeeView({ detail }: { detail: EmployeeDetail }) {
+export function EmployeeView({ detail, cases = [] }: { detail: EmployeeDetail; cases?: CaseCard[] }) {
   const t = useTranslations('people');
   const name = useLocalName();
   const date = useDate();
@@ -159,8 +161,37 @@ export function EmployeeView({ detail }: { detail: EmployeeDetail }) {
             </TabsTrigger>
           ) : null}
           <TabsTrigger value="documents">{t('tabDocuments')}</TabsTrigger>
+          {cases.length > 0 ? <TabsTrigger value="cases">{t('tabCases')}</TabsTrigger> : null}
           <TabsTrigger value="history">{t('tabHistory')}</TabsTrigger>
         </TabsList>
+
+        {cases.length > 0 ? (
+          <TabsContent value="cases">
+            <WorkCard title={t('tabCases')}>
+              <ul className="flex flex-col gap-3 text-sm">
+                {cases.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      <span className="font-semibold text-ink">
+                        {t(c.direction === 'onboarding' ? 'dirOnboarding' : 'dirOffboarding')}
+                      </span>
+                      <span className="block text-ink-muted">
+                        {t('caseProgress', { done: c.requiredDone, total: c.requiredTotal })} ·{' '}
+                        {date(c.anchorDate)}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <StatusPill tone={caseTone[c.status]}>{t(caseStatusKey[c.status])}</StatusPill>
+                      <Link href={`/cases/${c.id}`} className="font-semibold text-link hover:underline">
+                        {t('caseOpen')}
+                      </Link>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </WorkCard>
+          </TabsContent>
+        ) : null}
 
         <TabsContent value="summary">
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

@@ -3,6 +3,9 @@ import { issueNumber } from '@algonova/numbering';
 import { one, rows, today } from '@algonova/masterdata';
 import type pg from 'pg';
 import { z } from 'zod';
+import { DEFAULT_CLEARANCE_GATE, SEED_TEMPLATES, openCaseTx } from './cases';
+
+export * from './cases';
 
 // People, employees and contracts (employees-and-contracts.md, ADR-0013). Every write is a command: validated with Zod,
 // permission-checked, idempotent and audited. Rules that must hold whatever the caller does (no overlapping dated rows,
@@ -99,6 +102,8 @@ export const saveSetting = defineCommand({
       'contract_reminder_days',
       'headcount_control',
       'change_backdate_limit',
+      'clearance_gate',
+      'onboarding_overdue_after_probation',
     ]),
     value: z.string().trim().min(1),
     validFrom: iso,
@@ -107,6 +112,10 @@ export const saveSetting = defineCommand({
   async handler(ctx, i) {
     if (i.key === 'headcount_control' && !['warn', 'block', 'none'].includes(i.value))
       throw new CommandError('validation', 'Headcount control is warn, block or none');
+    if (i.key === 'clearance_gate' && !['block', 'warn'].includes(i.value))
+      throw new CommandError('validation', 'The clearance gate is block or warn');
+    if (i.key === 'onboarding_overdue_after_probation' && !['true', 'false'].includes(i.value))
+      throw new CommandError('validation', 'The overdue rule is true or false');
     const r = await one<{ id: string }>(
       ctx,
       `insert into hr.setting (company_id, key, value, valid_from, source_ref) values ($1,$2,$3,$4,$5)
@@ -899,7 +908,20 @@ export const activateEmployee = defineCommand({
     );
     await ctx.emit('hr.employee.activated', { employeeId: e.id, number });
     await ctx.emit('hr.contract.activated', { contractId: c[0].id, employeeId: e.id, number: contractNo });
-    return { employeeId: e.id, number, contractNumber: contractNo, package: pkg, warnings };
+    // The onboarding case opens at activation, before the start date (decision 6), from the template valid then.
+    const onboarding = await openCaseTx(ctx, {
+      employeeId: e.id,
+      direction: 'onboarding',
+      anchorDate: start,
+    });
+    return {
+      employeeId: e.id,
+      number,
+      contractNumber: contractNo,
+      package: pkg,
+      warnings,
+      caseId: onboarding.caseId,
+    };
   },
 });
 
@@ -1224,7 +1246,14 @@ export const endEmployment = defineCommand({
       );
       if (e.status !== 'on_notice')
         await ctx.emit('hr.employee.on_notice', { employeeId: e.id, lastWorkingDay: last });
-      return { id: e.id, status: 'on_notice', unchanged: false };
+      // The offboarding case opens with the notice, anchored on the last working day (§3.2 step 1).
+      const off = await openCaseTx(ctx, {
+        employeeId: e.id,
+        direction: 'offboarding',
+        anchorDate: last,
+        leavingKind: i.endKind,
+      });
+      return { id: e.id, status: 'on_notice', unchanged: false, caseId: off.caseId };
     }
     // The last working day has come: close the assignment, the contract, the open pay lines and the period (§3.6).
     for (const t of ['assignment', 'contract_term', 'pay_line'])
@@ -1249,7 +1278,14 @@ export const endEmployment = defineCommand({
       e.id,
     ]);
     await ctx.emit('hr.employee.left', { employeeId: e.id, lastWorkingDay: last });
-    return { id: e.id, status: 'left', unchanged: false };
+    // Opened here only when there was no notice; a second call finds the case of the period and opens nothing new.
+    const off = await openCaseTx(ctx, {
+      employeeId: e.id,
+      direction: 'offboarding',
+      anchorDate: last,
+      leavingKind: i.endKind,
+    });
+    return { id: e.id, status: 'left', unchanged: false, caseId: off.caseId };
   },
 });
 
@@ -1329,7 +1365,56 @@ export async function provisionHr(admin: pg.Pool, companyId: string): Promise<vo
         where not exists (select 1 from hr.document_type where company_id=$1 and code=$2 and active)`,
       [companyId, code, en, ar, kind, code !== 'degree', days, TBC],
     );
-  void 0;
+  // Onboarding and offboarding (onboarding-and-offboarding.md §4, §9).
+  for (const [key, value, ref] of [
+    ['clearance_gate', DEFAULT_CLEARANCE_GATE, 'Owner confirmed, ADR-0015 decision 1'],
+    [
+      'onboarding_overdue_after_probation',
+      'true',
+      'Algonova seed — to confirm by the owner (onboarding-and-offboarding.md §4)',
+    ],
+  ] as const)
+    await q(
+      `insert into hr.setting (company_id, key, value, valid_from, source_ref, source)
+       select $1,$2,$3,date '2026-01-01',$4,'seed'
+        where not exists (select 1 from hr.setting where company_id=$1 and key=$2 and active)`,
+      [companyId, key, value, ref],
+    );
+  for (const t of SEED_TEMPLATES) {
+    const ex = await q('select 1 from hr.checklist_template where company_id=$1 and code=$2 and active', [
+      companyId,
+      t.code,
+    ]);
+    if (ex.rows[0]) continue;
+    const tpl = await q(
+      `insert into hr.checklist_template (company_id, code, direction, name_en, name_ar, valid_from, source_ref, source)
+       values ($1,$2,$3,$4,$5,date '2026-01-01','Algonova seed — to confirm by the owner (onboarding-and-offboarding.md §9)','seed') returning id`,
+      [companyId, t.code, t.direction, t.nameEn, t.nameAr],
+    );
+    let n = 0;
+    for (const it of t.items) {
+      n += 1;
+      await q(
+        `insert into hr.checklist_template_item (company_id, template_id, sort_order, title_en, title_ar, owner_kind, owner_role,
+           anchor, offset_days, required, clearance_area, action, source)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'seed')`,
+        [
+          companyId,
+          tpl.rows[0].id,
+          n,
+          it.titleEn,
+          it.titleAr,
+          it.ownerKind,
+          it.ownerRole ?? null,
+          t.direction === 'onboarding' ? 'start' : 'last_working_day',
+          it.offsetDays ?? 0,
+          it.required ?? true,
+          it.clearanceArea ?? null,
+          it.action ?? 'task',
+        ],
+      );
+    }
+  }
   for (const [key, prefix, en, ar, pattern, reset] of [
     [SERIES.employee, 'EMP', 'Employee', 'موظف', '{prefix}-{seq:6}', 'never'],
     [SERIES.contract, 'CTR', 'Employment contract', 'عقد عمل', '{prefix}-{yyyy}-{seq:4}', 'yearly'],

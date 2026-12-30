@@ -7,9 +7,12 @@ import {
   activateEmployee,
   addDocument,
   changeAssignment,
+  closeCase,
+  completeItem,
   createContract,
   createEmployee,
   endEmployment,
+  issueItem,
   provisionHr,
   requestContractChange,
   saveGrade,
@@ -301,6 +304,35 @@ it('adds the demo employees to the first company', async () => {
     endKind: 'resignation',
     reason: 'Demo',
   });
+  // Joining and leaving (onboarding-and-offboarding.md): activation opened an onboarding case for each person, dated
+  // from their real start months ago. The long-serving people's onboarding is finished and closed (each got a laptop),
+  // Khalid's stays open with its first items done, and Noura's offboarding case shows the laptop still to come back.
+  const openItems = async (employee: string) =>
+    (
+      await admin.query<{ id: string; case_id: string; action: string }>(
+        `select i.id, i.case_id, i.action from hr.case_item i join hr.employee_case c on c.company_id = i.company_id and c.id = i.case_id
+          where i.company_id=$1 and c.employee_id=$2 and c.direction='onboarding' and i.active and i.status='open'
+          order by i.sort_order`,
+        [company, employee],
+      )
+    ).rows;
+  for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) {
+    const person = PEOPLE.find((x) => x.id === id)!;
+    const items = await openItems(ids[id]!);
+    const finish = id === 'p4' ? items.slice(0, 3) : items;
+    for (const it of finish) {
+      if (it.action === 'issue_item')
+        await approve(issueItem, {
+          employeeId: ids[id],
+          description: 'Laptop',
+          reference: `LT-${id.toUpperCase()}`,
+          issuedOn: addDays(today, -person.startAgo),
+          caseItemId: it.id,
+        });
+      await approve(completeItem, { itemId: it.id, note: 'Demo data' });
+    }
+    if (id !== 'p4' && items[0]) await approve(closeCase, { caseId: items[0].case_id });
+  }
   const contract = async (id: string) =>
     (
       await admin.query<{ id: string }>(
@@ -322,5 +354,7 @@ it('adds the demo employees to the first company', async () => {
     reason: 'Project continues for another year',
     endsOn: addDays(today, 425),
   });
-  console.log('People demo data added: 7 people, 2 departments, 4 positions, 2 waiting changes.');
+  console.log(
+    'People demo data added: 7 people, 2 departments, 4 positions, 2 waiting changes, 1 onboarding and 1 offboarding case open.',
+  );
 }, 120_000);

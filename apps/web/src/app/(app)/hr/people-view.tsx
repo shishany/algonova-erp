@@ -5,13 +5,14 @@ import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { OverviewPage } from '../../../lib/people';
+import type { CaseCounts } from '../../../lib/people-cases';
 import { usePreferences } from '../../providers';
 import { useMoney } from '../consolidation/shared';
 import { useLocalName } from '../fin/ui';
 import { changeKindKey, documentStateKey, documentTone, useDate, useDaysLeft } from './ui';
 
 /** The People overview (employees-and-contracts.md §7): headcount, movement, what needs a decision, what is expiring. */
-export function PeopleView({ page }: { page: OverviewPage | null }) {
+export function PeopleView({ page, cases = null }: { page: OverviewPage | null; cases?: CaseCounts | null }) {
   const t = useTranslations('people');
   const { locale } = usePreferences();
   const name = useLocalName();
@@ -78,6 +79,28 @@ export function PeopleView({ page }: { page: OverviewPage | null }) {
             value={page.packages.map((p) => money(p.amount, p.currency)).join(' · ') || '—'}
             deltaText={t('kpiPackageText')}
           />
+        ) : null}
+        {cases ? (
+          <>
+            <KpiCard
+              label={t('kpiOnboarding')}
+              value={n(cases.openOnboarding)}
+              tone={cases.openOnboarding > 0 ? 'info' : 'success'}
+              deltaText={t('kpiOnboardingText')}
+            />
+            <KpiCard
+              label={t('kpiOffboarding')}
+              value={n(cases.offboardingNotCleared)}
+              tone={tone(cases.offboardingNotCleared)}
+              deltaText={t('kpiOffboardingText')}
+            />
+            <KpiCard
+              label={t('kpiOverdueItems')}
+              value={n(cases.overdueItems)}
+              tone={tone(cases.overdueItems, 'danger')}
+              deltaText={t('kpiOverdueItemsText')}
+            />
+          </>
         ) : null}
       </WorkspaceGrid>
 
