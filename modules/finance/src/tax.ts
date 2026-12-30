@@ -191,10 +191,13 @@ export async function returnWorkingPaper(ctx: CommandContext, periodId: string):
          where x.registered <> (select coalesce(sum(l.credit - l.debit), 0) from ledger.line l
                                  where l.company_id = $1 and l.entry_id = x.entry_id
                                    and l.account_id in (select account_id from taxed)))::int as unreconciled,
+       -- 'integration.opening' is a trial-balance snapshot at cut-over (data-import.md §4.10), not a VAT
+       -- transaction: it never gets a register row by design, so it must not be flagged here either.
        (select count(*) from ledger.line l
           join ledger.entry e on e.company_id = l.company_id and e.id = l.entry_id
          where l.company_id = $1 and l.account_id in (select account_id from taxed)
-           and e.status = 'posted' and e.source_type not in ('tax.settlement', 'ledger.reversal')
+           and e.status = 'posted'
+           and e.source_type not in ('tax.settlement', 'ledger.reversal', 'integration.opening')
            and e.entry_date between $4::date and $5::date
            and not exists (select 1 from tax.register_row r where r.company_id = $1 and r.entry_id = e.id))::int
          as unregistered`,
