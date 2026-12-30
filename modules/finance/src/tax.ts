@@ -301,15 +301,41 @@ export const prepareReturn = defineCommand({
   permission: 'tax.return_period.prepare',
   schema: z.object({ periodId: uuid }),
   async handler(ctx, i) {
-    notFiled(await periodOf(ctx, i.periodId));
+    const period = await periodOf(ctx, i.periodId);
+    notFiled(period);
     await syncRegister(ctx);
     const paper = await returnWorkingPaper(ctx, i.periodId);
     const { withoutBox, unreconciled, unregistered } = paper.checks;
-    if (withoutBox || unreconciled || unregistered)
+    if (withoutBox || unreconciled || unregistered) {
+      // Diagnostic detail only (no behaviour change): names the actual offending entries so this error is
+      // actionable instead of a bare count. Temporary while the shared test fixture (`COMPANY.sa` reused across
+      // every *.db.test.ts file) is investigated for cross-file register pollution.
+      let detail = '';
+      if (unregistered) {
+        const offenders = await rows<{ entry_date: string; source_type: string; code: string }>(
+          ctx,
+          `select e.entry_date::text, e.source_type, a.code
+             from ledger.line l
+             join ledger.entry e on e.company_id = l.company_id and e.id = l.entry_id
+             join ledger.account a on a.id = l.account_id
+            where l.company_id = $1
+              and l.account_id in (select account_id from ledger.posting_rule
+                                     where company_id = $1 and role in ('tax_output', 'tax_input'))
+              and e.status = 'posted' and e.source_type not in ('tax.settlement', 'ledger.reversal')
+              and e.entry_date between $2::date and $3::date
+              and not exists (select 1 from tax.register_row r where r.company_id = $1 and r.entry_id = e.id)
+            limit 5`,
+          [ctx.companyId, period.starts_on, period.ends_on],
+        );
+        detail = offenders.length
+          ? ` [unregistered: ${offenders.map((o) => `${o.entry_date} ${o.source_type} ${o.code}`).join('; ')}]`
+          : '';
+      }
       throw new CommandError(
         'validation',
-        `The return cannot be prepared: ${withoutBox} lines in no box, ${unreconciled} documents not reconciled, ${unregistered} tax postings without a register line`,
+        `The return cannot be prepared: ${withoutBox} lines in no box, ${unreconciled} documents not reconciled, ${unregistered} tax postings without a register line${detail}`,
       );
+    }
     const old = await rows<{ id: string; version: number }>(
       ctx,
       'select id, version from tax.return_box_value where company_id=$1 and period_id=$2 and active',
